@@ -95,11 +95,11 @@
 /* Explora por categoría: tarjetas blancas compactas en una sola línea, auto-desplazables y movibles */
 #homeCategories.cris-home-section {
   background: #fff3f8;
-  border-radius: 20px;
-  padding: 14px 16px 16px;
+  border-radius: 18px;
+  padding: 12px 14px 14px;
 }
 #homeCategories .cris-home-heading {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 #homeCategories .cris-home-heading h2 {
   color: #111827;
@@ -121,8 +121,8 @@
   align-items: stretch;
   overflow-x: auto;
   overflow-y: hidden;
-  gap: 12px;
-  padding: 4px 2px 6px;
+  gap: 10px;
+  padding: 3px 2px 5px;
   scrollbar-width: none;
   -ms-overflow-style: none;
   touch-action: pan-x pan-y;
@@ -140,16 +140,16 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  flex: 0 0 132px;
-  width: 132px;
-  min-height: 132px;
-  padding: 12px 10px 10px;
+  gap: 6px;
+  flex: 0 0 104px;
+  width: 104px;
+  min-height: 104px;
+  padding: 9px 7px 8px;
   border: 1px solid rgba(244, 198, 222, 0.55);
-  border-radius: 16px;
+  border-radius: 14px;
   background: #ffffff;
   color: #111827;
-  box-shadow: 0 6px 16px rgba(131, 24, 67, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 12px rgba(131, 24, 67, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
   cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
@@ -174,14 +174,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 72px;
-  flex: 0 0 72px;
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
   border-radius: 9999px;
   overflow: hidden;
   background: #fff5fa;
-  border: 2px solid #fce7f3;
-  box-shadow: 0 2px 8px rgba(131, 24, 67, 0.08);
+  border: 1.5px solid #f9a8d4;
+  box-shadow: 0 2px 6px rgba(190, 24, 93, 0.08);
 }
 #homeCategories .cris-cat-circle img {
   width: 100%;
@@ -201,34 +201,34 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.18;
   color: #111827;
 }
 @media (max-width: 640px) {
   #homeCategories.cris-home-section {
-    padding: 12px 12px 14px;
-    border-radius: 16px;
-  }
-  #homeCategories .cris-category-list {
-    gap: 10px;
-  }
-  #homeCategories .cris-category-list button.cris-cat-card {
-    flex: 0 0 112px;
-    width: 112px;
-    min-height: 116px;
-    padding: 10px 8px 8px;
-    gap: 7px;
+    padding: 10px 10px 12px;
     border-radius: 14px;
   }
+  #homeCategories .cris-category-list {
+    gap: 8px;
+  }
+  #homeCategories .cris-category-list button.cris-cat-card {
+    flex: 0 0 92px;
+    width: 92px;
+    min-height: 92px;
+    padding: 8px 6px 7px;
+    gap: 5px;
+    border-radius: 12px;
+  }
   #homeCategories .cris-cat-circle {
-    width: 62px;
-    height: 62px;
-    flex-basis: 62px;
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
   }
   #homeCategories .cris-cat-title {
-    font-size: 0.73rem;
+    font-size: 0.67rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
