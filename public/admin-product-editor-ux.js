@@ -14,11 +14,11 @@
   const DRAFT_MAX_AGE = 14 * 24 * 60 * 60 * 1000;
   const FIELDS = ['formProdName', 'formProdCode', 'formProdFamily', 'formProdSubfamily', 'formProdBrand', 'formProdDescription', 'formProdPrice', 'formProdStock', 'formProdSizes'];
   const TABS = [
-    ['general', 'General'],
-    ['pricing', 'Precio e inventario'],
-    ['variants', 'Variantes y tonos'],
-    ['photos', 'Fotografías'],
-    ['preview', 'Vista previa']
+    ['general', 'General', 'fa-tag'],
+    ['pricing', 'Precio e inventario', 'fa-dollar-sign'],
+    ['variants', 'Variantes y tonos', 'fa-palette'],
+    ['photos', 'Fotografías', 'fa-images'],
+    ['preview', 'Vista previa', 'fa-eye']
   ];
   const state = { dirty: false, baseline: null, productId: '', saveTimer: 0, activeTab: 'general' };
   const byId = id => document.getElementById(id);
@@ -38,21 +38,64 @@
   preview.dataset.editorPanel = 'preview';
   preview.setAttribute('aria-live', 'polite');
   const saveWrapper = byId('saveProdBtn')?.closest('.admin-form-field--full');
+  if (saveWrapper) saveWrapper.classList.add('admin-editor-save-sticky');
   form.insertBefore(preview, saveWrapper || null);
+
+  const stepNav = document.createElement('div');
+  stepNav.className = 'admin-form-field--full admin-editor-step-nav';
+  const prevStepBtn = document.createElement('button');
+  prevStepBtn.type = 'button';
+  prevStepBtn.className = 'admin-step-btn';
+  const nextStepBtn = document.createElement('button');
+  nextStepBtn.type = 'button';
+  nextStepBtn.className = 'admin-step-btn';
+  stepNav.append(prevStepBtn, nextStepBtn);
+  form.insertBefore(stepNav, saveWrapper || null);
 
   const tabBar = document.createElement('div');
   tabBar.className = 'admin-form-field--full admin-editor-tabs';
   tabBar.setAttribute('role', 'tablist');
   tabBar.setAttribute('aria-label', 'Secciones de la ficha del producto');
-  TABS.forEach(([key, label]) => {
+  TABS.forEach(([key, label, iconClass]) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('role', 'tab');
     button.dataset.editorTab = key;
-    button.textContent = label;
+    const icon = document.createElement('i');
+    icon.className = `fa-solid ${iconClass}`;
+    icon.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('span');
+    text.textContent = label;
+    button.append(icon, text);
+    if (key === 'variants' || key === 'photos') {
+      const badge = document.createElement('span');
+      badge.className = 'admin-tab-badge hidden';
+      badge.dataset.tabBadge = key;
+      button.append(badge);
+    }
     button.addEventListener('click', () => showTab(key));
     tabBar.append(button);
   });
+
+  function updateTabBadges() {
+    const variantCount = form.querySelectorAll('#formProdVariantsList .variant-editor-row').length;
+    const variantBadge = tabBar.querySelector('[data-tab-badge="variants"]');
+    if (variantBadge) {
+      variantBadge.textContent = String(variantCount);
+      variantBadge.classList.toggle('hidden', !byId('formProdVariantsEnabled')?.checked || variantCount === 0);
+    }
+    const photoCount = form.querySelectorAll('[data-editor-panel="photos"] img[src^="https://"], [data-editor-panel="photos"] img[src^="blob:"]').length;
+    const photoBadge = tabBar.querySelector('[data-tab-badge="photos"]');
+    if (photoBadge) {
+      photoBadge.textContent = String(photoCount);
+      photoBadge.classList.toggle('hidden', photoCount === 0);
+    }
+  }
+  const variantsHost = byId('formProdVariantsList');
+  if (variantsHost && typeof MutationObserver === 'function') {
+    new MutationObserver(updateTabBadges).observe(variantsHost, { childList: true });
+  }
+  byId('formProdVariantsEnabled')?.addEventListener('change', updateTabBadges);
 
   const notice = document.createElement('div');
   notice.className = 'admin-form-field--full admin-draft-notice hidden';
@@ -69,6 +112,14 @@
       button.tabIndex = active ? 0 : -1;
     });
     form.querySelectorAll('[data-editor-panel]').forEach(element => element.classList.toggle('admin-editor-hidden', element.dataset.editorPanel !== key));
+    const idx = TABS.findIndex(([k]) => k === key);
+    prevStepBtn.disabled = idx <= 0;
+    prevStepBtn.textContent = idx > 0 ? `← ${TABS[idx - 1][1]}` : '← Anterior';
+    prevStepBtn.onclick = () => { if (idx > 0) showTab(TABS[idx - 1][0]); };
+    nextStepBtn.disabled = idx < 0 || idx >= TABS.length - 1;
+    nextStepBtn.textContent = idx >= 0 && idx < TABS.length - 1 ? `${TABS[idx + 1][1]} →` : 'Último paso';
+    nextStepBtn.onclick = () => { if (idx >= 0 && idx < TABS.length - 1) showTab(TABS[idx + 1][0]); };
+    updateTabBadges();
     if (key === 'preview') renderPreview();
   }
   tabBar.addEventListener('keydown', event => {

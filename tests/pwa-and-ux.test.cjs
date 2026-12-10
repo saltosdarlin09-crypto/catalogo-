@@ -189,3 +189,19 @@ test('Admin ofrece edición masiva, edición inline de precio/stock, gestor de c
   assert.doesNotMatch(adminHtml, /id="cartDrawer"/);
   assert.doesNotMatch(adminHtml, /id="productDetailModal"/);
 });
+
+test('Editor de productos y variantes en Admin incluye barra inteligente, creación masiva por fotos/texto y tarjetas colapsables', () => {
+  const variantsJs = read('product-variants.js');
+  const editorUx = read('admin-product-editor-ux.js');
+  const adminCss = read('admin-v2.css');
+  assert.match(variantsJs, /variant-smart-toolbar/);
+  assert.match(variantsJs, /data-variants-batch-photos/);
+  assert.match(variantsJs, /data-variants-batch-text/);
+  assert.match(variantsJs, /data-duplicate-variant/);
+  assert.match(variantsJs, /data-variant-move/);
+  assert.match(variantsJs, /setCollapsed\(/);
+  assert.match(editorUx, /admin-editor-step-nav/);
+  assert.match(editorUx, /admin-editor-save-sticky/);
+  assert.match(editorUx, /updateTabBadges/);
+  assert.match(adminCss, /admin-variant-toggle-card/);
+});

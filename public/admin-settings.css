@@ -1981,3 +1981,285 @@
 #saveSettingsBtn.has-unsaved {
   box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.25);
 }
+
+/* ===== Editor de variantes renovado (solo Admin) ===== */
+.variant-smart-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid #f5d0e6;
+  background: linear-gradient(180deg, #fff9fc 0%, #fdf2f8 100%);
+}
+.variant-smart-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.variant-smart-summary {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid #fbcfe8;
+  color: #9d174d;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.variant-smart-search-wrap {
+  position: relative;
+  flex: 1 1 170px;
+  min-width: 150px;
+}
+.variant-smart-search-wrap i {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #be185d;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.variant-smart-search-wrap input {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px 6px 31px;
+  border-radius: 10px;
+  border: 1px solid #f3c4dc;
+  background: #ffffff;
+  font-size: 12.5px;
+  color: #1e293b;
+}
+.variant-smart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.variant-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.variant-tool-btn:hover {
+  background: #fff1f7;
+  border-color: #f9a8d4;
+  color: #9d174d;
+}
+.variant-tool-btn.is-accent {
+  border-color: #f472b6;
+  background: #fdf2f8;
+  color: #be185d;
+}
+.variant-tool-btn.is-accent:hover {
+  background: #fce7f3;
+}
+.variant-tool-btn.is-primary {
+  border-color: #be185d;
+  background: #be185d;
+  color: #ffffff;
+}
+.variant-tool-btn.is-primary:hover {
+  background: #9d174d;
+  color: #ffffff;
+}
+.variant-batch-text-panel {
+  padding-top: 8px;
+  border-top: 1px dashed #f5c2dc;
+}
+.variant-batch-text-panel[hidden] { display: none; }
+.variant-batch-text-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #831843;
+}
+.variant-batch-text-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+.variant-batch-text-row textarea {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #f3c4dc;
+  background: #ffffff;
+  font-size: 12.5px;
+  color: #1e293b;
+  resize: vertical;
+}
+
+#formProdVariantsList { gap: 10px; }
+.variant-editor-row {
+  border-radius: 16px;
+  border: 1px solid #f0d7e5;
+  padding: 12px 14px;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.variant-editor-row:hover {
+  border-color: #f4a8cd;
+  box-shadow: 0 8px 22px rgba(157, 16, 75, 0.07);
+}
+.variant-editor-row.is-collapsed {
+  padding: 10px 14px;
+}
+.variant-editor-row.is-collapsed .variant-editor-top {
+  margin-bottom: 0;
+}
+.variant-editor-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: nowrap;
+}
+.variant-drag-handle {
+  margin-right: 0;
+  flex: 0 0 auto;
+}
+.variant-index-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  background: #fdf2f8;
+  color: #9d174d;
+  font-size: 11px;
+  font-weight: 800;
+}
+.variant-header-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  text-align: left;
+  cursor: pointer;
+}
+.variant-header-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+.variant-header-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.variant-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.variant-pill[hidden] { display: none; }
+.variant-pill.is-ok { background: #dcfce7; color: #166534; }
+.variant-pill.is-warn { background: #fef3c7; color: #92400e; }
+.variant-pill.is-danger { background: #fee2e2; color: #b91c1c; }
+.variant-header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.variant-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.variant-icon-btn:hover:not(:disabled) {
+  background: #fdf2f8;
+  border-color: #f9a8d4;
+  color: #be185d;
+}
+.variant-icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.variant-delete {
+  padding: 6px 10px;
+  height: 30px;
+  font-size: 11.5px;
+}
+.variant-editor-body[hidden] { display: none; }
+.variant-soldout-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid #fecdd3;
+  background: #fff5f7;
+  font-size: 12.5px;
+  color: #881337;
+  cursor: pointer;
+}
+.variant-soldout-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: #be123c;
+}
+.variant-swatch-details {
+  border: 1px solid #f1e4ec;
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: #fdfbfd;
+}
+.variant-swatch-details summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: #9d174d;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.variant-swatch-details summary::-webkit-details-marker { display: none; }
+.variant-gallery-remove-pending {
+  color: #be123c !important;
+  border-color: #fecdd3 !important;
+  background: #fff1f2 !important;
+}
+@media (max-width: 640px) {
+  .variant-editor-top { flex-wrap: wrap; }
+  .variant-header-controls { width: 100%; justify-content: flex-end; }
+  .variant-delete-label { display: none; }
+}
