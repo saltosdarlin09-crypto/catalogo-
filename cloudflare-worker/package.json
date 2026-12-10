@@ -1,0 +1,8 @@
+{
+  "name": "cris-catalog-image-delete-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

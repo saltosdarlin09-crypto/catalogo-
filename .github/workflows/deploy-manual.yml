@@ -1,0 +1,40 @@
+# Despliegue MANUAL a Firebase Hosting (plan Spark). Solo se ejecuta desde
+# GitHub > Actions > "Desplegar a Firebase Hosting (manual)" > Run workflow.
+# Repite exactamente la misma validación que validate.yml antes de publicar.
+name: Desplegar a Firebase Hosting (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Escribe PUBLICAR para confirmar el despliegue en producción'
+        required: true
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: git diff --exit-code -- public/tailwind.css
+  deploy:
+    needs: validate
+    if: ${{ github.event.inputs.confirm == 'PUBLICAR' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CRIS_COSMETICOS_ACCESORIOS }}
+          channelId: live
+          projectId: cris-cosmeticos-accesorios

@@ -1,0 +1,13 @@
+const { readStorefrontSource, readAdminSource } = require('./_helpers/page-source.cjs');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const index = readStorefrontSource();
+const admin = readAdminSource();
+const rules = fs.readFileSync('firestore.rules', 'utf8');
+test('órdenes administradas tienen secuencia local Ecuador', () => { assert.match(admin,/timeZone:\s*'America\/Guayaquil'/); assert.match(admin,/nextSequence/); assert.match(admin,/orderSequences/); });
+test('las solicitudes públicas no descuentan inventario', () => { assert.match(index,/No se modifica el stock desde la tienda pública/); assert.match(rules,/match \/orderRequests\/\{requestId\}/); });
+test('el administrador realiza transacciones al confirmar solicitudes', () => { assert.match(admin,/window\.confirmWhatsAppRequest\s*=\s*async function/); assert.match(admin,/runTransaction\(db/); });
+test('los pedidos incluyen código, color y precio para WhatsApp', () => { assert.match(index,/Número de orden:/); assert.match(index,/Color\/tono:/); assert.match(index,/Precio unitario:/); });
+test('la anulación evita restaurar dos veces el inventario', () => { assert.match(admin,/stockRestored\s*!==\s*true/); assert.match(admin,/previousStatus === 'Anulado'/); });
+test('resetear órdenes también limpia secuencias', () => { assert.match(admin,/sequenceDeletePromises/); assert.match(admin,/orderSequences/); });

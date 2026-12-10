@@ -1,0 +1,11 @@
+const { readStorefrontSource, readAdminSource } = require('./_helpers/page-source.cjs');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const index = readStorefrontSource();
+const admin = readAdminSource();
+const rules = fs.readFileSync('firestore.rules', 'utf8');
+test('la edición se gestiona en el panel administrador', () => { assert.match(admin,/window\.editProduct\s*=\s*function/); });
+test('los productos nuevos guardan fecha de creación', () => { assert.match(admin,/createdAt:\s*new Date\(\)\.toISOString\(\)/); });
+test('la edición de productos no depende de Cloud Functions', () => { assert.doesNotMatch(admin, /httpsCallable|firebase\/functions/); });
+test('el administrador conserva código y precio', () => { assert.match(admin,/formProdCode/); assert.match(admin,/formProdPrice/); });

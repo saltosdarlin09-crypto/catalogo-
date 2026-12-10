@@ -1,0 +1,18 @@
+const { readStorefrontSource } = require('./_helpers/page-source.cjs');
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const html=readStorefrontSource();
+const code=html.slice(html.indexOf('window.addToCart = function'),html.indexOf('window.updateCartBadge = function'));
+const p={id:'p',stock:5,price:4,variants:[{name:'Rojo',stock:2,price:5},{name:'Rosa',stock:0}]};
+let opened=0, alerts=0;
+const window={AppState:{products:[p],cart:[]},openProductModal(){opened++}};
+const ctx={window,document:{getElementById:()=>({classList:{remove(){}}})},alert(){alerts++},normalizeProduct:x=>x,persistShopState(){},updateCartBadge(){},renderCartDrawerItems(){},animateProductToCart(){}};
+vm.runInNewContext(code,ctx);
+window.addToCart('p');assert.equal(opened,1);assert.equal(window.AppState.cart.length,0);
+window.addToCart('p','Rosa');assert.equal(window.AppState.cart.length,0);
+window.addToCart('p','invalid');assert.equal(window.AppState.cart.length,0);
+window.addToCart('p','Rojo',null,3);assert.equal(window.AppState.cart.length,0);
+window.addToCart('p','Rojo',null,2);assert.equal(window.AppState.cart[0].quantity,2);assert.equal(window.AppState.cart[0].price,5);
+window.addToCart('p','Rojo');assert.equal(window.AppState.cart[0].quantity,2);
+window.addToCart('p','Rojo',null,-1);assert.equal(window.AppState.cart[0].quantity,2);
+assert(html.includes('addBtn.disabled = !ready'));assert(html.includes('(!variants.length || !!chosen)'));
+console.log('Validación de tono y cantidades superada');

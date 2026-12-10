@@ -1,0 +1,62 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+
+test('destructive callable authorization matches the configured Firestore admin access', async () => {
+  const { isAdmin } = await import('../functions/src/admin-auth.js');
+  assert.equal(isAdmin(null), false);
+  assert.equal(isAdmin({ token: { email: 'someone@example.com', email_verified: true, firebase: { sign_in_provider: 'google.com' } } }), false);
+  assert.equal(isAdmin({ token: { email: 'saltosdarlin09@gmail.com', email_verified: false, firebase: { sign_in_provider: 'google.com' } } }), false);
+  assert.equal(isAdmin({ token: { email: 'saltosdarlin09@gmail.com', email_verified: true, firebase: { sign_in_provider: 'password' } } }), false);
+  assert.equal(isAdmin({ token: { email: 'SALTOSDARLIN09@gmail.com', email_verified: true, firebase: { sign_in_provider: 'google.com' } } }), true);
+  assert.equal(isAdmin({ token: { admin: true } }), true);
+});
+
+test('collects only unique Cloudinary asset IDs referenced by product image fields', async () => {
+  const { collectProductImageAssets, getCloudinaryPublicId } = await import('../functions/src/product-images.js');
+  const image = 'https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v123/catalog/products/lipstick.jpg';
+  const transformedWithoutVersion = 'https://res.cloudinary.com/c0jrtlzu/image/upload/w_300/catalog/products/earring.png';
+
+  assert.equal(getCloudinaryPublicId(image, 'c0jrtlzu'), 'catalog/products/lipstick');
+  assert.equal(getCloudinaryPublicId(transformedWithoutVersion, 'c0jrtlzu'), 'catalog/products/earring');
+  assert.equal(getCloudinaryPublicId('https://res.cloudinary.com/other/image/upload/v1/item.jpg', 'c0jrtlzu'), null);
+
+  const result = collectProductImageAssets([{
+    image,
+    images: [image, transformedWithoutVersion],
+    variants: [{ image: 'https://outside.example/item.jpg', swatchImage: image }],
+    description: 'Texto que incluye https://outside.example/not-an-image.jpg'
+  }], 'c0jrtlzu');
+
+  assert.deepEqual(result.publicIds.sort(), ['catalog/products/earring', 'catalog/products/lipstick']);
+  assert.equal(result.productImageReferences, 5);
+  assert.equal(result.externalImageReferences, 1);
+  assert.equal(result.unsupportedCloudinaryReferences, 0);
+});
+
+test('clears product image references while preserving product content and metadata', async () => {
+  const { clearProductImageReferences } = await import('../functions/src/product-images.js');
+  const product = {
+    name: 'Labial',
+    description: 'Color de larga duración',
+    image: 'https://res.cloudinary.com/c0jrtlzu/image/upload/v1/catalog/products/lipstick.jpg',
+    images: [
+      'https://res.cloudinary.com/c0jrtlzu/image/upload/v1/catalog/products/lipstick.jpg',
+      'https://outside.example/product.jpg'
+    ],
+    variants: [{ name: 'Rojo', image: 'https://outside.example/red.jpg', stock: 3 }],
+    createdAt: new Date('2026-01-01T00:00:00Z')
+  };
+
+  const result = clearProductImageReferences(product);
+  assert.equal(result.changed, true);
+  assert.equal(result.removedReferences, 4);
+  assert.equal(result.product.image, '');
+  assert.deepEqual(result.product.images, []);
+  assert.equal(result.product.variants[0].image, '');
+  assert.equal(result.product.variants[0].name, 'Rojo');
+  assert.equal(result.product.variants[0].stock, 3);
+  assert.equal(result.product.name, product.name);
+  assert.equal(result.product.description, product.description);
+  assert.equal(result.product.createdAt, product.createdAt);
+  assert.equal(clearProductImageReferences(result.product).changed, false);
+});

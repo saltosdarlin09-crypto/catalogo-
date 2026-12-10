@@ -1,0 +1,1 @@
+Las pruebas anteriores se conservaron aquí para auditoría. Algunas exigían Cloud Functions y funciones de administración dentro del escaparate index.html, incompatibles con la arquitectura Firebase Spark actual. Las nuevas pruebas verifican los módulos existentes. Una prueba aprobada no equivale a validación en producción con Firebase/Cloudinary reales.

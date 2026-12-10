@@ -1,0 +1,18 @@
+CRIS COSMÉTICOS & ACCESORIOS — Auditoría técnica / Revisión 2
+
+Correcciones de código:
+- Acceso administrativo: proveedor Google configurado; validación inmediata tras login; resultado de reautenticación; aviso si Google no está habilitado.
+- Carga de imágenes: conexión a valores reales de cloudinary-config.js; admite presets con espacios; valida categorías reales del proyecto, respuesta segura y errores de red.
+- Soporte de imágenes ajenas a Cloudinary: URLs HTTPS permitidas como fuentes de imágenes sin transformarlas ni subirlas automáticamente.
+- Catálogo: se escapa el texto de subfamilias; ID del producto no se interpola en JavaScript de onclick; normalización de precios y existencias inválidas.
+- Favoritos: se retiran referencias a productos eliminados de Firestore.
+- Carga del catálogo: dimensiones y lazy loading añadidos a miniaturas para mejorar rendimiento, sin alterar CSS.
+- Nuevos ingresos: ordenado por fecha createdAt cuando esté disponible; productos sin fecha se mantienen al final.
+- Pruebas de autenticación, reglas Spark, Cloudinary y seguridad ajustadas al comportamiento actual, sin relajar reglas.
+
+Resultado en batería de pruebas heredadas y nuevas: 86 pruebas: 58 aprobadas, 28 fallidas.
+Las 28 restantes no deben darse por solucionadas. Varias comprobaciones heredan expectativas incompatibles con Spark (pedidos transaccionales públicos, stock públicamente editable, Cloud Functions) o comprueban funciones inexistentes en la página pública. Otras merecen desarrollo y comprobación por separado.
+No se realizaron pruebas contra la base de datos de producción.
+No se modificó ningún archivo CSS.
+
+Archivo para revisión y pruebas, NO para publicación directa sin integración y aprobación.

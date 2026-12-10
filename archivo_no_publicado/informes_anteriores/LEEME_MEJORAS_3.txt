@@ -1,0 +1,21 @@
+CRIS COSMÉTICOS - TRES MEJORAS SIN ALTERAR EL DISEÑO
+
+1. ADMINISTRACIÓN > CONFIGURACIÓN > OPTIMIZAR IMÁGENES
+   - Revisar enlaces de fotografías: descarga cris-diagnostico-fotos-AAAA-MM-DD.json.
+   - Marca enlaces principales exactamente repetidos entre productos, faltantes y enlaces que no cargan desde el navegador.
+   - No puede reconocer contenido idéntico en URLs distintas bloqueadas por CORS. No modifica ni sustituye ninguna foto.
+   - El diagnóstico consulta imágenes externas, puede consumir datos y demorar con catálogos grandes.
+
+2. RESPALDO MANUAL
+   - En la misma sección, Descargar respaldo del catálogo: exporta JSON con todos los documentos de products y configuración de catálogo.
+   - No incluye pedidos ni credenciales. Guarde el archivo en lugar seguro.
+   - No se ha implementado restauración automática para evitar sobrescrituras accidentales.
+
+3. PEDIDOS WHATSAPP
+   - No reutiliza el número SOL de una solicitud confirmada/anulada aunque el carrito siga igual.
+   - Valida propiedad del cliente anónimo antes de reutilizar una solicitud pendiente.
+   - La confirmación y descuento de stock siguen siendo exclusivos del administrador.
+
+NO CAMBIÓ ningún CSS. Se añadió a las reglas Firestore una lectura puntual de la solicitud por su propio cliente autenticado (sin permiso de listado o modificación). Despliega las nuevas reglas junto al sitio para que funcione la comprobación de solicitudes anteriores. Usa únicamente servicios existentes de Firebase Spark.
+No se desplegó el proyecto ni se editaron datos en producción.
+Pruebe primero en Hosting local/entorno de prueba.

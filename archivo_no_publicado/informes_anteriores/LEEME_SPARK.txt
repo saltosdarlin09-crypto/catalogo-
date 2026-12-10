@@ -1,0 +1,27 @@
+CRIS COSMÉTICOS — VERSIÓN FIREBASE SPARK (GRATUITA)
+
+Esta versión es una COPIA, no se ha desplegado ni se ha modificado Firebase de producción.
+No se modificaron CSS, imágenes o disposición visual de la tienda.
+
+CORRECCIONES:
+- Se elimina dependencia de Cloud Functions (no requiere habilitar Blaze).
+- La tienda verifica productos, cantidades, tonos y precios ACTUALES usando lecturas directas de Firestore antes de abrir WhatsApp.
+- Pedir por WhatsApp es una CONSULTA, no genera una orden en Firestore, no reserva ni descuenta stock.
+- El carrito se conserva hasta que el usuario lo borre; abrir WhatsApp no prueba que el mensaje se haya enviado.
+- El administrador puede anular sus pedidos registrados: se reintegra stock mediante transacción idempotente si el pedido descontó stock.
+- La seguridad de Firestore impide escrituras públicas en inventario, pedidos y contadores.
+- Fotografías externas HTTPS permanecen admitidas en el panel. Enlaces de Google Drive de tipo /file/d/... no necesariamente funcionan como imágenes directas.
+
+LIMITACIONES IMPORTANTES:
+- Sin servidor de confianza ni Cloud Functions, los visitantes NO pueden registrar órdenes de forma segura en Firestore ni descontar inventario automáticamente. La confirmación es MANUAL por WhatsApp y/o el panel administrativo.
+- Antes de usarlo, ensayar con copia de datos / emulador. Los pedidos antiguos sin el campo stockDeducted NO restauran inventario automáticamente; revisa esos casos manualmente para evitar sumar stock indebidamente.
+- La restauración actual considera cantidad total por producto; el panel administrativo anterior no restaba stock por tono, por lo que no se incrementan variantes al anular.
+- La validación de stock antes de WhatsApp no reserva unidades y puede haber cambios concurrentes.
+- Cloudinary es un servicio independiente de Firebase: la cuota gratuita de Firebase no cubre sus límites.
+- La seguridad real la establecen firestore.rules y Firebase Authentication, no solamente JavaScript.
+- Usa plan Spark; NO despliegues Cloud Functions ni habilites Blaze.
+
+PUBLICACIÓN (después de probar):
+  firebase deploy --only hosting,firestore:rules
+  (requiere haber configurado Firebase CLI y un proyecto de prueba/producción correcto).
+

@@ -1,0 +1,38 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+test('storefront add-to-cart buttons are visible under the actual product grid', () => {
+  const html = fs.readFileSync('public/index.html', 'utf8');
+  assert.match(html, /#mainProductsGrid \.store-add-to-cart\s*\{[^}]*display:\s*inline-flex !important;[^}]*visibility:\s*visible !important;/);
+  assert.match(html, /onclick="addToCart\('\$\{p\.id\}', null, this\)"/);
+  assert.match(html, /p\.stock > 0 \? 'Añadir' : 'Agotado'/);
+  assert.doesNotMatch(html, /#catalogGrid \.store-add-to-cart/);
+  assert.match(html, /\.cart-fly-item\s*\{/);
+  assert.match(html, /function animateCartAdded\(sourceElement, product\)[\s\S]*?flyer\.animate\(/);
+});
+
+test('product updates defer hidden inventory-table rendering until its tab is open', () => {
+  for (const page of ['index', 'admin']) {
+    const html = fs.readFileSync(`public/${page}.html`, 'utf8');
+    assert.match(html, /function renderAdminInventoryIfVisible\(\) \{[\s\S]*?window\.adminAccess\?\.authenticated[\s\S]*?inventoryTab\.classList\.contains\('hidden'\)[\s\S]*?window\.renderInventoryTable\?\.\(\);[\s\S]*?\}/);
+    assert.match(html, /function subscribeProductsRealtime\(\) \{[\s\S]*?renderAdminInventoryIfVisible\(\);/);
+    assert.match(html, /if \(tab === 'inventory'\)[\s\S]{0,120}window\.renderInventoryTable\?\.\(\);/);
+  }
+});
+
+test('catalog card images load lazily while fixed media boxes prevent layout shifts', () => {
+  const html = fs.readFileSync('public/index.html', 'utf8');
+  const cardRenderer = html.match(/function renderCatalog\(\) \{[\s\S]*?(?=\n    function shuffleArray)/)?.[0];
+  assert.ok(cardRenderer, 'catalog renderer is present');
+  assert.match(cardRenderer, /<img src="\$\{image\}"[^>]*width="640" height="640" loading="lazy" decoding="async" fetchpriority="low"/);
+  assert.match(cardRenderer, /<img src="\$\{primaryImage\}"[^>]*width="640" height="640" loading="lazy" decoding="async" fetchpriority="low"/);
+  assert.doesNotMatch(cardRenderer, /loading="eager"|data-src=/);
+  assert.match(cardRenderer, /w-full h-64 overflow-hidden relative/);
+  const sliderInitializer = html.match(/function initProductCardSlider\(card\) \{[\s\S]*?(?=\n    function)/)?.[0];
+  assert.ok(sliderInitializer, 'product slider initializer is present');
+  assert.doesNotMatch(sliderInitializer, /data-src/);
+  const bannerRenderer = html.match(/async function renderFeaturedProductsCarousel\(\) \{[\s\S]*?(?=\n    function updateFeaturedProductsCarousel)/)?.[0];
+  assert.ok(bannerRenderer, 'featured banner renderer is present');
+  assert.match(bannerRenderer, /width="1200" height="420" loading="\$\{index === 0 \? 'eager' : 'lazy'\}" decoding="async" fetchpriority="\$\{index === 0 \? 'high' : 'low'\}"/);
+});

@@ -1,0 +1,11 @@
+COMPRESIÓN AUTOMÁTICA PARA CLOUDINARY FREE
+
+- Imágenes JPG, PNG, WebP o AVIF de hasta 8 MB: se suben sin cambios.
+- Imágenes estáticas mayores de 8 MB: el navegador intenta convertir a WebP con calidad alta y, si es necesario, ajusta progresivamente la resolución hasta un tamaño seguro.
+- Los GIF animados mayores de 8 MB se rechazan para no perder su animación.
+- No se promete compresión 100% sin pérdida: toda conversión con pérdida puede alterar detalles finos.
+- La optimización se ejecuta en el navegador; solo el archivo resultante se envía a Cloudinary.
+- No consume Firebase Storage ni activa servicios pagados. Se mantienen las cuotas normales del plan gratuito de Cloudinary.
+- La función está en public/cloudinary-image-storage.js y aplica a todas las subidas que usan createImageUploader (productos, marcas, logos y banners).
+- No modifica archivos CSS ni imágenes antiguas.
+- Antes de desplegar, prueba con una imagen grande en el panel de administración y confirma color, nitidez, transparencia y URL resultante.

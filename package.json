@@ -1,0 +1,20 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "npm run build:css",
+    "build:css": "tailwindcss -i ./styles/tailwind.css -o ./public/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./styles/tailwind.css -o ./public/tailwind.css --watch",
+    "test": "node --test",
+    "verify": "npm ci && npm run build && npm test",
+    "test:rules": "node --test tests/firestore-rules-emulator.test.cjs tests/firestore-rules-emulator-extended.test.cjs",
+    "test:emulator": "npx --yes firebase-tools@14 emulators:exec --only firestore --project demo-cris-catalog \"npm run test:rules\"",
+    "test:security": "node --test tests/admin-access.test.cjs tests/firestore-rules.test.cjs tests/xss-hardening.test.cjs",
+    "verify:admin-access": "node scripts/verify-admin-access.cjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "@tailwindcss/cli": "4.1.11",
+    "firebase": "13.4.0",
+    "tailwindcss": "4.1.11"
+  }
+}

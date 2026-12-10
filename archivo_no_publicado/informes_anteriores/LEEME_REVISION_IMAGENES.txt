@@ -1,0 +1,28 @@
+CRIS COSMÉTICOS & ACCESORIOS — REVISIÓN DE FOTOGRAFÍAS
+
+Esta versión parte de CATALOGO_SPARK_CARGA_RAPIDA y conserva sus archivos CSS y reglas de Firestore.
+Cambios:
+- Nuevo módulo public/catalog-images.js: una sola lógica para obtener enlaces de imágenes por producto.
+- Si existe una galería images con enlaces, se usa esa galería como fuente de verdad. El campo antiguo image y otros campos heredados no vuelven a duplicar fotos.
+- Si no hay galería, se admite image y después campos de importación antiguos.
+- Elimina repetidos de una galería; reconoce como el mismo recurso URLs Cloudinary transformadas y originales del mismo identificador.
+- Acepta fotos desde Cloudinary y enlaces externos HTTPS válidos; no intenta leer imágenes de Firebase Storage adicionalmente.
+- Mantiene fotografías asociadas a su producto: NO las reemplaza por fotografías de otro registro ni cambia Firestore automáticamente.
+- En el administrador, la importación CSV/Excel normaliza los enlaces y evita guardar una imagen de respaldo como fotografía real.
+- Si varios productos comparten la URL principal, se informa por consola para revisión manual.
+
+IMPORTANTE:
+Firestore almacena los enlaces, Cloudinary u otro servidor entrega las fotografías. No son dos descargas de la misma foto.
+No se puede determinar desde código estático si dos URLs distintas devuelven una misma foto incorrecta, ni asegurar cuál foto corresponde a un SKU sin consultar los datos/las fotos reales.
+Esta versión NO borra URLs de Firestore, NO modifica inventario ni modifica el diseño.
+
+PRUEBAS:
+95 pruebas automáticas: 67 aprobadas y 28 fallidas (mismo número de fallos que la versión base de 91 pruebas).
+Las cuatro nuevas pruebas de selección/deduplicación de imágenes pasan.
+No se comprobó un despliegue real ni se accedió a la base de datos en producción.
+Entre las pruebas existentes que fallan hay comprobaciones antiguas del checkout con Cloud Functions, que no corresponden a Firebase Spark, y otras pruebas funcionales pendientes que deben evaluarse de forma independiente.
+
+DESPLIEGUE:
+Hacer copia de seguridad de Firestore. Probar en un canal de vista previa o sitio de pruebas antes de reemplazar producción.
+Usar los archivos de public/ juntos (incluyendo el nuevo catalog-images.js), no únicamente index.html.
+No activar el plan Blaze ni desplegar Cloud Functions. Si las reglas de Firestore cambian en otra versión, revisarlas por separado.

@@ -1,0 +1,11 @@
+CRIS COSMÉTICOS — PEDIDOS Y FOTOGRAFÍAS (Firebase Spark)
+
+1. Publicación: subir public/index.html y public/admin.html; publicar firestore.rules mediante Firebase CLI.
+2. REQUISITO: en Firebase Console > Authentication > Sign-in method, habilitar el proveedor Anonymous además del proveedor Google de administrador. Sin esto el cliente recibirá error al enviar la solicitud.
+3. El cliente comprueba precios y stock actuales, guarda SOL-... en orderRequests (SIN descontar inventario) y abre WhatsApp con el MISMO código, códigos de producto, tonos, cantidades, precios y subtotal.
+4. En Admin > Pedidos, las solicitudes aparecen como Pendiente. El administrador debe comprobar el pago y pulsar Confirmar pedido: la transacción crea orders y descuenta stock. Anular solicitud no modifica inventario.
+5. El número SOL-... es un identificador único aleatorio de solicitud, NO el consecutivo antiguo ORD-...; sin servidor confiable no puede garantizarse un consecutivo global público.
+6. La regla pública de creación permite abuso/spam aunque valida los campos principales. Configurar alertas y supervisar uso de Firestore; no poner en producción sin pruebas. App Check puede reducir abuso, pero no sustituye validación de backend.
+7. Imágenes: la tienda ahora prioriza la imagen principal del propio producto, detecta URLs idénticas entre productos y solo cambia a una imagen alternativa guardada EN ESE MISMO producto. Si URLs diferentes entregan por servidor la misma fotografía o hay URLs equivocadas en Firestore, debe corregirse el registro del producto; no es posible deducir la imagen correcta automáticamente.
+8. No se han tocado CSS ni fotografías, ni se ha ejecutado escritura sobre Firestore.
+9. Prueba con proyecto de ensayo: solicitud, recepción en panel, confirmación, descuento y anulación. La tienda NO puede confirmar que el mensaje de WhatsApp haya sido realmente enviado: solo abre WhatsApp con el mensaje prellenado.

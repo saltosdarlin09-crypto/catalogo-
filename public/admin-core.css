@@ -1,0 +1,119 @@
+.brand-logo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 240px;
+  height: 42px;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.logo-img {
+  display: block;
+  height: 100%;
+  width: 100%;
+  max-width: 100%;
+  object-fit: cover;
+  filter: drop-shadow(0 1px 0 rgba(15, 23, 42, 0.04));
+}
+
+#adminView {
+  background:
+    radial-gradient(circle at top left, rgba(236, 72, 153, 0.06), transparent 22%),
+    linear-gradient(180deg, #f8fafc 0%, #f5f7fb 100%);
+}
+
+#adminView .bg-white,
+#adminView .rounded-2xl,
+#adminView .rounded-3xl,
+#adminView .shadow-sm,
+#adminView .shadow-xl {
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06), 0 6px 16px rgba(15, 23, 42, 0.04);
+}
+
+#adminView .space-y-6 > * {
+  border-radius: 1.5rem;
+}
+
+#appLoader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8d9e9;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+#appLoader.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#appLoader .app-loader-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(52vw, 320px);
+  max-width: 320px;
+}
+
+#appLoader .app-loader-logo {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  object-fit: contain;
+}
+
+#adminView .bg-white,
+#adminView [class*="rounded-2xl"],
+#adminView [class*="rounded-3xl"] {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#adminView .bg-white:hover,
+#adminView [class*="rounded-2xl"]:hover,
+#adminView [class*="rounded-3xl"]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.08), 0 8px 18px rgba(15, 23, 42, 0.05);
+}
+
+#adminView .space-y-4 > *,
+#adminView .space-y-5 > *,
+#adminView .space-y-6 > * {
+  margin-top: 0;
+}
+
+#adminView .rounded-3xl,
+#adminView .rounded-2xl {
+  overflow: hidden;
+}
+
+#adminView table th,
+#adminView table td {
+  vertical-align: middle;
+}
+
+#hamburgerMenuBtn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 1023px) {
+  #hamburgerMenuBtn {
+    display: flex;
+  }
+
+  .brand-logo-link {
+    max-width: 210px;
+  }
+}

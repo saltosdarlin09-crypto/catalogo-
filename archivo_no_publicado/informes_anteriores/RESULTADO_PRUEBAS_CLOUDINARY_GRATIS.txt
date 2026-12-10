@@ -1,0 +1,39 @@
+RESULTADO PRUEBAS AUTOMÁTICAS
+1..103
+# tests 103
+# suites 0
+# pass 78
+# fail 25
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 611.129048
+
+FALLAS DE LA SUITE HEREDADA (NO DECLARADAS CORREGIDAS):
+- best-selling images fit the banner without cropping
+- storefront add-to-cart buttons are visible under the actual product grid
+- product updates defer hidden inventory-table rendering until its tab is open
+- catalog card images load lazily while fixed media boxes prevent layout shifts
+- daily order codes use Ecuador date and a three-digit sequence
+- checkout reads and updates product stock inside the order transaction
+- checkout completes the success animation before opening WhatsApp
+- resetting orders also removes every daily sequence document
+- index: edit fills every field, including unknown categories and zero values
+- destructive callable authorization matches the configured Firestore admin access
+- collects only unique Cloudinary asset IDs referenced by product image fields
+- clears product image references while preserving product content and metadata
+- admin: save handler sends ordered images and cover to Firebase
+- index: save handler sends ordered images and cover to Firebase
+- product images upload to Cloudinary and Firestore stores the returned URLs
+- favorites discard identifiers for products removed from inventory
+- custom banners upload to Cloudinary and sync their URLs through Firestore
+- store logos upload to Cloudinary and are saved as URLs
+- Cloudinary image URLs request automatic format and quality transformations
+- social settings support two Instagram and two TikTok profiles in panels and storefront surfaces
+- catalog rejects invalid product image URLs and falls back when a Cloudinary image fails
+- new arrivals fill with legacy products and prioritize newly added merchandise
+- JSON-LD sameAs follows valid social profile URLs and removes duplicates
+- new product creation records its createdAt without changing it on edit
+- category navigation renders accessible icon tabs and keeps family filters working
+
+Las pruebas heredadas incluyen funciones de Cloud Functions y componentes retirados. Es necesario distinguir pruebas desactualizadas de fallos funcionales mediante integración en el navegador.

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cris Cosméticos & Accesorios | Tienda Online</title>
+    <meta
+      name="description"
+      content="Tienda online de cosméticos, accesorios y productos de belleza con variedad, ofertas y experiencia de compra moderna."
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#fdf2f8',
+                100: '#fce7f3',
+                500: '#ec4899',
+                600: '#db2777',
+                700: '#be185d',
+                900: '#831843'
+              }
+            },
+            boxShadow: {
+              soft: '0 10px 30px rgba(15, 23, 42, 0.08)'
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 antialiased">
+    <header class="bg-white shadow-sm ring-1 ring-slate-200/80 sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between gap-4 py-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 lg:hidden"
+              aria-label="Abrir menú"
+            >
+              ☰
+            </button>
+
+            <a href="#" class="flex items-center gap-3 shrink-0" aria-label="Cris Cosméticos & Accesorios">
+              <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-xl font-black text-brand-700">
+                C
+              </div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand-600">Cris</p>
+                <p class="text-base font-black text-slate-900">Cosméticos</p>
+              </div>
+            </a>
+          </div>
+
+          <nav class="hidden items-center gap-6 text-sm font-semibold text-slate-600 lg:flex" aria-label="Navegación principal">
+            <a href="#inicio" class="transition hover:text-brand-700">Inicio</a>
+            <a href="#categorias" class="transition hover:text-brand-700">Categorías</a>
+            <a href="#destacados" class="transition hover:text-brand-700">Destacados</a>
+            <a href="#ofertas" class="transition hover:text-brand-700">Ofertas</a>
+            <a href="#opiniones" class="transition hover:text-brand-700">Opiniones</a>
+          </nav>
+
+          <div class="flex items-center gap-3">
+            <label class="hidden w-full max-w-md items-center gap-3 rounded-full border border-slate-200 bg-slate-100 px-4 py-2 text-sm text-slate-500 md:flex" aria-label="Buscar productos">
+              <span>⌕</span>
+              <input
+                type="search"
+                placeholder="Buscar bases, collares, audífonos..."
+                class="w-full bg-transparent text-sm text-slate-700 placeholder:text-slate-400 outline-none"
+              />
+            </label>
+
+            <button
+              type="button"
+              class="relative inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-xl text-brand-700 transition hover:bg-brand-100"
+              aria-label="Ir al carrito"
+            >
+              🛒
+              <span class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[10px] font-bold text-white">2</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="inicio">
+      <section class="bg-gradient-to-r from-brand-50 via-white to-pink-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid gap-10 py-12 md:grid-cols-2 md:items-center lg:py-20">
+          <div class="space-y-6">
+            <span class="inline-flex rounded-full bg-brand-100 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-brand-700">
+              Nueva colección
+            </span>
+
+            <div class="space-y-4">
+              <h1 class="text-4xl font-black leading-tight text-slate-900 md:text-5xl">
+                Descubre estilo, belleza y tendencias en un solo lugar.
+              </h1>
+              <p class="max-w-lg text-base text-slate-600 md:text-lg">
+                Encuentra cosméticos, accesorios y productos modernos para complementar tu rutina diaria con calidad, estilo y confianza.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <a
+                href="#destacados"
+                class="inline-flex items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-700"
+              >
+                Ver colección
+              </a>
+              <a
+                href="#ofertas"
+                class="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                Ver ofertas
+              </a>
+            </div>
+
+            <ul class="flex flex-wrap gap-6 pt-2 text-sm text-slate-600">
+              <li class="flex items-center gap-2"><span class="text-brand-600">✓</span> Envíos rápidos</li>
+              <li class="flex items-center gap-2"><span class="text-brand-600">✓</span> Pago seguro</li>
+              <li class="flex items-center gap-2"><span class="text-brand-600">✓</span> Calidad garantizada</li>
+            </ul>
+          </div>
+
+          <div class="relative">
+            <div class="absolute -left-6 top-10 h-24 w-24 rounded-full bg-pink-200/70 blur-2xl"></div>
+            <div class="absolute -right-4 bottom-4 h-28 w-28 rounded-full bg-violet-200/80 blur-2xl"></div>
+
+            <div class="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-4 shadow-soft">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-[1.5rem] bg-gradient-to-br from-pink-100 via-fuchsia-50 to-rose-100 p-5">
+                  <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand-700">Trending</p>
+                  <h2 class="mt-4 text-2xl font-black text-slate-900">Beauty Box</h2>
+                  <p class="mt-2 text-sm text-slate-600">Productos premium para tu rutina diaria.</p>
+                  <div class="mt-6 flex h-48 items-end justify-center">
+                    <div class="flex h-40 w-28 items-end justify-center rounded-t-[100px] bg-gradient-to-b from-brand-200 to-brand-500 shadow-lg"></div>
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  <article class="rounded-[1.5rem] bg-slate-900 p-5 text-white">
+                    <p class="text-xs uppercase tracking-[0.2em] text-slate-300">Oferta</p>
+                    <h3 class="mt-2 text-3xl font-black">40% OFF</h3>
+                    <p class="mt-2 text-sm text-slate-300">Solo esta semana en selecciones premium.</p>
+                  </article>
+
+                  <article class="rounded-[1.5rem] border border-slate-200 bg-white p-5">
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand-600">Top venta</p>
+                    <h3 class="mt-3 text-xl font-black text-slate-900">Kit de maquillaje</h3>
+                    <div class="mt-4 flex items-center justify-between gap-3">
+                      <span class="text-2xl font-black text-slate-900">$129</span>
+                      <span class="rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-700">+ 4.8</span>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="categorias" class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="mb-8 flex items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-[0.25em] text-brand-600">Categorías</p>
+              <h2 class="mt-2 text-3xl font-black text-slate-900">Explora por tipo de producto</h2>
+            </div>
+            <a href="#" class="hidden text-sm font-bold text-brand-700 hover:text-brand-800 md:inline-flex">Ver todo</a>
+          </div>
+
+          <div class="grid gap-5 md:grid-cols-3 xl:grid-cols-4">
+            <article class="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-soft">
+              <div class="mb-4 flex h-40 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-100 to-rose-50 text-5xl">💄</div>
+              <h3 class="text-xl font-black text-slate-900">Cosméticos</h3>
+              <p class="mt-2 text-sm text-slate-600">Bases, labiales, brochas y más para cada look.</p>
+            </article>
+
+            <article class="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-soft">
+              <div class="mb-4 flex h-40 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-purple-50 text-5xl">💍</div>
+              <h3 class="text-xl font-black text-slate-900">Accesorios</h3>
+              <p class="mt-2 text-sm text-slate-600">Collares, relojes, bolsos y accesorios para cada outfit.</p>
+            </article>
+
+            <article class="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-soft">
+              <div class="mb-4 flex h-40 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-100 to-cyan-50 text-5xl">🎧</div>
+              <h3 class="text-xl font-black text-slate-900">Tecnología</h3>
+              <p class="mt-2 text-sm text-slate-600">Audífonos, cargadores y gadgets funcionales.</p>
+            </article>
+
+            <article class="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-soft md:col-span-1 xl:col-span-1">
+              <div class="mb-4 flex h-40 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-yellow-50 text-5xl">✨</div>
+              <h3 class="text-xl font-black text-slate-900">Set premium</h3>
+              <p class="mt-2 text-sm text-slate-600">Paquetes especiales para regalar o sorprender.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="destacados" class="bg-slate-900 py-16 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="mb-8 flex items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-[0.25em] text-pink-300">Destacados</p>
+              <h2 class="mt-2 text-3xl font-black">Los más populares</h2>
+            </div>
+            <a href="#" class="text-sm font-bold text-pink-300 transition hover:text-pink-200">Ver catálogo</a>
+          </div>
+
+          <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            <article class="overflow-hidden rounded-3xl border border-slate-700 bg-slate-800">
+              <div class="flex h-64 items-center justify-center bg-gradient-to-br from-pink-100 to-rose-200 text-7xl">💄</div>
+              <div class="space-y-3 p-5">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="rounded-full bg-pink-500/20 px-2.5 py-1 text-xs font-bold text-pink-300">Top 1</span>
+                  <span class="text-sm text-slate-400">4.9 ★</span>
+                </div>
+                <h3 class="text-xl font-black">Kit de sombras</h3>
+                <p class="text-sm text-slate-300">Paleta completa con tonos suaves y vibrantes.</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-2xl font-black text-white">$89</span>
+                  <button class="rounded-full bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500">Agregar</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="overflow-hidden rounded-3xl border border-slate-700 bg-slate-800">
+              <div class="flex h-64 items-center justify-center bg-gradient-to-br from-violet-100 to-purple-200 text-7xl">👜</div>
+              <div class="space-y-3 p-5">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="rounded-full bg-violet-500/20 px-2.5 py-1 text-xs font-bold text-violet-300">Top 2</span>
+                  <span class="text-sm text-slate-400">4.8 ★</span>
+                </div>
+                <h3 class="text-xl font-black">Bolso de fiesta</h3>
+                <p class="text-sm text-slate-300">Diseño elegante y funcional para todo momento.</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-2xl font-black text-white">$120</span>
+                  <button class="rounded-full bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500">Agregar</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="overflow-hidden rounded-3xl border border-slate-700 bg-slate-800">
+              <div class="flex h-64 items-center justify-center bg-gradient-to-br from-cyan-100 to-sky-200 text-7xl">🎧</div>
+              <div class="space-y-3 p-5">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="rounded-full bg-cyan-500/20 px-2.5 py-1 text-xs font-bold text-cyan-300">Top 3</span>
+                  <span class="text-sm text-slate-400">4.7 ★</span>
+                </div>
+                <h3 class="text-xl font-black">Audífonos Pro</h3>
+                <p class="text-sm text-slate-300">Sonido envolvente y conexión instantánea.</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-2xl font-black text-white">$180</span>
+                  <button class="rounded-full bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500">Agregar</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="overflow-hidden rounded-3xl border border-slate-700 bg-slate-800">
+              <div class="flex h-64 items-center justify-center bg-gradient-to-br from-amber-100 to-yellow-200 text-7xl">✨</div>
+              <div class="space-y-3 p-5">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="rounded-full bg-yellow-500/20 px-2.5 py-1 text-xs font-bold text-yellow-300">Top 4</span>
+                  <span class="text-sm text-slate-400">4.9 ★</span>
+                </div>
+                <h3 class="text-xl font-black">Set premium</h3>
+                <p class="text-sm text-slate-300">Editorial beauty para regalar o cuidar tu estilo.</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-2xl font-black text-white">$150</span>
+                  <button class="rounded-full bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500">Agregar</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="ofertas" class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="mb-8 text-center">
+            <p class="text-xs font-bold uppercase tracking-[0.25em] text-brand-600">Ofertas</p>
+            <h2 class="mt-2 text-3xl font-black text-slate-900">Promociones especiales</h2>
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-3">
+            <article class="rounded-3xl bg-gradient-to-br from-brand-600 to-pink-500 p-6 text-white shadow-soft">
+              <p class="text-sm font-bold uppercase tracking-[0.25em] text-pink-100">Hasta</p>
+              <h3 class="mt-4 text-5xl font-black">30% OFF</h3>
+              <p class="mt-3 text-base text-pink-50">En productos de belleza premium.</p>
+            </article>
+
+            <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+              <p class="text-sm font-bold uppercase tracking-[0.25em] text-amber-600">Envio</p>
+              <h3 class="mt-4 text-4xl font-black text-slate-900">Gratis</h3>
+              <p class="mt-3 text-base text-slate-600">En compras mayores a $250.</p>
+            </article>
+
+            <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+              <p class="text-sm font-bold uppercase tracking-[0.25em] text-emerald-600">Combo</p>
+              <h3 class="mt-4 text-4xl font-black text-slate-900">2x1</h3>
+              <p class="mt-3 text-base text-slate-600">En accesorios seleccionados esta semana.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="opiniones" class="bg-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="mb-8 text-center">
+            <p class="text-xs font-bold uppercase tracking-[0.25em] text-brand-600">Opiniones</p>
+            <h2 class="mt-2 text-3xl font-black text-slate-900">Lo que dicen nuestros clientes</h2>
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-3">
+            <article class="rounded-3xl border border-slate-200 bg-slate-50 p-6">
+              <div class="mb-4 flex items-center gap-1 text-amber-400">★★★★★</div>
+              <p class="text-slate-600">“La calidad es excelente y la atención siempre fue rápida. Me encantó el estilo de los productos.”</p>
+              <div class="mt-6 flex items-center gap-3">
+                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-700">AL</div>
+                <div>
+                  <p class="font-bold text-slate-900">Ariana L.</p>
+                  <p class="text-sm text-slate-500">Cliente frecuente</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="rounded-3xl border border-slate-200 bg-slate-50 p-6">
+              <div class="mb-4 flex items-center gap-1 text-amber-400">★★★★★</div>
+              <p class="text-slate-600">“Muy buena variedad y precios accesibles. La experiencia de compra es clara y práctica.”</p>
+              <div class="mt-6 flex items-center gap-3">
+                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-violet-100 font-bold text-violet-700">MR</div>
+                <div>
+                  <p class="font-bold text-slate-900">Mateo R.</p>
+                  <p class="text-sm text-slate-500">Comprador</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="rounded-3xl border border-slate-200 bg-slate-50 p-6">
+              <div class="mb-4 flex items-center gap-1 text-amber-400">★★★★★</div>
+              <p class="text-slate-600">“Me sorprendió la presentación y la rapidez del envío. Definitivamente volveré a comprar.”</p>
+              <div class="mt-6 flex items-center gap-3">
+                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-700">JS</div>
+                <div>
+                  <p class="font-bold text-slate-900">Jazmín S.</p>
+                  <p class="text-sm text-slate-500">Cliente nueva</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="rounded-[2rem] bg-gradient-to-r from-slate-900 via-slate-800 to-brand-900 p-8 text-white shadow-soft md:p-10">
+            <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[0.25em] text-pink-300">Suscríbete</p>
+                <h2 class="mt-3 text-3xl font-black">Recibe promociones exclusivas</h2>
+              </div>
+
+              <form class="flex w-full max-w-xl flex-col gap-3 sm:flex-row">
+                <input
+                  type="email"
+                  aria-label="Correo electrónico"
+                  placeholder="Tu correo electrónico"
+                  class="w-full rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm text-white placeholder:text-slate-300 outline-none focus:border-pink-300"
+                />
+                <button type="submit" class="rounded-full bg-brand-500 px-6 py-3 text-sm font-bold text-white hover:bg-brand-400">
+                  Unirme
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-slate-100 pt-16 pb-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 border-b border-slate-200 pb-10 md:grid-cols-2 lg:grid-cols-4">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-xl font-black text-brand-700">C</div>
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand-600">Cris</p>
+                <p class="text-lg font-black text-slate-900">Cosméticos</p>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600">
+              Tienda online pensada para ofrecer belleza, estilo y productos modernos con una experiencia de compra clara y amigable.
+            </p>
+          </div>
+
+          <nav aria-label="Enlaces de navegación del sitio">
+            <h3 class="text-sm font-black uppercase tracking-[0.2em] text-slate-500">Navegación</h3>
+            <ul class="mt-4 space-y-3 text-sm text-slate-600">
+              <li><a href="#inicio" class="hover:text-brand-700">Inicio</a></li>
+              <li><a href="#categorias" class="hover:text-brand-700">Categorías</a></li>
+              <li><a href="#destacados" class="hover:text-brand-700">Destacados</a></li>
+              <li><a href="#ofertas" class="hover:text-brand-700">Ofertas</a></li>
+            </ul>
+          </nav>
+
+          <div>
+            <h3 class="text-sm font-black uppercase tracking-[0.2em] text-slate-500">Contacto</h3>
+            <ul class="mt-4 space-y-3 text-sm text-slate-600">
+              <li>📍 Calle Principal 123</li>
+              <li>📲 +52 55 1234 5678</li>
+              <li>✉️ hola@criscosmeticos.com</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-black uppercase tracking-[0.2em] text-slate-500">Síguenos</h3>
+            <div class="mt-4 flex gap-3 text-xl text-slate-700">
+              <a href="#" aria-label="Instagram" class="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm hover:bg-brand-50">◎</a>
+              <a href="#" aria-label="TikTok" class="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm hover:bg-brand-50">◌</a>
+              <a href="#" aria-label="WhatsApp" class="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm hover:bg-brand-50">✆</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-col gap-3 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
+          <p>© 2026 Cris Cosméticos & Accesorios. Todos los derechos reservados.</p>
+          <div class="flex gap-4">
+            <a href="#" class="hover:text-brand-700">Privacidad</a>
+            <a href="#" class="hover:text-brand-700">Términos</a>
+            <a href="#" class="hover:text-brand-700">Ayuda</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

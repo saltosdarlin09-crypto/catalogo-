@@ -1,0 +1,68 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const indexSource = fs.readFileSync(path.join(root, 'public', 'index.html'), 'utf8');
+const adminSource = fs.readFileSync(path.join(root, 'public', 'admin.html'), 'utf8');
+const cloudinarySource = fs.readFileSync(path.join(root, 'public', 'cloudinary-image-storage.js'), 'utf8');
+const cloudinaryConfig = fs.readFileSync(path.join(root, 'public', 'cloudinary-config.js'), 'utf8');
+const firebaseConfig = JSON.parse(fs.readFileSync(path.join(root, 'firebase.json'), 'utf8'));
+
+test('product images upload to Cloudinary and Firestore stores the returned URLs', () => {
+  for (const source of [indexSource, adminSource]) {
+    assert.match(source, /return uploadImageToCloudinary\(file, folder\)/);
+    assert.match(source, /createImageUploader\(/);
+    assert.doesNotMatch(source, /firebase-image-storage|firebase-storage\.js|storageBucket/);
+  }
+  assert.match(cloudinarySource, /api\.cloudinary\.com\/v1_1\/\$\{cloudName\}\/image\/upload/);
+  assert.match(cloudinarySource, /formData\.append\('upload_preset', uploadPreset\)/);
+  assert.match(cloudinarySource, /return result\.secure_url/);
+  assert.match(cloudinaryConfig, /CLOUDINARY_CLOUD_NAME/);
+  assert.match(cloudinaryConfig, /CLOUDINARY_UPLOAD_PRESET/);
+  assert.equal(firebaseConfig.storage, undefined);
+});
+
+test('brand editor uploads its image to Cloudinary and saves the URL in Firestore', () => {
+  assert.match(adminSource, /logo = await uploadImageToCloudinary\(file, 'brand-logos'\)/);
+  assert.match(adminSource, /await setDoc\(doc\(db, 'catalogConfig', 'storefront'\)/);
+});
+
+test('favorites discard identifiers for products removed from inventory', () => {
+  assert.match(indexSource, /storedIds\.filter\(id => productIds\.has\(id\)\)/);
+  assert.match(indexSource, /localStorage\.setItem\('aura_favorites', JSON\.stringify\(validIds\)\)/);
+  assert.match(indexSource, /id="favoritesCountBadge"/);
+  assert.match(indexSource, /id="favoritesDrawer"/);
+});
+
+test('brand editor is image-only and no external brand link is rendered', () => {
+  assert.doesNotMatch(adminSource, /id="brandEditorLink"/);
+  assert.doesNotMatch(indexSource, /item\.link\s*\?/);
+  assert.match(adminSource, /id="brandEditorLogoFile"/);
+  assert.match(adminSource, /id="brandEditorLogoUrl"/);
+});
+
+test('custom banners upload to Cloudinary and sync their URLs through Firestore', () => {
+  for (const source of [indexSource, adminSource]) {
+    assert.match(source, /uploadedImages\.push\(await uploadImageToCloudinary\(file, 'banners'\)/);
+    assert.match(source, /dayBannerCustomImages:\s*uploadedImages\.slice\(0, 6\)/);
+    assert.match(source, /dayBannerSelection:\s*selectedIds/);
+    assert.match(source, /Array\.isArray\(data\.dayBannerCustomImages\)/);
+    assert.match(source, /Array\.isArray\(data\.dayBannerSelection\)/);
+  }
+});
+
+test('store logos upload to Cloudinary and are saved as URLs', () => {
+  for (const source of [indexSource, adminSource]) {
+    assert.match(source, /logoUrl = await uploadImageToCloudinary\(file, 'store-logos'\)/);
+  }
+});
+
+test('Cloudinary image URLs request automatic format and quality transformations', () => {
+  assert.match(cloudinarySource, /f_auto,q_auto/);
+  for (const source of [indexSource, adminSource]) {
+    assert.match(source, /optimizeCloudinaryImageUrl/);
+    assert.match(source, /migrateOldImagesToCloudinary/);
+  }
+});

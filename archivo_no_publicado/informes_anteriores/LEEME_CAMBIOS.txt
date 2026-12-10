@@ -1,0 +1,23 @@
+CRIS COSMÉTICOS — CAMBIOS CORRECTIVOS
+====================================
+Esta carpeta es una COPIA modificada del ZIP entregado. No se ha publicado ni conectado a tu base de datos.
+No se cambiaron archivos de CSS, colores, disposición ni imágenes del proyecto.
+
+MODIFICACIONES:
+- public/admin-access.js: métodos require(), authenticated y reauthenticate(), verificación mediante Google y privilegios reales (reclamo admin o correo autorizado verificado), sin permitir direcciones que simplemente contengan la palabra admin.
+- public/admin.html: acepta HTTPS de terceros para fotos; imágenes Cloudinary se optimizan como antes.
+- public/product-image-editor.js: acepta enlaces de imágenes externos HTTPS y actualiza la descripción de la regla de validación.
+- public/index.html: controles de zoom, galería, carrusel, favoritos, compartir producto, variantes/tonos, aviso y reintento del catálogo; creación de pedido por función de servidor que calcula precio y stock actual antes de confirmar.
+- functions/src/index.js: nueva función createStoreOrder que registra la compra y actualiza stock en una sola transacción, con comprobación de existencias y precio.
+- firestore.rules: bloquea al público la escritura directa de pedidos y contadores, permite su acceso al administrador.
+- firebase.json: declara la carpeta functions para su despliegue conjunto.
+
+IMPORTANTE:
+1. Para que los pedidos funcionen es imprescindible desplegar Cloud Functions (createStoreOrder) y las reglas al mismo tiempo que el HTML. Publicar solo index.html provocará que el botón de WhatsApp no funcione.
+2. Firebase Cloud Functions requiere un plan de Firebase compatible (habitualmente Blaze). No se comprobó su disponibilidad en tu proyecto.
+3. La función de pedidos es accesible públicamente para permitir comprar sin iniciar sesión. Antes de publicar se recomienda activar Firebase App Check y controles adicionales anti-bot. Se añadió un límite básico de 15 pedidos por hora por IP; no sustituye App Check ni impide ataques distribuidos. Una persona podría intentar generar pedidos falsos. No consideres el flujo endurecido contra ataques automatizados hasta aplicar esas defensas.
+4. Los enlaces de imágenes externos deben ser HTTPS y permitir visualización pública (un enlace a la página de Drive, por ejemplo, no siempre es una URL directa de imagen); enlaces de fuentes privadas o con bloqueo externo pueden fallar.
+5. El stock se descuenta al registrar la orden, antes de que se confirme el pago por WhatsApp. Valida el proceso comercial de anulación/restauración antes de publicar.
+6. No se realizaron pruebas de integración conectadas a Firebase de producción; solo verificación sintáctica y pruebas estáticas. Las pruebas antiguas continúan fallando en casos incompatibles o no implementados.
+7. Crea respaldo de Firestore y hosting antes de desplegar. Usa un proyecto de pruebas, compra de prueba y verificación de anulación/stock.
+8. Algunas funcionalidades heredadas siguen requiriendo pruebas con navegador y servicios externos; estos cambios no constituyen una garantía de ausencia total de errores.

@@ -1,0 +1,237 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const indexHtml = fs.readFileSync('public/index.html', 'utf8');
+
+test('informational page descriptions use unique IDs for main content and footer', () => {
+  const aboutPage = fs.readFileSync('public/nosotros.html', 'utf8');
+  const contactPage = fs.readFileSync('public/contacto.html', 'utf8');
+  assert.equal((aboutPage.match(/id="storeDescription"/g) || []).length, 1);
+  assert.equal((aboutPage.match(/id="storeDescriptionFooter"/g) || []).length, 1);
+  assert.equal((contactPage.match(/id="storeDescriptionFooter"/g) || []).length, 1);
+  assert.match(fs.readFileSync('public/informational-page.js', 'utf8'), /setText\('storeDescriptionFooter', settings\.description\)/);
+});
+
+test('social settings support two Instagram and two TikTok profiles in panels and storefront surfaces', () => {
+  for (const page of ['public/index.html', 'public/admin.html']) {
+    const source = fs.readFileSync(page, 'utf8');
+    assert.match(source, /settingSocialPrimaryUrl/);
+    assert.match(source, /settingSocialSecondaryUrl/);
+    assert.match(source, /settingSocialTikTokUrl/);
+    assert.match(source, /settingSocialTikTokSecondaryUrl/);
+    assert.match(source, /tiktokSecondary:/);
+    assert.match(source, /tiktokSecundario:/);
+  }
+  assert.match(indexHtml, /id="headerSocialLinks"/);
+  assert.match(indexHtml, /renderSocialAnchors\(social, true\)/);
+  assert.match(fs.readFileSync('public/informational-page.js', 'utf8'), /renderSocialLinks\('socialFooterLinks', settings\.socialProfiles, whatsapp, true\)/);
+  assert.match(fs.readFileSync('public/contacto.html', 'utf8'), /id="contactSocialLinks"/);
+});
+
+test('contact settings render two TikTok profiles from the stored social configuration', async () => {
+  const { normalizeStoreContactSettings } = await import('../public/store-contact.js');
+  const settings = normalizeStoreContactSettings({
+    socialLinks: {
+      primary: { label: '@tienda', url: 'https://instagram.com/tienda' },
+      secondary: { label: '@accesorios', url: 'https://instagram.com/accesorios' },
+      tiktok: { url: 'https://www.tiktok.com/@tienda' },
+      tiktokSecondary: { url: 'https://www.tiktok.com/@accesorios' }
+    },
+    whatsappPhone: '0990244939'
+  });
+  assert.deepEqual(settings.socialProfiles.map(profile => profile.url), [
+    'https://instagram.com/tienda',
+    'https://instagram.com/accesorios',
+    'https://www.tiktok.com/@tienda',
+    'https://www.tiktok.com/@accesorios'
+  ]);
+  assert.equal(settings.whatsappPhone, '0990244939');
+});
+
+test('catalog rejects invalid product image URLs and falls back when a Cloudinary image fails', async () => {
+  const { isValidCloudinaryImageUrl, optimizeCloudinaryImageUrl } = await import('../public/cloudinary-image-storage.js');
+  const resolver = indexHtml.match(/function resolveProductImage\(image\) \{[\s\S]*?\n    \}/)?.[0];
+  const errorHandler = indexHtml.match(/window\.handleProductImageError = function\(imageElement\) \{[\s\S]*?\n    \};/)?.[0];
+  assert.ok(resolver);
+  assert.ok(errorHandler);
+
+  const errors = [];
+  const context = vm.createContext({
+    DEFAULT_PRODUCT_IMAGE: './product-placeholder.svg',
+    isValidCloudinaryImageUrl,
+    optimizeCloudinaryImageUrl,
+    URL,
+    console: { error: (...args) => errors.push(args) },
+    window: { location: { href: 'https://store.example/index.html' } }
+  });
+  vm.runInContext(resolver, context);
+  vm.runInContext(errorHandler, context);
+
+  assert.equal(context.resolveProductImage('https://firebasestorage.googleapis.com/v0/b/store/o/old.jpg'), './product-placeholder.svg');
+  assert.equal(
+    context.resolveProductImage('https://res.cloudinary.com/demo/image/upload/v1/products/item.jpg'),
+    'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto/v1/products/item.jpg'
+  );
+  const brokenImage = { currentSrc: 'https://res.cloudinary.com/demo/image/upload/v1/products/missing.jpg', src: '', onerror() {} };
+  context.window.handleProductImageError(brokenImage);
+  assert.equal(brokenImage.src, './product-placeholder.svg');
+  assert.equal(brokenImage.onerror, null);
+  assert.equal(errors.length, 2);
+});
+
+test('new arrivals fill with legacy products and prioritize newly added merchandise', () => {
+  const renderer = indexHtml.match(/function renderNewArrivals\(\) \{[\s\S]*?(?=\n    window\.scrollNewArrivals)/)?.[0];
+  assert.ok(renderer, 'new arrivals renderer is present');
+
+  const classes = () => ({
+    values: {},
+    toggle(name, enabled) { this.values[name] = enabled; }
+  });
+  const section = { classList: classes() };
+  const track = { innerHTML: '', scrollWidth: 1000, clientWidth: 400 };
+  const previous = { classList: classes() };
+  const next = { classList: classes() };
+  const elements = {
+    newArrivalsSection: section,
+    newArrivalsTrack: track,
+    newArrivalsPrevious: previous,
+    newArrivalsNext: next
+  };
+  const products = Array.from({ length: 10 }, (_, index) => ({
+    id: `item-${index}`,
+    name: index === 9 ? '<Producto 9>' : `Producto ${index}`,
+    price: index + 1,
+    stock: 3,
+    image: `https://example.com/${index}.jpg`,
+    createdAt: new Date(Date.UTC(2026, 0, index + 1)).toISOString()
+  }));
+  products.push({ id: 'agotado', name: 'Agotado', stock: 0, price: 1, createdAt: '2026-02-01T00:00:00Z' });
+  const context = vm.createContext({
+    window: { AppState: { products } },
+    document: { getElementById: id => elements[id] || null },
+    DEFAULT_PRODUCT_IMAGE: 'fallback.jpg',
+    getProductImages: product => product.image ? [product.image] : [],
+    escapeHtml: value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  });
+  vm.runInContext(renderer, context);
+
+  context.renderNewArrivals();
+
+  assert.equal((track.innerHTML.match(/<article /g) || []).length, 8);
+  assert.ok(track.innerHTML.indexOf('Producto 9') < track.innerHTML.indexOf('Producto 2'));
+  assert.doesNotMatch(track.innerHTML, /Producto 1<\/span>|Agotado/);
+  assert.match(track.innerHTML, /item-9/);
+  assert.match(track.innerHTML, /&lt;Producto 9&gt;/);
+  assert.equal(section.classList.values.hidden, false);
+  assert.equal(previous.classList.values.hidden, false);
+  assert.equal(next.classList.values.hidden, false);
+
+  context.window.AppState.products = [
+    { id: 'legacy-1', name: 'Mercadería anterior 1', stock: 2, price: 1 },
+    { id: 'legacy-2', name: 'Mercadería anterior 2', stock: 2, price: 1 },
+    { id: 'dated-1', name: 'Ingreso reciente 1', stock: 2, price: 1, createdAt: '2026-02-01T00:00:00Z' }
+  ];
+  context.renderNewArrivals();
+  assert.equal((track.innerHTML.match(/<article /g) || []).length, 3);
+  assert.ok(track.innerHTML.indexOf('Ingreso reciente 1') < track.innerHTML.indexOf('Mercadería anterior 1'));
+  assert.match(track.innerHTML, /Disponible/);
+
+  context.window.AppState.products.unshift({
+    id: 'dated-2',
+    name: 'Ingreso reciente 2',
+    stock: 4,
+    price: 2,
+    createdAt: '2026-03-01T00:00:00Z'
+  });
+  context.renderNewArrivals();
+  assert.ok(track.innerHTML.indexOf('Ingreso reciente 2') < track.innerHTML.indexOf('Ingreso reciente 1'));
+});
+
+test('JSON-LD sameAs follows valid social profile URLs and removes duplicates', () => {
+  const updater = indexHtml.match(/function updateStoreStructuredData\(\) \{[\s\S]*?(?=\n    function renderFooter)/)?.[0];
+  assert.ok(updater, 'structured data updater is present');
+  const script = {
+    textContent: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Store', sameAs: [] })
+  };
+  const context = vm.createContext({
+    window: {
+      AppState: {
+        socialLinks: {
+          primary: { url: 'https://instagram.com/cris' },
+          secondary: { url: 'https://facebook.com/cris' },
+          duplicate: { url: 'https://instagram.com/cris' },
+          invalid: { url: 'javascript:alert(1)' }
+        }
+      }
+    },
+    document: { getElementById: id => id === 'storeStructuredData' ? script : null },
+    console,
+    URL,
+    buildWhatsAppUrl: () => ''
+  });
+  vm.runInContext(updater, context);
+
+  context.updateStoreStructuredData();
+
+  const schema = JSON.parse(script.textContent);
+  assert.equal(schema['@type'], 'Store');
+  assert.deepEqual(Array.from(schema.sameAs), [
+    'https://instagram.com/cris',
+    'https://facebook.com/cris'
+  ]);
+
+  context.window.AppState.socialLinks.primary.url = 'https://tiktok.com/@cris';
+  context.window.AppState.socialLinks.duplicate.url = 'https://tiktok.com/@cris';
+  context.updateStoreStructuredData();
+  assert.deepEqual(Array.from(JSON.parse(script.textContent).sameAs), [
+    'https://tiktok.com/@cris',
+    'https://facebook.com/cris'
+  ]);
+});
+
+test('new product creation records its createdAt without changing it on edit', () => {
+  for (const page of ['public/index.html', 'public/admin.html']) {
+    const source = fs.readFileSync(page, 'utf8');
+    assert.match(source, /if \(editId\) \{\s*await updateDoc\(doc\(db, "products", editId\), productData\);\s*\} else \{\s*await addDoc\(collection\(db, "products"\), \{ \.\.\.productData, createdAt: new Date\(\)\.toISOString\(\) \}\);/);
+  }
+});
+
+test('category navigation renders accessible icon tabs and keeps family filters working', () => {
+  const renderer = indexHtml.match(/function renderFamilyNavigation\(\) \{[\s\S]*?(?=\n    const initialSeed)/)?.[0];
+  assert.ok(renderer, 'family navigation renderer is present');
+
+  const nav = {
+    innerHTML: '',
+    buttons: [
+      { dataset: { catalogFamily: 'all' }, addEventListener(type, handler) { this.clickHandler = handler; } },
+      { dataset: { catalogFamily: encodeURIComponent('Cosméticos') }, addEventListener(type, handler) { this.clickHandler = handler; } },
+      { dataset: { catalogFamily: encodeURIComponent('Tecnología') }, addEventListener(type, handler) { this.clickHandler = handler; } }
+    ],
+    querySelectorAll() { return this.buttons; }
+  };
+  const state = {
+    inventoryLoaded: true,
+    currentFamily: 'all',
+    products: [{ family: 'Cosméticos' }, { family: 'Tecnología' }]
+  };
+  const context = vm.createContext({
+    window: { AppState: state },
+    document: { getElementById: id => id === 'desktopFamilyNav' ? nav : null },
+    escapeHtml: value => String(value),
+    renderMobileCategoryMenu() {},
+    setMainFamily(family) { state.currentFamily = family; }
+  });
+  vm.runInContext(renderer, context);
+
+  context.renderFamilyNavigation();
+
+  assert.match(nav.innerHTML, /class="family-nav-button whitespace-nowrap is-active" aria-current="page"/);
+  assert.match(nav.innerHTML, /fa-store/);
+  assert.match(nav.innerHTML, /fa-wand-magic-sparkles/);
+  assert.match(nav.innerHTML, /fa-bolt/);
+  nav.buttons[2].clickHandler();
+  assert.equal(state.currentFamily, 'Tecnología');
+  assert.match(indexHtml, /#clientView \{ padding-top: 2\.75rem; \}/);
+});

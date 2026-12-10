@@ -1,0 +1,36 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const admin = fs.readFileSync(path.join(root, 'public', 'admin.html'), 'utf8');
+const styles = fs.readFileSync(path.join(root, 'public', 'admin-settings.css'), 'utf8');
+const storefront = fs.readFileSync(path.join(root, 'public', 'index.html'), 'utf8');
+
+test('admin has an accessible mobile menu toggle and backdrop', () => {
+  assert.match(admin, /id="adminSidebarToggle"[^>]*aria-controls="adminSidebar"[^>]*aria-expanded="false"/);
+  assert.match(admin, /id="adminSidebarBackdrop"/);
+  assert.match(admin, /addEventListener\('click', toggleAdminSidebar\)/);
+  assert.match(admin, /addEventListener\('click', closeAdminSidebar\)/);
+  assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?\.admin-shell\.admin-menu-open \.admin-sidebar/);
+  assert.match(styles, /\.admin-shell\.admin-menu-open \.admin-sidebar-backdrop/);
+});
+
+test('mobile navigation closes when selecting an admin action or pressing Escape', () => {
+  assert.match(admin, /if \(action && !action\.hasAttribute\('data-admin-submenu-toggle'\)\) closeAdminSidebar\(\)/);
+  assert.match(admin, /if \(event\.key === 'Escape'\) closeAdminSidebar\(\)/);
+  assert.match(admin, /function closeAdminSidebar\(\)/);
+});
+
+test('desktop and mobile keep the sidebar hidden until the hamburger is opened', () => {
+  assert.match(styles, /@media \(min-width: 901px\)[\s\S]*?\.admin-sidebar\s*\{[^}]*position:\s*fixed;[^}]*visibility:\s*hidden/);
+  assert.match(styles, /@media \(min-width: 901px\)[\s\S]*?\.admin-shell\.admin-menu-open \.admin-sidebar\s*\{[^}]*visibility:\s*visible/);
+  assert.match(styles, /@media \(min-width: 901px\)[\s\S]*?\.admin-mobile-toolbar\s*\{[^}]*display:\s*flex/);
+  assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?\.admin-mobile-toolbar\s*\{[^}]*display:\s*flex/);
+  assert.match(styles, /\.admin-sidebar-toggle\s*\{[^}]*display:\s*inline-flex/);
+});
+
+test('best-selling images fit the banner without cropping', () => {
+  assert.match(storefront, /\.product-daily-deal-image\s*\{[^}]*object-fit:\s*contain\s*!important/s);
+});

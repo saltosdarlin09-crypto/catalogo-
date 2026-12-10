@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel administrativo | Cris Cosmétics y Accesorios</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="./tailwind.css">
+  <!-- FontAwesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <link rel="stylesheet" href="./admin-core.css">
+  <link rel="stylesheet" href="./admin-settings.css">
+  <link rel="stylesheet" href="./admin-access.css">
+  <link rel="stylesheet" href="./home-admin.css?v=20261205">
+  <link rel="stylesheet" href="./admin-v2.css?v=20261205">
+  <script src="./home-enhancements.js?v=20261205"></script>
+</head>
+<body data-admin-locked data-admin-page="true" class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col font-sans">
+  <div id="appLoader" aria-live="polite" aria-label="Cargando la aplicación">
+    <div class="app-loader-content">
+      <img src="favicon.png" alt="Logo de Cris Cosmétics y Accesorios" class="app-loader-logo" onerror="this.onerror=null;this.style.visibility='hidden';">
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const loader = document.getElementById('appLoader');
+      if (!loader) return;
+
+      const hideLoader = () => {
+        loader.classList.add('hidden');
+        setTimeout(() => loader.remove(), 350);
+      };
+
+      window.addEventListener('app:ready', hideLoader, { once: true });
+      window.addEventListener('load', hideLoader, { once: true });
+
+      if (document.readyState === 'complete') {
+        setTimeout(hideLoader, 180);
+      }
+    })();
+  </script>
+
+  <div class="hidden bg-gray-900 text-white text-[11px] sm:text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-3 py-2">
+        <div class="flex items-center gap-3 sm:gap-5 overflow-x-auto whitespace-nowrap">
+          <span class="font-semibold uppercase tracking-[0.2em] text-gray-300">Síguenos</span>
+          <a id="socialPrimaryLink" href="#" target="_blank" rel="noreferrer" class="flex items-center gap-1.5 text-gray-200 hover:text-white transition">
+            <i class="fa-brands fa-instagram"></i> <span>@criscosmeticos</span>
+          </a>
+          <a id="socialSecondaryLink" href="#" target="_blank" rel="noreferrer" class="flex items-center gap-1.5 text-gray-200 hover:text-white transition">
+            <i class="fa-brands fa-instagram"></i> <span>@crisaccesorios</span>
+          </a>
+        </div>
+        <div class="hidden sm:inline text-gray-300">Envíos seguros • Pago por WhatsApp</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER PÚBLICO ==================== -->
+  <header class="hidden bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="header-main-row flex w-full items-center h-20 gap-3">
+        <div class="header-left-group flex items-center gap-3 min-w-0 flex-shrink-0">
+          <button id="hamburgerMenuBtn" type="button" aria-label="Abrir menú de categorías" class="lg:hidden flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-gray-50 text-gray-700 shadow-sm hover:bg-gray-100">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+
+        <div class="flex flex-1 items-center justify-center min-w-0">
+          <a href="/" class="brand-logo-link" aria-label="Ir a la página principal">
+            <img id="brandLogoImg" src="" alt="Cris Cosmétics y Accesorios" class="w-full h-full object-cover logo-img hidden" onerror="this.onerror=null;this.src='favicon.png';">
+          </a>
+        </div>
+
+        <div class="header-right-group ml-auto flex items-center justify-end gap-3 min-w-0 flex-shrink-0">
+          <div class="hidden sm:block w-full max-w-xl min-w-0">
+            <div class="relative">
+              <input type="text" id="searchInput" placeholder="Buscar bases, collares, audífonos, labiales..." 
+                class="w-full bg-gray-100 rounded-full pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition border border-transparent focus:border-brand-500">
+              <i class="fa-solid fa-magnifying-glass absolute left-4 top-3 text-gray-400 text-sm"></i>
+            </div>
+          </div>
+
+          <button id="cartBtn" class="relative flex items-center justify-center bg-brand-50 hover:bg-brand-100 text-brand-700 h-11 w-11 rounded-full transition font-semibold text-sm">
+            <i class="fa-solid fa-bag-shopping text-lg"></i>
+            <span id="cartCountBadge" class="absolute -top-1 -right-1 bg-brand-600 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="hamburgerMenuPanel" class="hidden absolute left-4 top-[calc(100%+0.25rem)] z-40 rounded-2xl border border-gray-200 bg-white p-2 shadow-xl lg:hidden w-fit max-w-[90vw]">
+        <div id="mobileCategoryMenu" class="flex flex-col gap-2 w-fit"></div>
+      </div>
+
+      <!-- Selector principal de Familias -->
+      <nav class="hidden lg:flex border-t border-gray-100 gap-6 sm:gap-8 overflow-x-auto text-sm font-medium">
+        <button onclick="setMainFamily('all')" id="tab-all" class="py-3 text-brand-600 border-b-2 border-brand-600 whitespace-nowrap px-1 font-bold">
+          Todos los Productos
+        </button>
+        <button onclick="setMainFamily('Cosméticos')" id="tab-Cosméticos" class="py-3 text-gray-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap px-1">
+          <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Cosméticos
+        </button>
+        <button onclick="setMainFamily('Accesorios')" id="tab-Accesorios" class="py-3 text-gray-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap px-1">
+          <i class="fa-solid fa-gem mr-1.5"></i> Accesorios
+        </button>
+        <button onclick="setMainFamily('Tecnología')" id="tab-Tecnología" class="py-3 text-gray-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap px-1">
+          <i class="fa-solid fa-bolt mr-1.5"></i> Tecnología
+        </button>
+      </nav>
+    </div>
+
+    <div id="subfamilyBar" class="bg-gray-100/80 border-t border-gray-200 py-2.5 px-4 overflow-x-auto">
+      <div id="subfamilyPills" class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-xs">
+        <!-- Render dinámico -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VISTA ADMINISTRADOR ==================== -->
+  <section id="adminView" class="hidden flex-1 bg-gray-100">
+    <div class="admin-shell">
+      <aside id="adminSidebar" class="admin-sidebar" aria-label="Navegación administrativa">
+        <div class="admin-sidebar-brand"><span class="admin-sidebar-logo"><span id="adminSidebarLogoFallback">C</span><img id="adminSidebarLogoImg" class="hidden" alt="Logo del local"></span><div><strong id="adminSidebarStoreName">Cris Cosmétics y Accesorios</strong><small>Panel administrativo</small></div></div>
+        <button type="button" id="adminDesktopCollapse" class="admin-v2-collapse" aria-label="Contraer menú lateral" aria-expanded="true"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
+        <nav class="admin-sidebar-nav">
+          <button type="button" data-admin-nav="dashboard" onclick="showAdminTab('dashboard')"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Inicio</span></button>
+          <button type="button" data-admin-submenu-toggle="products" aria-expanded="false" aria-controls="adminSubmenuProducts"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>Productos</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
+          <div id="adminSubmenuProducts" data-admin-group="products" class="admin-sidebar-submenu hidden">
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list">Gestionar productos</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-product-create">Crear producto</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="variants">Variantes y tonos</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-photo-bulk">Fotografías (carga masiva)</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="nophoto">Sin fotografías <span id="adminNavNoPhotoCount" class="admin-nav-count"></span></button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-product-duplicates">Productos duplicados</button>
+          </div>
+          <button type="button" data-admin-submenu-toggle="stock" aria-expanded="false" aria-controls="adminSubmenuStock"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>Inventario</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
+          <div id="adminSubmenuStock" data-admin-group="stock" class="admin-sidebar-submenu hidden">
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="all">Existencias</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-stock-update">Actualizar stock</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="out">Agotados</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="low">Pocas unidades</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-import">Importar / exportar</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-pending">Artículos pendientes <span id="pendingStockCount" class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800">0</span></button>
+          </div>
+          <button type="button" data-admin-submenu-toggle="orders" aria-expanded="false" aria-controls="adminSubmenuOrders"><i class="fa-solid fa-inbox" aria-hidden="true"></i><span>Pedidos</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
+          <div id="adminSubmenuOrders" data-admin-group="orders" class="admin-sidebar-submenu hidden">
+            <button type="button" data-admin-go="orders" data-admin-filter="all">Todos los pedidos</button>
+            <button type="button" data-admin-go="orders" data-admin-filter="request">Por confirmar (WhatsApp)</button>
+            <button type="button" data-admin-go="orders" data-admin-filter="Pendiente">Recibidos</button>
+            <button type="button" data-admin-go="orders" data-admin-filter="Entregado">Atendidos</button>
+          </div>
+          <button type="button" data-admin-submenu-toggle="design" aria-expanded="false" aria-controls="adminSubmenuDesign"><i class="fa-solid fa-palette" aria-hidden="true"></i><span>Diseño de tienda</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
+          <div id="adminSubmenuDesign" data-admin-group="design" class="admin-sidebar-submenu hidden">
+            <button type="button" data-admin-go="settings" data-admin-target="settings-banners">Promociones y destacados</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-hero-photos">Banner principal</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-home-design">Página de inicio y locales</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-brand">Identidad del local</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-brands">Logotipos de marcas</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-footer">Pie de página</button>
+          </div>
+          <button type="button" data-admin-go="settings" data-admin-target="settings-reports" class="admin-nav-single"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Reportes</span></button>
+          <button type="button" data-admin-submenu-toggle="config" aria-expanded="false" aria-controls="adminSubmenuConfig"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Configuración</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
+          <div id="adminSubmenuConfig" data-admin-group="config" class="admin-sidebar-submenu hidden">
+            <button type="button" data-admin-go="settings" data-admin-target="settings-contact">Datos de contacto</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-social">Redes sociales</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-security">Acceso seguro</button>
+          </div>
+          <button type="button" data-admin-submenu-toggle="tools" aria-expanded="false" aria-controls="adminSubmenuTools"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><span>Herramientas avanzadas</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
+          <div id="adminSubmenuTools" data-admin-group="tools" class="admin-sidebar-submenu hidden">
+            <button type="button" data-admin-go="dashboard" data-admin-target="crisDiagnostics">Diagnóstico del sistema</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-image-migration">Mantenimiento y copia de seguridad</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="review">Inconsistencias de datos</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-product-duplicates">Fusión de duplicados</button>
+          </div>
+        </nav>
+        <div class="admin-sidebar-footer"><a href="./index.html"><i class="fa-solid fa-store" aria-hidden="true"></i><span>Ver tienda</span></a><button type="button" id="adminSidebarLogoutBtn"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Cerrar sesión</span></button></div>
+      </aside>
+      <button type="button" id="adminSidebarBackdrop" class="admin-sidebar-backdrop" aria-label="Cerrar menú"></button>
+      <main class="admin-main premium-admin-main space-y-6">
+      <div class="admin-mobile-toolbar">
+        <button type="button" id="adminSidebarToggle" class="admin-sidebar-toggle" aria-controls="adminSidebar" aria-expanded="false" aria-label="Abrir menú de administración">
+          <i id="adminSidebarToggleIcon" class="fa-solid fa-bars" aria-hidden="true"></i>
+          <span>Menú</span>
+        </button>
+        <div class="admin-toolbar-label"><strong id="adminV2Section">Panel administrativo</strong><span>Gestiona tu tienda en un solo lugar</span></div><form id="adminV2Search" class="admin-v2-search" role="search"><label for="adminV2SearchInput" class="admin-v2-sr">Buscar productos</label><input id="adminV2SearchInput" type="search" placeholder="Buscar productos por nombre, código o marca"><button type="submit" aria-label="Buscar"><i class="fa-solid fa-search" aria-hidden="true"></i></button></form><a href="./index.html" class="admin-toolbar-store-link" aria-label="Abrir la tienda"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i><span>Ver tienda</span></a>
+      </div>
+      <button type="button" id="adminLogoutBtn" class="hidden">Cerrar sesión</button>
+
+      <div id="adminTabDashboard" class="premium-admin-dashboard space-y-5">
+        <div class="admin-v2-heading"><div><p class="admin-v2-eyebrow">Inicio</p><h2>Resumen de la tienda</h2><p>Indicadores calculados con los datos ya cargados. Pulsa uno para ver el listado filtrado.</p></div></div>
+        <div class="admin-v2-kpis" role="list">
+          <button type="button" role="listitem" class="admin-kpi" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="all"><small>Productos registrados</small><strong id="kpiTotal">—</strong><span>Todo el catálogo</span></button>
+          <button type="button" role="listitem" class="admin-kpi admin-kpi-ok" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="visible"><small>Visibles en tienda</small><strong id="kpiVisible">—</strong><span>Con fotografía</span></button>
+          <button type="button" role="listitem" class="admin-kpi admin-kpi-warn" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="nophoto"><small>Sin fotografías</small><strong id="kpiNoPhoto">—</strong><span>No aparecen en la tienda</span></button>
+          <button type="button" role="listitem" class="admin-kpi" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="available"><small>Disponibles</small><strong id="kpiAvailable">—</strong><span>Con stock</span></button>
+          <button type="button" role="listitem" class="admin-kpi admin-kpi-danger" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="out"><small>Agotados</small><strong id="kpiOut">—</strong><span>Stock en cero</span></button>
+          <button type="button" role="listitem" class="admin-kpi admin-kpi-warn" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="low"><small>Pocas unidades</small><strong id="kpiLow">—</strong><span>De 1 a 5 unidades</span></button>
+          <button type="button" role="listitem" class="admin-kpi" data-admin-go="orders" data-admin-filter="request"><small>Solicitudes por confirmar</small><strong id="kpiRequests">—</strong><span id="kpiRequestsHint">Solicitudes recibidas por WhatsApp</span></button>
+          <button type="button" role="listitem" class="admin-kpi admin-kpi-ok" data-admin-go="orders" data-admin-filter="Entregado"><small>Pedidos atendidos</small><strong id="kpiDelivered">—</strong><span>Entregados</span></button>
+        </div>
+        <section class="seller-panel admin-v2-quick"><div class="seller-panel-heading"><h3>Acciones rápidas</h3></div><div class="admin-v2-actions">
+          <button type="button" onclick="openNewProductFromDashboard()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Crear producto</button>
+          <button type="button" onclick="openAdminSection('inventory','inventory-photo-bulk')"><i class="fa-solid fa-camera" aria-hidden="true"></i> Cargar fotos</button>
+          <button type="button" onclick="openAdminSection('inventory','inventory-stock-update')"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Actualizar stock</button>
+          <button type="button" onclick="openAdminView('orders','','request')"><i class="fa-solid fa-inbox" aria-hidden="true"></i> Ver solicitudes</button>
+        </div></section>
+        <div class="grid grid-cols-1 gap-5 xl:grid-cols-[2fr_1fr]">
+          <section class="seller-panel"><div class="seller-panel-heading"><div><h3>Pedidos de los últimos seis meses</h3><p>Hoy: <strong id="dashboardTodaySales">$0.00</strong> · <span id="dashboardTodayOrders">0 pedidos</span></p></div><span id="dashboardPeriodTotal" class="seller-pill">$0.00</span></div><div id="dashboardMonthlyChart" class="seller-chart" aria-label="Gráfico de pedidos mensuales"></div></section>
+          <section class="seller-panel"><div class="seller-panel-heading"><div><h3>Stock bajo</h3><p><span id="dashboardLowStock">0</span> productos con 5 unidades o menos</p></div><button type="button" onclick="showAdminLowStock()" class="text-xs font-bold text-brand-700">Ver todos</button></div><div id="dashboardLowStockList" class="space-y-2"></div></section>
+        </div>
+        <details id="crisDiagnosticsDetails" class="admin-v2-collapsible">
+          <summary><i class="fa-solid fa-stethoscope" aria-hidden="true"></i> Diagnóstico del sistema</summary>
+          <section class="seller-panel" id="crisDiagnostics"><div class="seller-panel-heading"><div><h3>Estado del sistema</h3><p>Diagnóstico local; no consulta cuotas ni realiza escrituras.</p></div><button type="button" id="crisDiagRefresh" class="text-brand-700 font-bold">Actualizar</button></div><div id="crisDiagRows" aria-live="polite"></div></section>
+        </details>
+        <details class="admin-v2-collapsible">
+          <summary><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Herramientas avanzadas</summary>
+          <div class="admin-v2-actions admin-v2-tools">
+            <button type="button" data-admin-go="settings" data-admin-target="settings-image-migration"><i class="fa-solid fa-database" aria-hidden="true"></i> Mantenimiento y copia de seguridad</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-product-duplicates"><i class="fa-solid fa-clone" aria-hidden="true"></i> Duplicados y fusión</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="review"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Datos por revisar <span id="kpiReview" class="admin-nav-count"></span></button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-reports"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Reportes CSV</button>
+          </div>
+        </details>
+      </div>
+      <!-- Tab Pedidos y Consulta -->
+      <div id="adminTabOrders" class="hidden space-y-6">
+        <div class="admin-section-intro"><div><span class="admin-section-eyebrow"><i class="fa-solid fa-receipt" aria-hidden="true"></i> CENTRO DE PEDIDOS</span><h2>Pedidos y solicitudes</h2><p>Consulta, filtra y gestiona las órdenes de tu tienda.</p></div><span class="admin-section-symbol" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span></div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-gray-900">Buscar Orden de Pedido (WhatsApp)</h3>
+              <p class="text-xs text-gray-500">Consulta por código único, rango de fechas, o mes para revisar pedidos rápidamente.</p>
+            </div>
+            <button onclick="resetAllOrders()" class="text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 px-3 py-2 rounded-lg border border-red-200">
+              <i class="fa-solid fa-trash-can mr-1"></i> Reiniciar órdenes
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3">
+            <select id="orderStatusFilter" onchange="applyOrderFilters()" aria-label="Estado del pedido" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"><option value="all">Todos los estados</option><option value="request">Por confirmar (WhatsApp)</option><option value="Pendiente">Recibidos</option><option value="Confirmado">Confirmados</option><option value="Despachado">Despachados</option><option value="Entregado">Entregados (atendidos)</option><option value="Anulado">Anulados</option></select>
+            <input type="text" id="orderSearchInput" placeholder="Ej: ORD001" class="xl:col-span-2 border rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none uppercase">
+            <select id="orderMonthFilter" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              <option value="all">Todos los meses</option>
+              <option value="1">Enero</option>
+              <option value="2">Febrero</option>
+              <option value="3">Marzo</option>
+              <option value="4">Abril</option>
+              <option value="5">Mayo</option>
+              <option value="6">Junio</option>
+              <option value="7">Julio</option>
+              <option value="8">Agosto</option>
+              <option value="9">Septiembre</option>
+              <option value="10">Octubre</option>
+              <option value="11">Noviembre</option>
+              <option value="12">Diciembre</option>
+            </select>
+            <input type="date" id="orderDateFrom" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            <input type="date" id="orderDateTo" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="searchSpecificOrder()" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition">
+              Consultar
+            </button>
+            <button onclick="applyOrderFilters()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2 rounded-lg text-sm font-semibold transition">
+              Filtrar
+            </button>
+            <button onclick="resetOrderFilters()" class="bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-5 py-2 rounded-lg text-sm font-semibold transition">
+              Reiniciar filtros
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+          <div class="p-5 border-b flex justify-between items-center">
+            <h3 class="font-bold text-gray-900">Historial de Órdenes Recientes</h3>
+            <button onclick="fetchOrders()" class="text-xs font-semibold text-brand-600 hover:underline">
+              <i class="fa-solid fa-rotate mr-1"></i> Actualizar
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-semibold">
+                <tr>
+                  <th class="px-6 py-3">Código</th>
+                  <th class="px-6 py-3">Fecha</th>
+                  <th class="px-6 py-3">Total</th>
+                  <th class="px-6 py-3">Estado</th>
+                  <th class="px-6 py-3 text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody" class="divide-y divide-gray-100 text-gray-700">
+                <!-- Render dinámico -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Inventario y Carga Masiva -->
+      <div id="adminTabInventory" class="hidden space-y-6">
+        <div class="admin-section-intro"><div><span class="admin-section-eyebrow"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> CONTROL DE EXISTENCIAS</span><h2>Inventario de productos</h2><p>Organiza tus productos, fotografías, variantes y cantidades disponibles.</p></div><span class="admin-section-symbol" aria-hidden="true"><i class="fa-solid fa-box-open"></i></span></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-emerald-100 p-4 shadow-[0_18px_40px_rgba(16,185,129,0.12)] ring-1 ring-emerald-100">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-700">Productos</span>
+              <span class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20"><i class="fa-solid fa-box"></i></span>
+            </div>
+            <p id="summaryProductsCount" class="mt-4 text-4xl font-black tracking-tight text-gray-900 tabular-nums">0</p>
+            <p class="mt-1 text-xs text-emerald-700/80">En catálogo</p>
+          </div>
+          <div class="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-amber-100 p-4 shadow-[0_18px_40px_rgba(245,158,11,0.12)] ring-1 ring-amber-100">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700">Stock total</span>
+              <span class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-500/20"><i class="fa-solid fa-boxes-stacked"></i></span>
+            </div>
+            <p id="summaryStockCount" class="mt-4 text-4xl font-black tracking-tight text-gray-900 tabular-nums">0</p>
+            <p class="mt-1 text-xs text-amber-700/80">Unidades disponibles</p>
+          </div>
+          <div class="rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-50 via-white to-violet-100 p-4 shadow-[0_18px_40px_rgba(124,58,237,0.12)] ring-1 ring-brand-100">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-700">Sincronización</span>
+              <span class="w-10 h-10 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-500/20"><i class="fa-solid fa-arrows-rotate"></i></span>
+            </div>
+            <p class="mt-4 text-4xl font-black tracking-tight text-gray-900 tabular-nums">Live</p>
+            <p class="mt-1 text-xs text-brand-700/80">Firestore activo</p>
+          </div>
+        </div>
+
+        <div class="admin-inventory-layout">
+          <!-- Formulario Producto Individual -->
+          <div id="inventory-product-create" class="admin-product-card bg-white rounded-3xl border border-slate-200 shadow-[0_18px_45px_rgba(15,23,42,0.06)] p-5 space-y-5 scroll-mt-6">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center shadow-sm">
+                  <i class="fa-solid fa-box-open"></i>
+                </div>
+                <div>
+                  <h3 id="productFormTitle" class="font-black text-gray-900 text-base">Creación de Nuevo Producto</h3>
+                  <p id="productFormMode" class="text-[10px] uppercase tracking-[0.18em] text-brand-700/80">Nuevo producto · Completa la ficha y guarda</p>
+                </div>
+              </div>
+              <button id="cancelEditBtn" onclick="resetProductForm()" class="hidden text-[11px] text-red-600 font-semibold hover:underline">Cancelar</button>
+            </div>
+
+            <form id="productForm" class="admin-product-form grid grid-cols-1 gap-4 text-xs" onsubmit="handleProductSubmit(event)">
+              <input type="hidden" id="editProductId" value="">
+              
+              <div class="admin-form-field--full">
+                <label class="block font-semibold text-gray-700 mb-1.5">Nombre del producto</label>
+                <input type="text" id="formProdName" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-slate-50">
+              </div>
+
+              <div class="admin-form-row grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1.5">Código interno</label>
+                  <input type="text" id="formProdCode" placeholder="Ej: COS-BASE-001" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm uppercase text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-slate-50">
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1.5">Familia</label>
+                  <div class="flex gap-2">
+                    <select id="formProdFamily" onchange="updateFormSubfamilies()" class="flex-1 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-slate-50">
+                      <!-- Llenado dinámicamente -->
+                    </select>
+                    <button type="button" data-action="add-family" onclick="addFamilyFromProductForm()" class="w-10 h-[42px] rounded-xl border border-brand-200 bg-brand-50 text-brand-700 font-black text-lg hover:bg-brand-100 transition" title="Agregar nueva familia">
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="admin-form-field--full"><label class="block font-semibold text-gray-700 mb-1.5" for="formProdDescription">Descripción / comentario</label><textarea id="formProdDescription" rows="4" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-slate-50" placeholder="Describe características, uso y beneficios"></textarea></div>
+              <div class="admin-form-field--full space-y-3"><label class="flex items-center gap-2 font-semibold"><input id="formProdVariantsEnabled" type="checkbox" class="accent-brand-600"> Habilitar tonos o variantes</label><div class="hidden space-y-3"><div id="formProdVariantsList" class="space-y-2"></div><button id="addProductVariantBtn" type="button" class="rounded-lg border border-brand-200 bg-brand-50 px-4 py-2 font-bold text-brand-700"><i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar otro tono</button></div></div>
+              <div class="admin-form-field--full"><label class="block font-semibold text-gray-700 mb-1.5" for="formProdSizes">Tallas disponibles (opcional)</label><input type="text" id="formProdSizes" maxlength="400" autocomplete="off" placeholder="Ej.: S, M, L, XL" aria-describedby="formProdSizesHelp" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-slate-50"><p id="formProdSizesHelp" class="admin-sizes-help">Sepáralas con comas. Déjalo vacío si el producto no usa tallas. Todas las tallas y tonos usan el precio base y el stock general, sin códigos propios.</p></div>
+
+              <div class="admin-form-row grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1.5">Subfamilia</label>
+                  <div class="flex gap-2">
+                    <select id="formProdSubfamily" class="flex-1 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-slate-50">
+                      <!-- Llenado dinámicamente -->
+                    </select>
+                    <button type="button" data-action="add-subfamily" onclick="addSubfamilyFromProductForm()" class="w-10 h-[42px] rounded-xl border border-brand-200 bg-brand-50 text-brand-700 font-black text-lg hover:bg-brand-100 transition" title="Agregar nueva subfamilia">
+                      +
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1.5">Marca</label>
+                  <input type="text" id="formProdBrand" placeholder="Ej: Maybelline" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-slate-50">
+                </div>
+              </div>
+
+              <div class="admin-form-row grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block font-semibold text-gray-700 mb-1.5">Precio ($)</label><input type="number" step="0.01" id="formProdPrice" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-slate-50"></div>
+                <div><label class="block font-semibold text-gray-700 mb-1.5">Stock disponible</label><input type="number" id="formProdStock" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-slate-50"></div>
+              </div>
+
+              <div class="admin-form-field--full">
+                <label class="block font-semibold text-gray-700 mb-1.5">Imágenes del producto</label>
+                <div class="space-y-3">
+                  <input type="file" id="formProdImageFiles" accept="image/*" multiple="multiple" class="block w-full text-xs text-gray-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 border border-slate-200 rounded-xl bg-slate-50">
+                  <input type="url" id="formProdImageUrl" placeholder="https://... (opcional, separadas por coma)" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-slate-50">
+                </div>
+              </div>
+
+              <div class="admin-form-field--full pt-1">
+                <div id="productSaveFeedback" class="hidden mb-3" role="alert" aria-live="polite"></div>
+                <button type="submit" id="saveProdBtn" class="admin-firestore-save-button w-full bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-xl font-black text-sm transition shadow-lg shadow-brand-600/20">
+                  Guardar producto en Firebase
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tabla de Inventario Existente -->
+          <div id="inventory-list" class="admin-inventory-card bg-white rounded-3xl border border-slate-200 shadow-[0_18px_45px_rgba(15,23,42,0.06)] overflow-hidden scroll-mt-6">
+            <div class="p-5 border-b border-slate-200 bg-slate-50/80 flex justify-between items-center gap-3 flex-wrap">
+              <div>
+                <h3 class="font-black text-gray-900">Listado de Existencias</h3>
+                <p class="text-[11px] text-slate-500">Inventario activo · Edita la ficha o ajusta el stock desde cada producto</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="inventoryCountBadge" class="text-xs bg-white border border-slate-200 px-3 py-1.5 rounded-full font-semibold text-gray-700">0 items</span>
+                <button type="button" id="inventoryReviewPhotosBtn" class="text-xs font-bold text-pink-700 bg-pink-50 hover:bg-pink-100 px-3 py-2 rounded-lg border border-pink-200"><i class="fa-regular fa-image" aria-hidden="true"></i> Fotografías por corregir</button>
+                <button onclick="resetInventoryStockToZero()" class="text-xs font-bold text-amber-600 hover:text-amber-700 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
+                  Poner stock en cero
+                </button>
+                <button onclick="clearInventory()" class="text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 px-3 py-1.5 rounded-lg border border-red-200">
+                  Vaciar inventario
+                </button>
+              </div>
+            </div>
+
+            <section id="inventoryPhotoDiagnostics" class="hidden border-b border-pink-100 bg-pink-50/40 p-4 space-y-3" aria-label="Revisión de fotografías">
+              <div class="flex items-center justify-between gap-3 flex-wrap"><div><h4 class="font-black text-slate-800">Revisión de fotografías</h4><p class="text-xs text-slate-600">Detecta enlaces que no cargan. No elimina imágenes de Firestore ni Cloudinary.</p></div><button type="button" id="inventoryPhotoScanCancel" class="text-xs border rounded-lg px-3 py-2 bg-white">Detener revisión</button></div>
+              <p id="inventoryPhotoScanStatus" class="text-xs text-slate-700" role="status" aria-live="polite"></p>
+              <div id="inventoryPhotoScanResults" class="grid gap-2 max-h-80 overflow-auto"></div>
+            </section>
+            <div class="p-4 border-b bg-gray-50/80 space-y-3">
+              <div class="admin-inventory-filters grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-7 gap-3">
+                <input type="search" id="inventorySearchInput" aria-label="Buscar productos" placeholder="Buscar por nombre, código o marca" class="xl:col-span-2 border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
+                <select id="inventoryStatusFilter" aria-label="Estado del producto" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
+                  <option value="all">Todos los estados</option>
+                  <option value="visible">Visibles en tienda</option>
+                  <option value="nophoto">Sin fotografías</option>
+                  <option value="available">Disponibles</option>
+                  <option value="out">Agotados</option>
+                  <option value="low">Pocas unidades (1 a 5)</option>
+                  <option value="variants">Con variantes o tonos</option>
+                  <option value="review">Datos por revisar</option>
+                </select>
+                <select id="inventoryFamilyFilter" onchange="renderInventoryTable()" aria-label="Familia" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
+                  <option value="all">Todas las familias</option>
+                  <option value="Cosméticos">Cosméticos</option>
+                  <option value="Accesorios">Accesorios</option>
+                  <option value="Tecnología">Tecnología</option>
+                </select>
+                <select id="inventorySubfamilyFilter" onchange="renderInventoryTable()" aria-label="Subfamilia" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
+                  <option value="all">Todas las subfamilias</option>
+                </select>
+                <select id="inventoryBrandFilter" onchange="renderInventoryTable()" aria-label="Marca" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none"><option value="all">Todas las marcas</option></select>
+                <select id="inventorySort" aria-label="Ordenar" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
+                  <option value="name">Nombre (A-Z)</option>
+                  <option value="code">Código</option>
+                  <option value="stock-asc">Stock: menor primero</option>
+                  <option value="stock-desc">Stock: mayor primero</option>
+                  <option value="price-asc">Precio: menor primero</option>
+                  <option value="price-desc">Precio: mayor primero</option>
+                  <option value="recent">Más recientes</option>
+                </select>
+              </div>
+              <div class="admin-inventory-toolbar flex flex-wrap items-center gap-2 text-xs">
+                <button type="button" onclick="resetInventoryFilters()" class="bg-white border border-slate-200 hover:bg-slate-50 text-gray-700 rounded-lg px-3 py-2 font-semibold">Reiniciar filtros</button>
+                <span id="inventorySelectionInfo" class="text-slate-500" aria-live="polite">0 seleccionados</span>
+                <button type="button" id="inventoryExportSelected" class="bg-white border border-slate-200 hover:bg-slate-50 text-gray-700 rounded-lg px-3 py-2 font-semibold" disabled>Exportar selección (CSV)</button>
+                <button type="button" id="inventoryClearSelection" class="bg-white border border-slate-200 hover:bg-slate-50 text-gray-700 rounded-lg px-3 py-2 font-semibold" disabled>Quitar selección</button>
+                <button type="button" id="inventoryExportFiltered" class="bg-white border border-slate-200 hover:bg-slate-50 text-gray-700 rounded-lg px-3 py-2 font-semibold">Exportar listado filtrado (CSV)</button>
+                <label class="ml-auto flex items-center gap-2 text-slate-600">Por página
+                  <select id="inventoryPageSize" class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>
+                </label>
+              </div>
+            </div>
+
+            <div class="inventory-table-wrap overflow-x-auto">
+              <table class="inventory-responsive-table w-full text-left text-sm">
+                <thead class="bg-slate-100 text-slate-600 text-[11px] uppercase font-bold tracking-[0.12em]">
+                  <tr>
+                    <th class="px-3 py-3 w-10"><input type="checkbox" id="inventorySelectPage" aria-label="Seleccionar los productos de esta página"></th>
+                    <th class="px-3 py-3">Foto</th>
+                    <th class="px-3 py-3">Código</th>
+                    <th class="px-3 py-3">Producto</th>
+                    <th class="px-3 py-3">Marca</th>
+                    <th class="px-3 py-3">Categoría</th>
+                    <th class="px-3 py-3">Precio</th>
+                    <th class="px-3 py-3 text-center">Stock</th>
+                    <th class="px-3 py-3">Variantes</th>
+                    <th class="px-3 py-3">Estado</th>
+                    <th class="px-3 py-3 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryTableBody" class="divide-y divide-slate-100 bg-white text-gray-700">
+                  <!-- Render dinámico -->
+                </tbody>
+              </table>
+            </div>
+            <nav id="inventoryPager" class="admin-inventory-pager flex flex-wrap items-center justify-between gap-2 p-4 border-t text-xs text-slate-600" aria-label="Paginación de productos"></nav>
+          </div>
+        </div>
+
+        <section id="inventory-photo-bulk" class="rounded-3xl border border-pink-200 bg-white p-4 sm:p-6 space-y-4 shadow-sm scroll-mt-6" aria-labelledby="bulkPhotoTitle">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div><h3 id="bulkPhotoTitle" class="text-lg font-black text-slate-900"><i class="fa-solid fa-images text-pink-600 mr-2"></i>Carga masiva de fotografías</h3>
+              <p class="text-sm text-slate-600 mt-1">Selecciona fotografías organizadas por código: <strong>0359.webp</strong>, <strong>0359_1.webp</strong> o <strong>VOG9_2.jpg</strong>. No necesitas una hoja de cálculo.</p></div>
+            <span class="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-bold text-emerald-800">Calidad original · revisión antes de guardar</span>
+          </div>
+          <div class="bulk-photo-selectors">
+            <label class="bulk-photo-pick" for="bulkPhotoFolder"><i class="fa-solid fa-folder-open"></i><span><strong>Seleccionar carpeta</strong><small>Agregar una carpeta completa de fotografías</small></span><input id="bulkPhotoFolder" type="file" accept=".webp,.jpg,.jpeg,.png,image/webp,image/jpeg,image/png" multiple webkitdirectory directory></label>
+            <label class="bulk-photo-pick" for="bulkPhotoFiles"><i class="fa-solid fa-images"></i><span><strong>Seleccionar fotografías</strong><small>Agregar varios archivos individuales</small></span><input id="bulkPhotoFiles" type="file" accept=".webp,.jpg,.jpeg,.png,image/webp,image/jpeg,image/png" multiple></label>
+          </div>
+          <div id="bulkPhotoDropZone" class="bulk-photo-drop" tabindex="0" role="region" aria-label="Área para arrastrar y soltar fotografías">
+            <i class="fa-solid fa-cloud-arrow-up"></i><strong>Arrastra y suelta tus fotografías aquí</strong><span>WEBP, JPG, JPEG y PNG · máximo 8 MB por archivo para conservar el original</span>
+          </div>
+          <div class="bulk-photo-counters" aria-live="polite">
+            <div><span>Seleccionadas</span><strong id="bulkPhotoCountSelected">0</strong></div>
+            <div><span>Identificadas</span><strong id="bulkPhotoCountIdentified">0</strong></div>
+            <div><span>Sin coincidencia</span><strong id="bulkPhotoCountUnmatched">0</strong></div>
+            <div><span>Duplicadas</span><strong id="bulkPhotoCountDuplicates">0</strong></div>
+            <div><span>Productos</span><strong id="bulkPhotoCountProducts">0</strong></div>
+          </div>
+          <div class="flex flex-wrap gap-3 items-center">
+            <button id="bulkPhotoAnalyze" type="button" class="bulk-photo-main" disabled>Analizar fotografías</button>
+            <button id="bulkPhotoReset" type="button" class="bulk-photo-outline">Limpiar selección</button>
+            <button id="bulkPhotoSelectAll" type="button" class="bulk-photo-outline" disabled>Seleccionar todas las fotografías válidas</button>
+            <label class="text-sm font-semibold text-slate-700" for="bulkPhotoMode">Al guardar</label>
+            <select id="bulkPhotoMode" class="rounded-xl border border-pink-200 p-2.5 text-sm bg-white"><option value="append">Agregar sin borrar imágenes existentes</option><option value="replace">Reemplazar imágenes de los productos aprobados</option></select>
+          </div>
+          <div id="bulkPhotoStatus" class="text-sm text-slate-700" role="status" aria-live="polite">Elige una carpeta o varias fotografías individuales.</div>
+          <div id="bulkPhotoPreview" class="bulk-photo-grid" role="list" aria-label="Fotografías analizadas"></div>
+          <datalist id="bulkPhotoProductOptions"></datalist>
+          <div id="bulkPhotoPagination" class="bulk-photo-pagination"></div>
+          <label class="flex gap-2 items-start text-sm text-slate-700"><input type="checkbox" id="bulkPhotoConfirm" class="mt-1 accent-pink-600" disabled><span>He revisado la vista previa y la asignación del producto. Autorizo guardar únicamente las fotografías válidas seleccionadas.</span></label>
+          <div class="bulk-photo-progress-track" role="progressbar" aria-label="Progreso de carga" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bulkPhotoProgressBar"></span></div>
+          <div class="flex flex-wrap gap-3 items-center"><button type="button" id="bulkPhotoSave" class="bulk-photo-main" disabled><i class="fa-solid fa-cloud-arrow-up mr-2"></i>Confirmar carga masiva</button><span id="bulkPhotoProgress" role="status" class="text-sm text-slate-600"></span></div>
+          <p class="text-xs text-slate-600">Las fotografías se identifican con SHA-256 para evitar duplicados. El reemplazo conserva primero las fotos nuevas y utiliza el Worker seguro existente para retirar las anteriores después de guardarlas.</p>
+          <p class="text-xs text-slate-500">Las fotos antiguas sin huella SHA-256 se conservan; no se descargan automáticamente para compararlas y evitar consumo innecesario de datos y cuota.</p>
+        </section>
+
+        <section id="inventory-product-duplicates" class="rounded-3xl border border-amber-200 bg-white p-4 sm:p-6 space-y-4 shadow-sm scroll-mt-6" aria-labelledby="productDuplicatesTitle">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 id="productDuplicatesTitle" class="text-lg font-black text-slate-900"><i class="fa-solid fa-clone text-amber-600 mr-2"></i>Productos duplicados</h3>
+              <p class="mt-1 text-sm text-slate-600">Analiza los códigos repetidos en Firestore. Los ceros iniciales se conservan; ningún registro se marca ni se modifica automáticamente.</p>
+            </div>
+            <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800">Requiere respaldo y confirmación</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="productDuplicatesAnalyze" type="button" class="product-duplicate-button is-secondary"><i class="fa-solid fa-magnifying-glass mr-2"></i>Analizar todo el inventario</button>
+            <span id="productDuplicatesSummary" class="text-xs font-semibold text-slate-600"></span>
+          </div>
+          <div class="product-duplicate-auto-panel">
+            <div class="product-duplicate-auto-heading">
+              <div><strong>Diagnóstico de coincidencias automáticas</strong><span>Solo fusiona registros con campos comerciales compatibles y sin diferencias importantes.</span></div>
+              <span class="product-duplicate-auto-safety">Respaldo · verificación · sin borrar fotos</span>
+            </div>
+            <div class="product-duplicate-auto-stats">
+              <div><span>Productos fusionables</span><strong id="productDuplicatesAutoExactCount">—</strong><small id="productDuplicatesAutoExactGroups">Analiza para calcular</small></div>
+              <div><span>Grupos para revisión manual</span><strong id="productDuplicatesAutoReviewCount">—</strong><small>Incluye códigos compartidos de Accesorios</small></div>
+            </div>
+            <button id="productDuplicatesAutoMerge" type="button" class="product-duplicate-button is-auto"><i class="fa-solid fa-code-merge mr-2"></i>Fusionar todas las coincidencias exactas</button>
+            <button id="productDuplicatesReviewManual" type="button" class="product-duplicate-button is-secondary" disabled>Revisar coincidencias que requieren revisión manual</button>
+            <div id="productDuplicatesAutoProgress" class="product-duplicate-auto-progress" hidden>
+              <div id="productDuplicatesAutoProgressTrack" class="product-duplicate-auto-progress-track" role="progressbar" aria-label="Progreso de fusión automática" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="productDuplicatesAutoProgressBar"></span></div>
+              <span id="productDuplicatesAutoProgressText" role="status" aria-live="polite"></span>
+            </div>
+            <p id="productDuplicatesAutoReport" class="product-duplicate-auto-report" role="status" aria-live="polite"></p>
+          </div>
+          <p id="productDuplicatesStatus" class="text-sm text-slate-700" role="status" aria-live="polite">El análisis consulta productos, pedidos, solicitudes y selecciones del catálogo para proteger sus referencias.</p>
+          <div id="productDuplicatesResults" class="product-duplicate-groups"></div>
+          <p class="text-xs text-slate-500">En Accesorios, un código puede ser compartido legítimamente. La fusión automática excluye diferencias de nombre, precio, stock, marca, variantes y otros datos; esos grupos quedan para revisión manual.</p>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Carga Masiva Excel -->
+          <div id="inventory-import" class="bg-white rounded-3xl border border-slate-200 shadow-[0_18px_45px_rgba(15,23,42,0.06)] p-5 space-y-4 scroll-mt-6">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-sm">
+                  <i class="fa-solid fa-file-excel"></i>
+                </div>
+                <div>
+                  <h3 class="font-black text-gray-900 text-base">Importación de Stock</h3>
+                  <p class="text-[10px] uppercase tracking-[0.18em] text-emerald-700/80">Excel / CSV</p>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 leading-relaxed">Orden recomendado: <span class="font-semibold text-gray-700">Codigo, Nombre, Familia, Subfamilia, Marca, Precio, Stock, ImagenURL, ImagenURL2, ImagenURL3</span></p>
+            <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" class="block w-full text-xs text-gray-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border border-slate-200 rounded-xl bg-slate-50">
+            <button onclick="processExcelUpload()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.75 rounded-xl text-xs font-bold transition shadow-lg shadow-emerald-500/20">
+              Procesar e importar productos
+            </button>
+          </div>
+
+          <!-- Actualización Masiva de Stock -->
+          <div id="inventory-stock-update" class="bg-white rounded-3xl border border-slate-200 shadow-[0_18px_45px_rgba(15,23,42,0.06)] p-5 space-y-4 lg:col-span-2 scroll-mt-6">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shadow-sm">
+                  <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+                <div>
+                  <h3 class="font-black text-gray-900 text-base">Actualización de Stock</h3>
+                  <p class="text-[10px] uppercase tracking-[0.18em] text-amber-700/80">Stock Masivo</p>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 leading-relaxed">Usa <span class="font-semibold text-gray-700">Codigo</span> y <span class="font-semibold text-gray-700">Cantidad</span>. Si el código aparece en varios productos, agrega <span class="font-semibold text-gray-700">Nombre</span>; para cambiar el stock de un tono específico, agrega también <span class="font-semibold text-gray-700">Variante</span>.</p>
+            <input type="file" id="stockBulkFileInput" accept=".xlsx, .xls, .csv" class="block w-full text-xs text-gray-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 border border-slate-200 rounded-xl bg-slate-50">
+            <button onclick="processStockBulkUpdate()" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-2.75 rounded-xl text-xs font-bold transition shadow-lg shadow-amber-500/20">
+              Actualizar stock por código
+            </button>
+          </div>
+        </div>
+
+        <section id="inventory-pending" class="bg-white rounded-3xl border border-amber-200 shadow-[0_18px_45px_rgba(15,23,42,0.06)] p-5 space-y-4 scroll-mt-6" aria-labelledby="pendingStockTitle">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 id="pendingStockTitle" class="font-black text-gray-900 text-base">Artículos pendientes</h3>
+              <p class="mt-1 text-xs text-gray-500">Códigos del archivo de stock que aún no existen en el inventario.</p>
+            </div>
+            <span id="pendingStockSummary" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">0 artículos</span>
+          </div>
+          <div id="pendingStockList" class="space-y-2" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <!-- Tab Configuración -->
+      <div id="adminTabSettings" class="hidden">
+        <div class="admin-section-intro admin-settings-intro"><div><span class="admin-section-eyebrow"><i class="fa-solid fa-sliders" aria-hidden="true"></i> PREFERENCIAS</span><h2>Configuración de la tienda</h2><p>Personaliza tu marca, los banners, enlaces y datos de contacto.</p></div><span class="admin-section-symbol" aria-hidden="true"><i class="fa-solid fa-gear"></i></span></div>
+        <div class="settings-content admin-settings-direct">
+            <section id="settings-reports" class="settings-card settings-wide" aria-labelledby="settings-reports-title">
+              <div class="settings-card-heading"><span class="settings-icon"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span><div><h4 id="settings-reports-title">Reportes</h4><p>Descargas en CSV generadas en este navegador con los datos ya cargados. No modifican productos ni pedidos.</p></div></div>
+              <div class="admin-v2-actions admin-v2-reports">
+                <button type="button" data-admin-report="all"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Inventario completo</button>
+                <button type="button" data-admin-report="nophoto"><i class="fa-regular fa-image" aria-hidden="true"></i> Productos sin fotografías</button>
+                <button type="button" data-admin-report="stock"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Agotados y pocas unidades</button>
+                <button type="button" data-admin-report="review"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Datos por revisar</button>
+                <button type="button" data-admin-report="orders"><i class="fa-solid fa-receipt" aria-hidden="true"></i> Pedidos</button>
+              </div>
+              <p id="adminReportsStatus" class="settings-help" role="status" aria-live="polite">Los códigos se exportan como texto para conservar los ceros iniciales.</p>
+            </section>
+            <section id="settings-image-migration" class="settings-card settings-wide" aria-labelledby="legacyImageMigrationTitle">
+              <div class="settings-card-heading">
+                <span class="settings-icon" aria-hidden="true"><i class="fa-solid fa-images"></i></span>
+                <div><h4 id="legacyImageMigrationTitle">Optimizar imágenes existentes</h4><p>Mueve imágenes antiguas guardadas directamente en Firestore a Cloudinary y actualiza sus enlaces. Los productos con enlaces externos no se modifican.</p></div>
+              </div>
+              <button type="button" id="migrateLegacyImagesBtn" onclick="migrateOldImagesToCloudinary()" class="settings-secondary">Migrar imágenes antiguas a Cloudinary</button>
+              <!-- Herramientas de diagnóstico y respaldo: no modifican productos ni estilos -->
+              <div class="flex flex-wrap gap-2 mt-3">
+                <button type="button" id="auditImagesBtn" onclick="auditCatalogImages()" class="settings-secondary">Revisar enlaces de fotografías</button>
+                <button type="button" id="backupCatalogBtn" onclick="downloadCatalogBackup()" class="settings-secondary">Descargar respaldo del catálogo</button>
+              </div>
+              <p id="catalogMaintenanceStatus" class="settings-help mt-2" role="status" aria-live="polite"></p>
+              <p id="legacyImageMigrationStatus" class="settings-help mt-3" role="status" aria-live="polite"></p>
+              <div id="legacyImageMigrationErrors" class="mt-2 space-y-1 text-sm text-red-700" role="status" aria-live="polite"></div>
+            </section>
+            <section id="settings-brand" class="settings-card" aria-labelledby="settings-brand-title">
+              <div class="settings-card-heading">
+                <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10h18l-2-6H5l-2 6Zm2 0v10h14V10M9 20v-6h6v6"/></svg></span>
+                <div><h4 id="settings-brand-title">Identidad de marca</h4><p>El logo que tus clientes ven en el encabezado.</p></div>
+              </div>
+              <div id="previewLogoBox" class="settings-logo-preview">
+                <span id="previewLogoText">C</span>
+                <img id="previewLogoImg" src="" alt="Vista previa del logo de la tienda" class="w-full h-full object-cover hidden">
+              </div>
+              <div class="settings-field"><label for="settingStoreName">Nombre de la tienda</label><input type="text" id="settingStoreName" placeholder="Cris Cosmétics y Accesorios"></div>
+              <div class="settings-field">
+                <label for="settingLogoFile">Subir un logo</label>
+                <input type="file" id="settingLogoFile" accept="image/*" aria-describedby="settings-logo-help">
+                <p id="settings-logo-help" class="settings-help">Usa una imagen horizontal para aprovechar el espacio del encabezado.</p>
+              </div>
+              <div class="settings-field">
+                <label for="settingLogoUrl">O usar un enlace de imagen</label>
+                <input type="url" id="settingLogoUrl" placeholder="https://tusitio.com/logo.png">
+              </div>
+            </section>
+            <section id="settings-contact" class="settings-card" aria-labelledby="settings-contact-title">
+              <div class="settings-card-heading">
+                <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v13H9l-5 4V4Z"/><path d="M8 8h8M8 12h5"/></svg></span>
+                <div><h4 id="settings-contact-title">Contacto y pedidos</h4><p>Recibe las consultas y compras de tus clientes.</p></div>
+              </div>
+              <div class="settings-field">
+                <label for="settingWhatsappNumber">Número de WhatsApp</label>
+                <input type="tel" inputmode="numeric" id="settingWhatsappNumber" value="0990244939" readonly aria-describedby="settings-whatsapp-help">
+                <p id="settings-whatsapp-help" class="settings-help">Número fijo para pedidos: 0990244939. Los enlaces lo convierten automáticamente a 593990244939.</p>
+              </div>
+            </section>
+            <section id="settings-social" class="settings-card settings-wide" aria-labelledby="settings-social-title">
+              <div class="settings-card-heading">
+                <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4M9 14l6 4"/></svg></span>
+                <div><h4 id="settings-social-title">Redes sociales</h4><p>Personaliza los enlaces que aparecen en tu tienda.</p></div>
+              </div>
+              <div class="settings-columns">
+                <div>
+                  <p class="settings-column-title">Instagram principal</p>
+                  <div class="settings-field"><label for="settingSocialPrimaryLabel">Nombre visible</label><input type="text" id="settingSocialPrimaryLabel" placeholder="@criscosmeticos" value="@criscosmeticos"></div>
+                  <div class="settings-field"><label for="settingSocialPrimaryUrl">Enlace del perfil</label><input type="url" id="settingSocialPrimaryUrl" placeholder="https://instagram.com/criscosmeticos" value="https://instagram.com/criscosmeticos"></div>
+                </div>
+                <div>
+                  <p class="settings-column-title">Instagram secundario</p>
+                  <div class="settings-field"><label for="settingSocialSecondaryLabel">Nombre visible</label><input type="text" id="settingSocialSecondaryLabel" placeholder="@crisaccesorios" value="@crisaccesorios"></div>
+                  <div class="settings-field"><label for="settingSocialSecondaryUrl">Enlace del perfil</label><input type="url" id="settingSocialSecondaryUrl" placeholder="https://instagram.com/crisaccesorios" value="https://instagram.com/crisaccesorios"></div>
+                </div>
+                <div>
+                  <p class="settings-column-title">TikTok principal</p>
+                  <div class="settings-field"><label for="settingSocialTikTokUrl">Enlace del perfil</label><input type="url" id="settingSocialTikTokUrl" placeholder="https://www.tiktok.com/@tu_cuenta"></div>
+                </div>
+                <div>
+                  <p class="settings-column-title">TikTok secundario</p>
+                  <div class="settings-field"><label for="settingSocialTikTokSecondaryUrl">Enlace del perfil</label><input type="url" id="settingSocialTikTokSecondaryUrl" placeholder="https://www.tiktok.com/@segunda_cuenta"></div>
+                </div>
+              </div>
+            </section>
+            <section id="settings-banners" class="settings-card settings-wide" aria-labelledby="settings-banners-title">
+              <div class="settings-card-heading">
+                <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="8" r="1"/></svg></span>
+                <div><h4 id="settings-banners-title">Banners y carrusel</h4><p>Elige las imágenes que dan la bienvenida a tus clientes.</p></div>
+              </div>
+              <div class="settings-banner-layout">
+                <div>
+                  <label for="dayBannerProductSelect">Productos destacados</label>
+                  <select id="dayBannerProductSelect" multiple size="7" aria-describedby="settings-products-help"></select>
+                  <p id="settings-products-help" class="settings-help">Selecciona uno o varios productos. Si no eliges ninguno, el carrusel utiliza imágenes del inventario de forma aleatoria.</p>
+                  <button type="button" onclick="saveDayBannerSelection()" class="settings-secondary">Guardar selección de productos</button>
+                </div>
+                <div>
+                  <p class="settings-column-title">Imágenes personalizadas</p>
+                  <p class="settings-help" style="margin-top: 10px">Hasta 6 imágenes. Recomendamos fotos panorámicas, por ejemplo 1920 × 480 px. El formulario original reemplaza la selección visible, sin borrar las fotos físicas. Usa el editor inferior para reordenar o añadir sin reemplazar.</p>
+                  <div class="settings-uploads">
+                    <div class="settings-upload"><label for="settings-banner-1">Imagen 1</label><input id="settings-banner-1" type="file" accept="image/*" class="day-banner-upload-input"></div>
+                    <div class="settings-upload"><label for="settings-banner-2">Imagen 2</label><input id="settings-banner-2" type="file" accept="image/*" class="day-banner-upload-input"></div>
+                    <div class="settings-upload"><label for="settings-banner-3">Imagen 3</label><input id="settings-banner-3" type="file" accept="image/*" class="day-banner-upload-input"></div>
+                    <div class="settings-upload"><label for="settings-banner-4">Imagen 4</label><input id="settings-banner-4" type="file" accept="image/*" class="day-banner-upload-input"></div>
+                    <div class="settings-upload"><label for="settings-banner-5">Imagen 5</label><input id="settings-banner-5" type="file" accept="image/*" class="day-banner-upload-input"></div>
+                    <div class="settings-upload"><label for="settings-banner-6">Imagen 6</label><input id="settings-banner-6" type="file" accept="image/*" class="day-banner-upload-input"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section id="settings-hero-photos" class="settings-card settings-wide"><h4>Fotografías del banner principal</h4><p>Reordena, añade o retira una imagen del banner. Las fotos originales de Cloudinary no se eliminan.</p><div id="heroPhotoEditor"></div><label>Agregar fotografías (máximo 6 en total)<input type="file" id="heroPhotoFiles" accept="image/*" multiple></label><button type="button" class="settings-secondary" id="heroPhotoUpload">Añadir</button><button type="button" class="settings-primary" id="heroPhotoSave">Guardar orden y selección</button><p id="heroPhotoStatus" role="status"></p></section>
+            <section id="settings-footer" class="settings-card settings-wide"><div class="settings-card-heading"><span class="settings-icon"><i class="fa-solid fa-shoe-prints"></i></span><div><h4>Pie de página</h4><p>Contenido de contacto y enlaces informativos.</p></div></div><div class="settings-field"><label for="settingFooterDescription">Descripción</label><textarea id="settingFooterDescription" rows="3"></textarea></div><div class="settings-columns"><div class="settings-field"><label for="settingFooterLocation">Ubicación</label><input id="settingFooterLocation" type="text"></div><div class="settings-field"><label for="settingFooterPhone">Teléfono visible</label><input id="settingFooterPhone" type="text"></div></div><div class="settings-field"><label for="settingBusinessHours">Horario de atención</label><input id="settingBusinessHours" type="text" placeholder="Ej.: Lunes a sábado, 09:00 a 18:00"></div><div class="settings-columns"><div class="settings-field"><label for="settingFooterAboutUrl">Sobre nosotros</label><input id="settingFooterAboutUrl" type="url"></div><div class="settings-field"><label for="settingFooterContactUrl">Contáctanos</label><input id="settingFooterContactUrl" type="url"></div></div><div class="settings-field"><label for="settingFooterPrivacyUrl">Políticas de privacidad</label><input id="settingFooterPrivacyUrl" type="url"></div></section>
+            <section id="settings-home-design" class="settings-card settings-wide"><div class="settings-card-heading"><div><h4>Diseño de la página principal y locales</h4><p>La configuración es pública; no introduzcas datos privados. El banner de marcas conserva sus controles de velocidad existentes.</p></div></div><div class="cris-settings-grid"><label class="cris-setting-field" for="home_heroAuto">Movimiento automático del banner fotográfico<input type="checkbox" id="home_heroAuto"></label><label class="cris-setting-field" for="home_heroSeconds">Segundos entre fotografías<input id="home_heroSeconds" type="number" min="3" max="30" step="1"></label><label class="cris-setting-field" for="home_heroArrows">Flechas del banner fotográfico<input type="checkbox" id="home_heroArrows"></label><label class="cris-setting-field" for="home_brandEnabled">Mostrar marcas<input type="checkbox" id="home_brandEnabled"></label><label class="cris-setting-field" for="home_brandDirection">Dirección de marcas<select id="home_brandDirection"><option value="left">Derecha a izquierda</option><option value="right">Izquierda a derecha</option></select></label><label class="cris-setting-field" for="home_brandArrows">Flechas de marcas<input type="checkbox" id="home_brandArrows"></label><label class="cris-setting-field" for="home_arrivals">Mostrar Nuevos ingresos<input type="checkbox" id="home_arrivals"></label><label class="cris-setting-field" for="home_arrivalsAuto">Movimiento automático: Nuevos ingresos<input type="checkbox" id="home_arrivalsAuto"></label><label class="cris-setting-field" for="home_arrivalsSeconds">Segundos por avance: Nuevos ingresos<input id="home_arrivalsSeconds" type="number" min="2" max="30" step="1"></label><label class="cris-setting-field" for="home_arrivalsDirection">Dirección: Nuevos ingresos<select id="home_arrivalsDirection"><option value="left">Derecha a izquierda</option><option value="right">Izquierda a derecha</option></select></label><label class="cris-setting-field" for="home_arrivalsArrows">Flechas: Nuevos ingresos<input type="checkbox" id="home_arrivalsArrows"></label><label class="cris-setting-field" for="home_arrivalsLimit">Máximo de tarjetas: Nuevos ingresos<input id="home_arrivalsLimit" type="number" min="1" max="40" step="1"></label><label class="cris-setting-field" for="home_offers">Mostrar Ofertas del día<input type="checkbox" id="home_offers"></label><label class="cris-setting-field" for="home_offersAuto">Movimiento automático: Ofertas del día<input type="checkbox" id="home_offersAuto"></label><label class="cris-setting-field" for="home_offersSeconds">Segundos por avance: Ofertas del día<input id="home_offersSeconds" type="number" min="2" max="30" step="1"></label><label class="cris-setting-field" for="home_offersDirection">Dirección: Ofertas del día<select id="home_offersDirection"><option value="left">Derecha a izquierda</option><option value="right">Izquierda a derecha</option></select></label><label class="cris-setting-field" for="home_offersArrows">Flechas: Ofertas del día<input type="checkbox" id="home_offersArrows"></label><label class="cris-setting-field" for="home_offersLimit">Máximo de tarjetas: Ofertas del día<input id="home_offersLimit" type="number" min="1" max="40" step="1"></label></div><h5>Ubicación de nuestros locales</h5><p>Agrega enlaces públicos y fotografías propias. Si las fotos están en Google Maps, descarga únicamente las que tengas derecho a utilizar y súbelas aquí. No se descarga automáticamente desde Google.</p><div id="homeLocationsEditor"></div><button type="button" id="homeAddLocation" class="settings-secondary">Agregar local</button><div><button type="button" id="homeSaveDesign" class="settings-primary">Guardar diseño y locales</button> <span id="homeSaveStatus" role="status"></span></div></section>
+<section id="settings-brands" class="settings-card settings-wide"><div class="settings-card-heading"><span class="settings-icon"><i class="fa-solid fa-tags"></i></span><div><h4>Editor visual de marcas</h4><p>Marca directamente qué imágenes aparecerán en el banner.</p></div></div><textarea id="settingBrandLogos" class="hidden" aria-hidden="true"></textarea><input id="settingBrandLogoFiles" class="hidden" type="file" accept="image/*" multiple><div class="flex items-center justify-between gap-3"><p class="text-xs text-gray-500">Usa el marcador de cada tarjeta o haz clic en la imagen para editarla.</p><button type="button" onclick="openBrandEditor()" class="settings-secondary"><i class="fa-solid fa-plus mr-1"></i>Nueva marca</button></div><div id="brandLogoAdminPreview" class="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div><div id="brandEditorPanel" class="hidden mt-5 rounded-2xl border border-brand-200 bg-brand-50/50 p-4"><div class="mb-4 flex items-center justify-between"><div><h5 class="font-black text-gray-900">Configurar marca</h5><p class="text-xs text-gray-500">Configura el nombre y la fotografía de la marca.</p></div><button type="button" onclick="closeBrandEditor()" class="h-9 w-9 rounded-full bg-white text-gray-500 shadow-sm"><i class="fa-solid fa-xmark"></i></button></div><div class="grid gap-4 md:grid-cols-2"><div class="settings-field"><label for="brandEditorName">Nombre de la marca</label><input id="brandEditorName" type="text" placeholder="Ej: Maybelline"></div><div class="settings-field"><label for="brandEditorLogoUrl">URL de la imagen</label><input id="brandEditorLogoUrl" type="url" placeholder="https://.../logo.png"></div><div class="settings-field md:col-span-2"><label for="brandEditorLogoFile">Subir desde la computadora</label><input id="brandEditorLogoFile" type="file" accept="image/*"></div></div><div class="mt-4 flex flex-wrap justify-end gap-2"><button id="deleteBrandBtn" type="button" onclick="deleteBrandFromBanner()" class="hidden rounded-xl border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700 transition hover:bg-red-100"><i class="fa-solid fa-trash mr-1"></i>Eliminar marca del banner</button><button id="deleteBrandPhotoBtn" type="button" onclick="deleteBrandPhoto()" class="hidden rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-50"><i class="fa-solid fa-trash-can mr-1"></i>Eliminar fotografía</button><button id="saveBrandEditorBtn" type="button" onclick="saveBrandEditor()" class="settings-primary">Guardar esta marca</button></div></div><div class="mt-5 grid gap-4 md:grid-cols-2"><div class="settings-field"><label for="settingBrandMarqueeSpeed">Velocidad del carrusel (segundos)</label><input id="settingBrandMarqueeSpeed" type="number" min="5" max="120" step="1" value="90"><p class="settings-help mt-1">Mientras menor sea el número, más rápido pasarán las marcas.</p></div><div class="settings-field"><label class="mb-2 block">Movimiento automático</label><label class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700"><input id="settingBrandMarqueeAutoplay" type="checkbox" class="h-4 w-4 accent-brand-600" checked> <span>Pasar marcas automáticamente en la tienda</span></label><p class="settings-help mt-1">Usa las marcas seleccionadas en este editor y las mostrará de forma automática en la página principal.</p></div></div></section>
+            <section id="settings-security" class="settings-card settings-wide" aria-labelledby="settings-security-title">
+              <div class="settings-card-heading">
+                <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
+                <div><h4 id="settings-security-title">Acceso seguro</h4><p>El panel requiere iniciar sesión con Google y verificar el permiso de administrador.</p></div>
+              </div>
+            </section>
+          </div>
+        <div class="settings-save-bar">
+          <p>Guarda los cambios de logo, contacto, redes sociales e imágenes personalizadas.</p>
+          <button type="button" onclick="saveAdminSettings()" id="saveSettingsBtn">Guardar cambios</button>
+        </div>
+      </div>
+
+
+      </main>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL DE INPUT PERSONALIZADO ==================== -->
+  <div id="customActionModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-full bg-brand-100 text-brand-600 mx-auto flex items-center justify-center text-xl">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <h3 id="customActionTitle" class="text-lg font-bold text-gray-900">Acción requerida</h3>
+        <p id="customActionMessage" class="text-xs text-gray-500">Completa la información.</p>
+      </div>
+      <div>
+        <input type="text" id="customActionInput" class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-brand-500 focus:outline-none" placeholder="Escribe aquí...">
+      </div>
+      <div class="flex gap-2">
+        <button type="button" id="customActionCancelBtn" class="w-1/2 py-2 text-xs font-bold text-gray-500 hover:bg-gray-100 rounded-lg">Cancelar</button>
+        <button type="button" id="customActionConfirmBtn" class="w-1/2 py-2 text-xs font-bold bg-brand-600 text-white rounded-lg hover:bg-brand-700">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER LATERAL DE BOLSA ==================== -->
+  <div id="cartDrawer" class="fixed inset-0 bg-black/40 z-50 backdrop-blur-xs hidden justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="p-4 border-b flex items-center justify-between">
+        <h3 class="font-bold text-gray-900 flex items-center gap-2">
+          <i class="fa-solid fa-bag-shopping text-brand-600"></i> Tu Bolsa de Compras
+        </h3>
+        <button onclick="toggleCartDrawer(false)" class="text-gray-400 hover:text-gray-600 text-xl font-bold p-1">&times;</button>
+      </div>
+      
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <!-- Render dinámico -->
+      </div>
+
+      <div class="p-5 border-t bg-gray-50 space-y-4">
+        <div class="flex justify-between items-center text-base font-bold">
+          <span>Total a Pagar:</span>
+          <span id="cartDrawerTotal" class="text-xl text-brand-600 font-extrabold">$0.00</span>
+        </div>
+        <label for="orderPolicyCheckbox" class="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+          <input type="checkbox" id="orderPolicyCheckbox" class="mt-0.5 accent-emerald-600">
+          <span>Acepto las políticas para enviar mi pedido por WhatsApp</span>
+        </label>
+        <p class="text-[11px] text-gray-500">
+          Al confirmar, se guardará tu pedido con un código único y se abrirá WhatsApp con el número de orden y monto para validar tu pago.
+        </p>
+        <a id="checkoutSubmitBtn" href="#" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          <span>Enviar Pedido</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DETALLE DE ORDEN ==================== -->
+  <div id="orderDetailModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b flex justify-between items-center bg-gray-50">
+        <div>
+          <h3 id="modalOrderCode" class="font-extrabold text-gray-900 text-lg">ORD001</h3>
+          <p id="modalOrderDate" class="text-xs text-gray-500">Fecha</p>
+        </div>
+        <button onclick="closeOrderDetailModal()" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 flex-1">
+        <div class="border rounded-xl p-3 bg-gray-50">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <span class="text-xs text-gray-500 uppercase font-bold">Total a cobrar:</span>
+              <p id="modalOrderTotal" class="text-2xl font-extrabold text-emerald-600">$0.00</p>
+            </div>
+            <select id="modalOrderStatusSelect" class="border rounded-lg px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              <option value="Pendiente">Recibido</option>
+              <option value="Confirmado">Confirmado</option>
+              <option value="Despachado">Despachado</option>
+              <option value="Entregado">Entregado</option>
+              <option value="Anulado">Anulado</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-xs uppercase font-bold text-gray-500 mb-2">Artículos Seleccionados:</h4>
+          <div id="modalOrderItems" class="space-y-2">
+            <!-- Items de la orden -->
+          </div>
+        </div>
+      </div>
+      <div class="p-4 border-t bg-gray-50 flex justify-end gap-2 flex-wrap">
+        <button onclick="saveCurrentOrderStatus()" class="px-4 py-2 bg-brand-600 text-white text-xs font-bold rounded-lg hover:bg-brand-700">Guardar estado</button>
+        <button onclick="printOrderDetail()" class="px-4 py-2 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-lg hover:bg-emerald-200">Imprimir</button>
+        <button onclick="closeOrderDetailModal()" class="px-4 py-2 bg-gray-200 text-gray-700 text-xs font-bold rounded-lg">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DETALLE DE PRODUCTO ==================== -->
+  <div id="productDetailModal" class="fixed inset-0 bg-black/60 z-50 hidden p-4 flex items-center justify-center">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
+      <div class="flex justify-between items-center border-b px-5 py-3 bg-gray-50">
+        <h3 class="text-lg font-extrabold text-gray-900">Vista detallada del producto</h3>
+        <button onclick="closeProductModal()" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+      </div>
+      <div class="grid md:grid-cols-2">
+        <div class="p-5 border-r bg-gray-50">
+          <div class="relative overflow-hidden rounded-2xl bg-gray-100 aspect-square">
+            <img id="productDetailMainImage" src="" alt="Producto" class="w-full h-full object-cover cursor-zoom-in transition-transform duration-300" role="button" tabindex="0" aria-label="Ampliar imagen del producto" onclick="openProductImageViewer()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProductImageViewer(); }">
+            <button id="productZoomToggle" onclick="toggleProductZoom()" class="absolute bottom-3 right-3 bg-white/90 hover:bg-white text-gray-700 rounded-full px-3 py-1.5 text-xs font-bold shadow-md">
+              Zoom
+            </button>
+          </div>
+          <div id="productDetailGallery" class="mt-4 flex gap-2 overflow-x-auto pb-1"></div>
+        </div>
+        <div class="p-6 flex flex-col justify-center">
+          <span id="productDetailFamily" class="text-[10px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-1 rounded-md inline-block w-fit"></span>
+          <h4 id="productDetailName" class="mt-3 text-2xl font-extrabold text-gray-900 leading-tight"></h4>
+          <p id="productDetailCode" class="mt-2 text-[11px] text-gray-400 hidden"></p>
+          <div class="mt-4 flex items-center gap-3">
+            <span id="productDetailPrice" class="text-3xl font-extrabold text-gray-900"></span>
+            <span id="productDetailStock" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700"></span>
+          </div>
+          <p id="productDetailDescription" class="mt-4 text-sm text-gray-600">Producto disponible para entrega y pago por WhatsApp.</p>
+          <button id="productDetailAddBtn" class="mt-6 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-lg transition">
+            <i class="fa-solid fa-plus mr-2"></i>Agregar al carrito
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="productImageViewer" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/95 p-4" role="dialog" aria-modal="true" aria-label="Imagen ampliada del producto" onclick="closeProductImageViewer()">
+    <button type="button" class="absolute right-4 top-4 z-10 rounded-full bg-white/15 px-4 py-2 text-3xl font-bold text-white hover:bg-white/25" aria-label="Cerrar imagen ampliada" onclick="event.stopPropagation(); closeProductImageViewer()">&times;</button>
+    <img id="productImageViewerImage" src="" alt="" class="w-full h-full object-cover max-h-full max-w-full cursor-zoom-out" onclick="event.stopPropagation(); closeProductImageViewer()">
+  </div>
+
+  <!-- ==================== FIREBASE SDK Y LÓGICA JS ==================== -->
+  <dialog id="adminLoginDialog" aria-labelledby="adminLoginTitle" aria-describedby="adminLoginDescription">
+    <form id="adminLoginForm">
+      <h2 id="adminLoginTitle">Acceso de administrador</h2>
+      <p id="adminLoginDescription">Inicia sesión con la cuenta Google autorizada para administrar la tienda.</p>
+      <p id="adminLoginError" role="alert"></p>
+      <button id="adminLoginSubmit" type="submit">Continuar con Google</button>
+      <a href="./index.html">Volver a la tienda</a>
+    </form>
+  </dialog>
+
+  <script src="./admin-v2.js" defer></script>
+  <script src="./system-diagnostics.js" defer></script>
+  <script src="./product-image-editor.js"></script>
+  <script src="./inventory-photo-diagnostics.js" defer></script>
+  <script src="./product-variants.js"></script>
+  <script src="./bulk-photo-import.js"></script>
+  <script src="./product-duplicate-tools.js"></script>
+  <script src="./admin-product-editor-ux.js?v=20261205" defer></script>
+  <script type="module" src="./admin-app.js"></script>
+</body>
+</html>

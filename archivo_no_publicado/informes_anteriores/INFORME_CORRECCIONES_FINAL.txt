@@ -1,0 +1,26 @@
+CRIS COSMÉTICOS & ACCESORIOS — revisión técnica sin rediseño
+
+BASE: CATALOGO_SPARK_IMAGENES_SIN_DUPLICAR.zip
+
+CORREGIDO EN ESTA REVISIÓN:
+- Menú de hamburguesa de la tienda pública: eventos, apertura/cierre, navegación por familias y subfamilias, accesos a Inicio, Ofertas y Lo Más Vendido.
+- Filtros de categoría y subcategoría realmente aplicados al catálogo; limpieza de filtros al navegar.
+- Duplicados exactos de URL en imágenes del carrusel; enlaces de otros proveedores HTTPS siguen aceptados.
+- Validación de URLs de imágenes; las fuentes de catálogo se limitan a enlaces HTTPS. Firestore guarda enlaces y no descarga dos veces desde Storage.
+- Imagen de respaldo si falla una fotografía de nuevos ingresos; escaping en imagen/textos del carrito y subtotal ante datos locales inesperados.
+- Se muestra el tono elegido en el carrito y continúa incluido en el mensaje de WhatsApp.
+- Nuevos ingresos: artículos disponibles ordenados por creación, con hasta ocho tarjetas.
+- Se agregaron 4 pruebas específicas de seguridad y flujos actuales (además de las tres del menú preexistentes).
+
+RESULTADO DE LA SUITE EXISTENTE:
+99 pruebas totales; 74 aprobadas, 25 fallidas. Los fallos restantes NO se han declarado resueltos.
+Entre ellas hay pruebas heredadas que esperan Cloud Functions, borrado remoto de Cloudinary y numeración centralizada ORD, incompatibles con el flujo Spark sin backend. Otras pruebas exigen implementaciones o patrones antiguos, o señalan funciones aún por verificar; no se eliminaron para falsear el resultado.
+
+NO MODIFICADOS: archivos CSS de diseño, reglas Firestore, datos de producción.
+
+ANTES DE PUBLICAR: crear copia de seguridad, probar en Firebase Hosting preview y confirmar integraciones con Firebase en navegador. No se ejecutaron escrituras en Firestore ni se desplegó nada.
+
+LIMITACIONES REALES:
+- Un enlace HTTPS correcto no garantiza que el servidor entregue la fotografía correcta, ni acceso público. Cuando dos URL distintas sirven el mismo contenido, hay que comprobar el origen y cada registro.
+- La solicitud anónima a Firestore en Spark no garantiza que cliente envió el mensaje en WhatsApp ni valida precios del lado servidor. No considerar solicitudes como ventas confirmadas hasta la validación administrativa.
+- Firebase Spark tiene cuotas de uso; no se activa facturación.

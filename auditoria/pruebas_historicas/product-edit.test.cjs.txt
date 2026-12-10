@@ -1,0 +1,80 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+for (const page of ['admin', 'index']) {
+  test(`${page}: edit fills every field, including unknown categories and zero values`, () => {
+    const fields = new Map();
+    function field(id) {
+      if (!fields.has(id)) {
+        const isSelect = ['formProdFamily', 'formProdSubfamily'].includes(id);
+        let value = '';
+        fields.set(id, {
+          options: [], classList: { remove() {} }, scrollIntoView() {},
+          get value() { return value; },
+          set value(next) {
+            value = String(next);
+            if (isSelect && !this.options.some(option => option.value === value)) value = '';
+          },
+          replaceChildren(...options) { this.options = options; this.value = options[0]?.value ?? ''; },
+          reset() { fields.forEach((element, key) => { if (key !== 'productForm') element.value = ''; }); }
+        });
+      }
+      return fields.get(id);
+    }
+    let images;
+    const products = [
+      { id: 'a', name: 'Primer producto', code: 'A', family: ' Nueva familia ', subfamily: 'Nueva subfamilia', price: 0, stock: 0, images: ['https://example.com/2.jpg', 'https://example.com/1.jpg'] },
+      { id: 2, name: 'Segundo producto', productCode: 'B', family: 'Accesorios', subfamily: 'Anterior', price: 5.25, stock: 8, images: [null, ' '], image: 'https://example.com/legacy.jpg' },
+      { id: 'empty' }
+    ];
+    const context = vm.createContext({
+      document: { getElementById: field },
+      AppState: { products, subfamilies: {} },
+      DEFAULT_PRODUCT_IMAGE: './product-placeholder.svg',
+      showAdminTab() {},
+      adminAccess: { require: () => true },
+      productImageEditor: { busy: false, set(value) { images = Array.from(value); } },
+      Option: function(text, value) { return { text, value }; },
+      normalizeSubfamilyValue: value => String(value || '').trim(),
+      getDefaultSubfamilies: () => ({ Accesorios: ['General'] })
+    });
+    context.window = context;
+    const source = fs.readFileSync(`public/${page}.html`, 'utf8');
+    for (const name of ['updateFormSubfamilies', 'editProduct']) {
+      const match = source.match(new RegExp(`window\\.${name} = function\\([^)]*\\) \\{[\\s\\S]*?\\n    \\};`));
+      assert.ok(match);
+      vm.runInContext(match[0], context);
+    }
+    context.editProduct('a');
+    const expected = { editProductId: 'a', formProdName: products[0].name, formProdCode: 'A', formProdFamily: 'Nueva familia', formProdSubfamily: 'Nueva subfamilia', formProdPrice: '0', formProdStock: '0' };
+    for (const [id, value] of Object.entries(expected)) assert.equal(field(id).value, value, id);
+    assert.deepEqual(images, products[0].images);
+    context.updateFormSubfamilies();
+    assert.equal(field('formProdSubfamily').value, 'Nueva subfamilia');
+    context.editProduct('2');
+    assert.equal(field('editProductId').value, '2');
+    assert.equal(field('formProdName').value, products[1].name);
+    assert.equal(field('formProdCode').value, 'B');
+    assert.equal(field('formProdFamily').value, 'Accesorios');
+    assert.equal(field('formProdSubfamily').value, 'Anterior');
+    assert.equal(field('formProdPrice').value, '5.25');
+    assert.equal(field('formProdStock').value, '8');
+    assert.deepEqual(images, [products[1].image]);
+    context.editProduct('empty');
+    for (const id of ['formProdName', 'formProdCode', 'formProdPrice', 'formProdStock']) assert.equal(field(id).value, '');
+    assert.equal(field('formProdFamily').value, 'General');
+    assert.equal(field('formProdSubfamily').value, 'General');
+    assert.deepEqual(images, []);
+    context.productImageEditor.busy = true;
+    context.editProduct('a');
+    assert.equal(field('editProductId').value, 'empty');
+    delete context.productImageEditor;
+    context.editProduct('a');
+    assert.equal(field('editProductId').value, 'a');
+    assert.equal(field('formProdName').value, products[0].name);
+    assert.deepEqual(JSON.parse(field('formProdImageUrl').value), products[0].images);
+    assert.equal(field('saveProdBtn').innerText, 'Guardar cambios del producto');
+  });
+}

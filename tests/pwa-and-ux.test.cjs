@@ -1,0 +1,60 @@
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const root = path.join(__dirname, '..');
+const publicDir = path.join(root, 'public');
+const read = name => fs.readFileSync(path.join(publicDir, name), 'utf8');
+
+test('PWA incluye íconos locales 192x192 y 512x512 en manifest.webmanifest', () => {
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+  const sizes = manifest.icons.map(i => i.sizes);
+  assert.ok(sizes.includes('192x192'), 'falta icono 192x192');
+  assert.ok(sizes.includes('512x512'), 'falta icono 512x512');
+  const icon192 = fs.readFileSync(path.join(publicDir, 'icon-192.png'));
+  assert.equal(icon192.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'icon-192.png es PNG válido');
+  assert.equal(icon192.readUInt32BE(16), 192);
+  assert.equal(icon192.readUInt32BE(20), 192);
+});
+
+test('Service Worker público tiene sintaxis válida, nunca intercepta /admin ni orígenes externos y usa no-cache', () => {
+  const swPath = path.join(publicDir, 'sw.js');
+  execFileSync(process.execPath, ['--check', swPath], { stdio: 'pipe' });
+  const sw = read('sw.js');
+  assert.match(sw, /if \(url\.origin !== self\.location\.origin\) return;/);
+  assert.match(sw, /url\.pathname\.startsWith\('\/admin'\)/);
+  assert.match(sw, /url\.pathname\.startsWith\('\/__\/'\)/);
+  assert.doesNotMatch(sw, /firestore\.googleapis\.com|res\.cloudinary\.com/);
+
+  const firebase = JSON.parse(fs.readFileSync(path.join(root, 'firebase.json'), 'utf8'));
+  const swHeader = firebase.hosting.headers.find(rule => rule.source === '/sw.js');
+  assert.ok(swHeader, 'firebase.json define cabecera no-cache para /sw.js');
+  assert.match(swHeader.headers[0].value, /no-cache/);
+
+  assert.match(read('storefront-app.js'), /navigator\.serviceWorker\.register\('\.\/sw\.js'/);
+  assert.doesNotMatch(read('admin.html') + read('admin-app.js'), /serviceWorker\.register/);
+});
+
+test('compartir producto incluye ?talla=, restaura la talla al abrir y permite copiar enlace con toast', () => {
+  const storefront = read('storefront-app.js');
+  const html = read('index.html');
+  assert.match(storefront, /if \(selectedSize\) url\.searchParams\.set\('talla', selectedSize\);/);
+  assert.match(storefront, /const size = params\.get\('talla'\);/);
+  assert.match(html, /id="productDetailCopyLinkBtn"/);
+  assert.match(html, /id="crisStoreToast"/);
+  assert.match(html, /id="installAppBtn"/);
+  assert.match(storefront, /function showStoreToast\(message, tone = 'info'\)/);
+  assert.match(storefront, /beforeinstallprompt/);
+});
+
+test('catalog-shared.js unifica búsqueda y escape HTML entre tienda y panel administrativo', () => {
+  execFileSync(process.execPath, ['--check', path.join(publicDir, 'catalog-shared.js')], { stdio: 'pipe' });
+  for (const file of ['storefront-app.js', 'admin-app.js']) {
+    const src = read(file);
+    assert.match(src, /from ["']\.\/catalog-shared\.js["'];/, file);
+    assert.doesNotMatch(src, /^function matchesProductSearch\(/m, file);
+    assert.doesNotMatch(src, /^function escapeHtml\(/m, file);
+  }
+});

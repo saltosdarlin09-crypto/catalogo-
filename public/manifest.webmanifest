@@ -1,0 +1,25 @@
+{
+  "name": "Cris Cosmétics y Accesorios",
+  "short_name": "Cris Cosmétics",
+  "description": "Catálogo oficial de maquillaje, skincare, accesorios y cuidado capilar en El Coca, Orellana.",
+  "lang": "es-EC",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fdf2f8",
+  "theme_color": "#db2777",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

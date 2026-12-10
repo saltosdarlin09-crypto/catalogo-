@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title">
+  <title id="title">Producto sin imagen</title>
+  <rect width="640" height="640" rx="40" fill="#fdf2f8"/>
+  <circle cx="320" cy="275" r="115" fill="#fce7f3"/>
+  <path d="M239 363h162a22 22 0 0 0 22-22v-92a22 22 0 0 0-22-22H239a22 22 0 0 0-22 22v92a22 22 0 0 0 22 22Z" fill="#db2777"/>
+  <circle cx="275" cy="278" r="15" fill="#fff"/>
+  <path d="m234 342 49-46 34 31 25-23 42 38H234Z" fill="#fff"/>
+  <text x="320" y="458" fill="#9d174d" font-family="Arial, sans-serif" font-size="32" font-weight="700" text-anchor="middle">Sin imagen</text>
+</svg>

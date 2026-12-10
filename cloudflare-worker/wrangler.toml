@@ -1,0 +1,11 @@
+name = "cris-catalog-image-delete"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+
+[vars]
+FIREBASE_PROJECT_ID = "cris-cosmeticos-accesorios"
+CLOUDINARY_CLOUD_NAME = "c0jrtlzu"
+ALLOWED_ORIGINS = "https://cris-cosmeticos-accesorios.web.app,https://cris-cosmeticos-accesorios.firebaseapp.com"
+
+[observability]
+enabled = true

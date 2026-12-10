@@ -1,0 +1,9 @@
+CORRECCION DEL MENU DE ADMINISTRACION
+
+Archivo modificado: public/admin.html
+
+Al pulsar Inventario o Configuracion, ahora se abre la vista correspondiente, ademas de desplegar las opciones. Los subbotones siguen llevando a cada apartado.
+
+No se cambiaron los CSS, el diseño, las reglas de Firebase ni los datos.
+
+Para publicar: prueba el archivo primero en un entorno de pruebas y luego despliega los archivos mediante tu flujo habitual de Firebase Hosting. Este ZIP no modifica tu pagina publicada.

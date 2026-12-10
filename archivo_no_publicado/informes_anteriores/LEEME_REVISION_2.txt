@@ -1,0 +1,20 @@
+REVISIÓN 2 - Firebase Spark, sin cambios visuales
+
+Correcciones: selección de productos mediante eventos seguros; escape de texto de subfamilias; limpieza de favoritos de productos eliminados; normalización segura de stock/precios; validación y errores de Cloudinary; validación inmediata del acceso de administrador; reautenticación con resultado.
+
+Los enlaces HTTPS externos continúan admitidos como URL de imágenes, sin subirlos a Cloudinary. Los enlaces a páginas de Google Drive no son necesariamente enlaces directos a imágenes.
+
+No se alteraron los archivos CSS ni el inventario de Firebase. Esta versión es de pruebas. No deploy automático.
+
+IMPORTANTE: El conjunto antiguo de tests contiene comprobaciones incompatibles con Firebase Spark, en particular escritura pública de stock, transacciones de pedidos desde clientes y numeración de pedidos. NO vuelvas a habilitar permisos públicos para hacer pasar esos tests. Actualiza los tests para reflejar el flujo por WhatsApp y registro administrativo.
+
+ACTUALIZACIÓN DE PRUEBAS
+- Pruebas específicas actualizadas para el flujo Spark y los enlaces HTTPS de imágenes.
+- La suite histórica contiene expectativas sobre operaciones públicas de Firestore que no deben restablecerse.
+- La totalidad del proyecto necesita pruebas funcionales manuales en entorno de pruebas antes de publicarse.
+- El proceso público de WhatsApp NO debe descontar existencias automáticamente, ni registrar órdenes sin verificación administrativa.
+
+INSTALACIÓN
+1. Haz copia de seguridad del sitio y exporta las colecciones Firestore antes de desplegar nuevas reglas.
+2. Publica los archivos estáticos de public/ y las reglas de Firestore solo después de comprobarlos en entorno de pruebas.
+3. No cambies a Firebase Blaze ni despliegues Cloud Functions.

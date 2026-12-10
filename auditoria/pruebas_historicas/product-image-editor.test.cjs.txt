@@ -1,0 +1,119 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+function setup() {
+  const elements = new Map();
+  const revoked = [];
+  function element(selector) {
+    if (!elements.has(selector)) elements.set(selector, {
+      value: '', files: [], handlers: {}, classList: { toggle() {}, add() {}, remove() {} },
+      addEventListener(type, fn) { this.handlers[type] = fn; },
+      removeAttribute(name) { delete this[name]; }, focus() {},
+      click() { this.handlers.click(); }
+    });
+    return elements.get(selector);
+  }
+  const host = { querySelector: element };
+  const context = vm.createContext({
+    window: {}, document: { getElementById: () => ({ parentElement: host }) },
+    URL: class extends URL {
+      static createObjectURL(file) { return `blob:${file.name}`; }
+      static revokeObjectURL(url) { revoked.push(url); }
+    }
+  });
+  vm.runInContext(fs.readFileSync('public/product-image-editor.js', 'utf8'), context);
+  return { editor: context.window.productImageEditor, element, revoked };
+}
+const urls = ['https://example.com/a.jpg', 'https://example.com/b.jpg'];
+const plain = value => JSON.parse(JSON.stringify(value));
+
+test('accepts arrays and multiline URLs, rejects invalid input without partial changes', async () => {
+  const { editor, element } = setup();
+  element('textarea').value = JSON.stringify(urls);
+  assert.equal(editor.prepare(), true);
+  element('textarea').value = `${urls[0]}\nhttps://example.com/c.jpg?a=1,2`;
+  assert.equal(editor.prepare(), true);
+  element('textarea').value = 'https://example.com/d.jpg\njavascript:alert(1)';
+  assert.equal(editor.prepare(), false);
+  assert.deepEqual(plain(await editor.upload()), [...urls, 'https://example.com/c.jpg?a=1,2']);
+});
+
+test('loads existing images, navigates, reorders and removes the selected image', async () => {
+  const { editor, element } = setup();
+  editor.set(urls);
+  element('[data-next]').click();
+  assert.equal(element('[data-image]').src, urls[1]);
+  element('[data-left]').click();
+  assert.deepEqual(plain(await editor.upload()), [urls[1], urls[0]]);
+  element('[data-remove]').click();
+  assert.deepEqual(plain(await editor.upload()), [urls[0]]);
+  editor.set([]);
+  assert.deepEqual(plain(await editor.upload()), []);
+});
+
+test('uploads local files in selected order and reuses successful uploads on retry', async () => {
+  const { editor, element, revoked } = setup();
+  editor.set(urls);
+  const files = element('input');
+  files.files = [{ name: 'local.jpg', type: 'image/jpeg' }];
+  files.handlers.change();
+  element('[data-left]').click();
+  const calls = [];
+  const upload = async file => { calls.push(file.name); return 'https://example.com/local.jpg'; };
+  const expected = [urls[0], 'https://example.com/local.jpg', urls[1]];
+  assert.deepEqual(plain(await editor.upload(upload)), expected);
+  assert.deepEqual(plain(await editor.upload(upload)), expected);
+  assert.deepEqual(calls, ['local.jpg']);
+  editor.set([]);
+  assert.deepEqual(revoked, ['blob:local.jpg']);
+  editor.lock(true);
+  assert.equal(editor.busy, true);
+  assert.equal(element('fieldset').disabled, true);
+});
+
+for (const page of ['admin', 'index']) {
+  test(`${page}: save handler sends ordered images and cover to Firebase`, async () => {
+    const { filterCloudinaryImageUrls } = await import('../public/cloudinary-image-storage.js');
+    const cloudinaryUrls = [
+      'https://res.cloudinary.com/demo/image/upload/v1/products/second.jpg',
+      'https://res.cloudinary.com/demo/image/upload/v1/products/first.jpg'
+    ];
+    const source = fs.readFileSync(`public/${page}.html`, 'utf8');
+    for (const match of source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+      if (!match[1].includes('src=') && !/type=["']application\/ld\+json["']/.test(match[1])) {
+        new vm.Script(match[2].replace(/^\s*import[\s\S]*?from\s+['"][^'"]+['"];?/gm, ''));
+      }
+    }
+    const match = source.match(/window\.handleProductSubmit = async function\(e\) \{[\s\S]*?\n    \};/);
+    assert.ok(match);
+    for (const withEditor of [true, false]) for (const editId of ['', 'existing-product']) {
+      const fields = { editProductId: editId, formProdName: 'Producto', formProdFamily: 'Cosméticos', formProdSubfamily: 'Bases', formProdPrice: '12', formProdStock: '3', formProdCode: 'P-1', formProdImageUrl: JSON.stringify(cloudinaryUrls) };
+      const writes = [];
+      const removedPendingCodes = [];
+      const alerts = [];
+      const notices = [];
+      const context = vm.createContext({
+        window: { adminAccess: { require: () => true }, showAdminToast: message => notices.push(message), productImageEditor: { busy: false, prepare: () => true, lock() {}, upload: async () => withEditor ? ['./product-placeholder.svg', 'https://firebasestorage.googleapis.com/v0/b/store/o/old.jpg', ...cloudinaryUrls] : cloudinaryUrls } },
+        document: { getElementById: id => ({ value: fields[id], files: [] }) },
+        db: {}, collection: (...args) => args, doc: (...args) => args,
+        filterCloudinaryImageUrls,
+        addDoc: async (_, data) => writes.push(['create', data]), updateDoc: async (_, data) => writes.push(['update', data]),
+        loadProducts: async () => {}, resetProductForm() {}, removePendingStockItem: code => removedPendingCodes.push(code),
+        alert: message => alerts.push(message), console: { ...console, error() {} }
+      });
+      if (!withEditor) delete context.window.productImageEditor;
+      vm.runInContext(match[0], context);
+      await context.window.handleProductSubmit({ preventDefault() {} });
+      assert.equal(writes.length, 1);
+      assert.equal(writes[0][0], editId ? 'update' : 'create');
+      assert.deepEqual(plain(writes[0][1].images), cloudinaryUrls);
+      assert.equal(writes[0][1].image, cloudinaryUrls[0]);
+      assert.equal(JSON.stringify(writes[0][1]).includes('./product-placeholder.svg'), false);
+      assert.deepEqual(removedPendingCodes, page === 'admin' ? ['P-1'] : []);
+      if (withEditor && page === 'index') assert.match(alerts[0], /enlace\(s\) antiguo\(s\) o inválido\(s\)/);
+      if (withEditor && page === 'admin') assert.match(notices[0], /enlace\(s\) antiguo\(s\) o inválido\(s\)/);
+    }
+  });
+}

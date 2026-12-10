@@ -1,0 +1,7 @@
+Corrección de migración de imágenes (Firebase Spark):
+- Solo se migran imágenes antiguas incrustadas como data:image/... en Firestore.
+- Las URL HTTPS externas y las de Cloudinary se conservan sin descarga y sin modificación.
+- Evita errores CORS por intentar importar imágenes externas.
+- El contador de migración puede seguir contar referencias duplicadas de data:image, pero no enlaces externos.
+- No soluciona URLs rotas ni fotos diferentes que devuelven el mismo contenido: requieren revisión de datos de producto.
+- Los cambios NO se han publicado en Firebase. No afecta el diseño ni CSS.

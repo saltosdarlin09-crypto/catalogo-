@@ -1,0 +1,11 @@
+const { readStorefrontSource, readAdminSource } = require('./_helpers/page-source.cjs');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const index = readStorefrontSource();
+const admin = readAdminSource();
+const rules = fs.readFileSync('firestore.rules', 'utf8');
+test('el editor de imágenes está disponible en administración', () => { assert.match(admin,/productImageEditor/); });
+test('la subida usa Cloudinary y guarda URLs en Firestore', () => { assert.match(admin,/createImageUploader/); assert.match(admin,/images:\s*cleanImages/); });
+test('se conserva el orden y primera portada de cada galería', () => { assert.match(admin,/image:\s*images\[0\]/); });
+test('una URL de imagen debe usar HTTPS', () => { const js=fs.readFileSync('public/cloudinary-image-storage.js','utf8'); assert.match(js,/url\.protocol === 'https:'/); });

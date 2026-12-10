@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cris Cosmétics y Accesorios | Tienda Oficial</title>
+  <meta name="description" content="Descubre Cris Cosmetics y Cris Accesorios. Ofrecemos gran variedad de maquillaje, skincare, accesorios y productos de cuidado capilar de alta calidad.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://cris-cosmeticos-accesorios.web.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_EC">
+  <meta property="og:site_name" content="Cris Cosmétics y Accesorios">
+  <meta property="og:title" content="Cris Cosmétics y Accesorios | Tienda Oficial">
+  <meta property="og:description" content="Descubre Cris Cosmetics y Cris Accesorios. Ofrecemos gran variedad de maquillaje, skincare, accesorios y productos de cuidado capilar de alta calidad.">
+  <meta property="og:url" content="https://cris-cosmeticos-accesorios.web.app/">
+  <!-- Logotipo oficial vigente (catalogConfig/storefront.logoUrl). store-logo.js lo sustituye si se cambia desde Administración. -->
+  <meta property="og:image" content="https://res.cloudinary.com/c0jrtlzu/image/upload/v1794201127/catalog/store-logos/blob.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="520">
+  <meta property="og:image:height" content="192">
+  <meta property="og:image:alt" content="Logotipo de Cris Cosmétics y Accesorios">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cris Cosmétics y Accesorios | Tienda Oficial">
+  <meta name="twitter:description" content="Descubre Cris Cosmetics y Cris Accesorios. Ofrecemos gran variedad de maquillaje, skincare, accesorios y productos de cuidado capilar de alta calidad.">
+  <meta name="twitter:image" content="https://res.cloudinary.com/c0jrtlzu/image/upload/v1794201127/catalog/store-logos/blob.png">
+  <script type="application/ld+json" id="storeStructuredData">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "name": "Cris Cosmétics y Accesorios",
+    "alternateName": ["Cris Cosmetics", "Cris Accesorios"],
+    "url": "https://cris-cosmeticos-accesorios.web.app/",
+    "description": "Descubre Cris Cosmetics y Cris Accesorios. Ofrecemos gran variedad de maquillaje, skincare, accesorios y productos de cuidado capilar de alta calidad.",
+    "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1794201127/catalog/store-logos/blob.png",
+    "logo": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1794201127/catalog/store-logos/blob.png",
+    "telephone": "+593990244939",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. 9 de Octubre y Miguel Gamboa",
+      "addressLocality": "El Coca",
+      "addressRegion": "Orellana",
+      "addressCountry": "EC"
+    },
+    "sameAs": [
+      "https://instagram.com/criscosmeticos",
+      "https://instagram.com/crisaccesorios"
+    ]
+  }
+  </script>
+  <!-- Manejador temprano: disponible incluso si el modulo Firebase tarda o falla. -->
+  <script>
+  (function () {
+    // Recurso incorporado: una foto defectuosa no requiere otra petición de red.
+    const INLINE_PRODUCT_FALLBACK = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">' +
+      '<rect width="640" height="640" rx="40" fill="#fdf2f8"/>' +
+      '<circle cx="320" cy="275" r="115" fill="#fce7f3"/>' +
+      '<path d="M239 363h162a22 22 0 0 0 22-22v-92a22 22 0 0 0-22-22H239a22 22 0 0 0-22 22v92a22 22 0 0 0 22 22Z" fill="#db2777"/>' +
+      '<circle cx="275" cy="278" r="15" fill="white"/>' +
+      '<path d="m234 342 49-46 34 31 25-23 42 38H234Z" fill="white"/>' +
+      '<text x="320" y="458" fill="#9d174d" font-family="Arial" font-size="32" font-weight="700" text-anchor="middle">Sin imagen</text></svg>'
+    );
+
+    window.handleProductImageError = function(imageElement) {
+      if (!imageElement) return;
+      const failedUrl = imageElement.currentSrc || imageElement.src || '';
+      if (imageElement.matches('img.cris-product-photo[data-open-product]') && failedUrl.startsWith('https://') && imageElement.dataset.crisRetried !== failedUrl && navigator.onLine !== false) {
+        imageElement.dataset.crisRetried = failedUrl;
+        const original = imageElement.getAttribute('src');
+        setTimeout(() => {
+          if (!imageElement.isConnected || imageElement.getAttribute('src') !== original) return;
+          imageElement.removeAttribute('src');
+          imageElement.src = original;
+        }, 700);
+        return;
+      }
+      // Si falla la versión redimensionada (p. ej. límite de transformaciones del plan
+      // gratuito), se intenta una sola vez la fotografía original antes del respaldo.
+      const fullSrc = imageElement.dataset.fullSrc || '';
+      if (fullSrc.startsWith('https://') && failedUrl !== fullSrc && imageElement.dataset.crisFullTried !== 'true' && navigator.onLine !== false) {
+        imageElement.dataset.crisFullTried = 'true';
+        imageElement.removeAttribute('srcset');
+        imageElement.src = fullSrc;
+        return;
+      }
+      // Respaldo sin red tras el único reintento.
+      if (!imageElement.dataset.imageFailed) {
+        imageElement.dataset.imageFailed = 'true';
+        console.warn('[CATALOGO] Fotografía no disponible; revisar URL del producto:', failedUrl);
+      }
+      imageElement.onerror = null;
+      imageElement.removeAttribute('srcset');
+      imageElement.src = INLINE_PRODUCT_FALLBACK;
+    };
+
+  })();
+  </script>
+  <script>
+    // Reserva el alto real del banner (última proporción medida en este rango de ancho)
+    // antes de que JavaScript lo dibuje: evita que el catálogo salte (CLS).
+    try {
+      const saved = JSON.parse(localStorage.getItem('cris_hero_aspect') || '{}');
+      const aspect = Number(saved[Math.round(innerWidth / 64)]);
+      if (aspect > 1 && aspect < 8) document.documentElement.style.setProperty('--cris-hero-aspect', String(aspect));
+    } catch (_) {}
+  </script>
+  <style>
+    #dailyProductsSection .premium-featured-frame:has(> #featuredProductsTrack:empty) { aspect-ratio: var(--cris-hero-aspect, 1.88); }
+    @media (min-width: 640px) { #dailyProductsSection .premium-featured-frame:has(> #featuredProductsTrack:empty) { aspect-ratio: var(--cris-hero-aspect, 2.74); } }
+    @media (min-width: 768px) { #dailyProductsSection .premium-featured-frame:has(> #featuredProductsTrack:empty) { aspect-ratio: var(--cris-hero-aspect, 3.95); } }
+    @media (min-width: 1280px) { #dailyProductsSection .premium-featured-frame:has(> #featuredProductsTrack:empty) { aspect-ratio: var(--cris-hero-aspect, 3.75); } }
+    /* Mismo alto que las tarjetas de categoría mientras llega el inventario. */
+    #homeCategoryTrack:empty { min-height: 100px; }
+  </style>
+  <link rel="icon" id="storeFavicon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#db2777">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://res.cloudinary.com">
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <!-- Los módulos del catálogo se importan desde un script en línea al final de la página:
+       sin esta precarga el navegador no los descubre hasta terminar de leer todo el HTML. -->
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js" crossorigin>
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js" crossorigin>
+  <link rel="modulepreload" href="./catalog-images.js">
+  <link rel="modulepreload" href="./catalog-shared.js">
+  <link rel="modulepreload" href="./cloudinary-image-storage.js">
+  <link rel="modulepreload" href="./cloudinary-config.js">
+  <link rel="modulepreload" href="./store-contact.js">
+  <link rel="modulepreload" href="./firebase-config.js">
+  <link rel="modulepreload" href="./storefront-app.js">
+  <link rel="dns-prefetch" href="https://res.cloudinary.com">
+  <link rel="stylesheet" href="./tailwind.css">
+  <link rel="stylesheet" href="./fontawesome-store.css"><link rel="preload" href="./fonts/fa-store-solid.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="./storefront.css">
+  <link rel="stylesheet" href="./home-enhancements.css?v=20261205"><script src="./home-enhancements.js?v=20261205"></script><script src="./store-logo.js?v=8" defer></script>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col font-sans">
+  <div id="orderSuccessOverlay" class="hidden" aria-live="polite" aria-label="Pedido enviado con éxito">
+    <div class="confetti-layer" id="orderSuccessConfettiLayer" aria-hidden="true"></div>
+    <div class="order-success-card">
+      <div class="success-badge">✓</div>
+      <div class="gift-box" aria-hidden="true">
+        <div class="gift-box__lid"></div>
+        <div class="gift-box__body"></div>
+        <div class="gift-box__ribbon--vertical"></div>
+        <div class="gift-box__ribbon--horizontal"></div>
+        <div class="gift-box__bow"></div>
+      </div>
+      <h3>¡Pedido enviado!</h3>
+      <p>Gracias por tu compra. Ya estamos preparando tu orden con mucho cuidado.</p>
+    </div>
+  </div>
+
+  <div id="appLoader" aria-live="polite" aria-label="Cargando la aplicación">
+    <div class="app-loader-content">
+      <img id="loaderLogoImg" src="./favicon.png" onerror="this.onerror=null;this.style.visibility='hidden';" alt="Logo de Cris Cosmétics y Accesorios" class="app-loader-logo">
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const loader = document.getElementById('appLoader');
+      if (!loader) return;
+      const hideLoader = () => {
+        loader.classList.add('hidden');
+        setTimeout(() => loader.remove(), 350);
+      };
+      // La pantalla inicial NO depende de la carga de fotografías, Firebase ni otros recursos.
+      // El contenido HTML se revela en el primer frame posterior al cierre del documento.
+      window.__crisRevealStore = () => requestAnimationFrame(hideLoader);
+      window.addEventListener('app:ready', window.__crisRevealStore, { once: true });
+      // Respaldo si otro script no logra ejecutar la inicialización.
+      window.addEventListener('load', window.__crisRevealStore, { once: true });
+    })();
+  </script>
+
+  <div id="storeTopbar" class="bg-gray-900 text-white text-[11px] sm:text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="header-topbar-row py-2">
+        <div class="header-topbar-links">
+          <span class="font-semibold uppercase tracking-[0.2em] text-gray-300">Síguenos</span>
+          <div id="headerSocialLinks" class="header-topbar-links" role="group" aria-label="Redes sociales"></div>
+        </div>
+        <div class="header-topbar-message hidden sm:inline text-gray-300">Envíos seguros • Pago por WhatsApp</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER PÚBLICO -->
+  <header id="storeHeader" class="bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="header-main-row flex w-full items-center h-20 gap-3">
+        <div class="header-left-group flex items-center gap-3 min-w-0 flex-shrink-0">
+          <button id="hamburgerMenuBtn" type="button" aria-controls="hamburgerMenuPanel" aria-expanded="false" aria-label="Abrir menú de categorías" class="flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-gray-50 text-gray-700 shadow-sm hover:bg-gray-100">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+
+        <div class="flex flex-1 items-center justify-center min-w-0">
+          <a href="/" class="brand-logo-link" aria-label="Ir a la página principal">
+            <img id="brandLogoImg" data-logo-pending="true" alt="Cris Cosmétics y Accesorios" class="w-full h-full object-contain logo-img">
+          </a>
+        </div>
+
+        <div class="header-right-group ml-auto flex items-center justify-end gap-3 min-w-0 flex-shrink-0">
+          <div class="header-search-wrap">
+            <div class="relative">
+              <input type="text" id="searchInput" list="catalogSearchSuggestions" placeholder="Buscar bases, collares, audífonos, labiales..." 
+                     class="w-full bg-gray-100 rounded-full pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition border border-transparent focus:border-brand-500">
+              <datalist id="catalogSearchSuggestions"></datalist>
+              <i class="fa-solid fa-magnifying-glass absolute left-4 top-3 text-gray-400 text-sm"></i>
+            </div>
+          </div>
+
+          <button id="favoritesBtn" type="button" aria-label="Ver productos favoritos" class="relative flex items-center justify-center bg-red-50 hover:bg-red-100 text-red-500 h-11 w-11 rounded-full transition font-semibold text-sm">
+            <i class="fa-solid fa-heart text-lg"></i>
+            <span id="favoritesCountBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+          </button>
+          <button id="cartBtn" type="button" aria-label="Ver carrito de compras" class="relative flex items-center justify-center bg-brand-50 hover:bg-brand-100 text-brand-700 h-11 w-11 rounded-full transition font-semibold text-sm">
+            <i class="fa-solid fa-bag-shopping text-lg"></i>
+            <span id="cartCountBadge" aria-live="polite" class="absolute -top-1 -right-1 bg-brand-600 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="hamburgerMenuBackdrop" class="hidden" aria-hidden="true"></div>
+      <aside id="hamburgerMenuPanel" class="hidden" aria-hidden="true" aria-label="Menú de navegación">
+        <div class="mobile-menu-top sticky top-0 z-10 border-b border-pink-100 px-5 py-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <span class="mobile-menu-title">Menú</span>
+              <p class="mobile-menu-subtitle">Explora categorías, ofertas y secciones de la tienda.</p>
+            </div>
+            <button id="hamburgerMenuCloseBtn" type="button" aria-label="Cerrar menú" class="mobile-menu-close-btn"><i class="fa-solid fa-xmark text-lg"></i></button>
+          </div>
+        </div>
+        <nav id="mobileCategoryMenu" aria-label="Navegación móvil" class="flex w-full flex-col gap-2 p-4 pb-6"></nav>
+        <nav class="mobile-menu-secondary-nav flex flex-col gap-2 border-t border-pink-100 p-4 text-sm font-semibold" aria-label="Páginas informativas">
+          <a href="./nosotros.html" class="mobile-secondary-link">Sobre nosotros</a>
+          <a href="./contacto.html" class="mobile-secondary-link">Contáctanos</a>
+          <a href="./locales.html" class="mobile-secondary-link">Ubicación de nuestros locales</a>
+          <a href="./politicas.html" class="mobile-secondary-link">Políticas de privacidad</a>
+        </nav>
+      </aside>
+    </div>
+  </header>
+  <div id="storeHeaderSpacer" aria-hidden="true"></div>
+  <script>
+    // Mantener la franja de marcas justo debajo de la cabecera fija.
+    // El espaciador anterior nunca recibía una altura y dejaba el banner oculto.
+    (function syncHeaderSpace() {
+      const header = document.getElementById('storeHeader');
+      const topbar = document.getElementById('storeTopbar');
+      const spacer = document.getElementById('storeHeaderSpacer');
+      if (!header || !spacer) return;
+      const update = () => {
+        const height = Math.ceil(header.getBoundingClientRect().height);
+        if (height > 0) {
+          document.documentElement.style.setProperty('--store-header-height', height + 'px');
+          const topbarHeight = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 0;
+          document.documentElement.style.setProperty('--store-header-spacer-height', Math.max(0, height - topbarHeight) + 'px');
+        }
+      };
+      update();
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(update);
+        observer.observe(header);
+        if (topbar) observer.observe(topbar);
+      } else {
+        window.addEventListener('resize', update, { passive: true });
+      }
+      window.addEventListener('load', update, { once: true });
+    })();
+  </script>
+  <div class="max-w-7xl w-full mx-auto px-4 cris-hero-shell">
+    <!-- Carrusel banner publicitario -->
+    <section id="dailyProductsSection" class="premium-daily-section space-y-3">
+      <div class="premium-featured-frame relative overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm min-h-[220px]">
+        <div id="featuredProductsTrack" class="flex transition-transform duration-700 ease-in-out h-full min-h-[220px]"></div>
+        <div class="premium-featured-bottomfade absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"></div>
+        <a href="./locales.html" class="cris-location-cta"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Ubicación de nuestros locales</a><button id="bannerPrevBtn" type="button" class="cris-hero-nav rounded-full bg-white p-2" aria-label="Anterior">‹</button><button id="bannerNextBtn" type="button" class="cris-hero-nav rounded-full bg-white p-2" aria-label="Siguiente">›</button><div id="featuredProductsDots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10"></div>
+      </div>
+    </section>
+
+</div>
+  <div class="cris-family-shell max-w-7xl w-full mx-auto px-4">
+      <!-- Selector principal de Familias -->
+      <nav id="desktopFamilyNav" aria-label="Familias de productos" class="flex border-t border-gray-100 gap-2 overflow-x-auto text-sm font-medium">
+        <button onclick="setMainFamily('all')" id="tab-all" class="family-nav-button is-active">
+          <span class="family-nav-icon"><i class="fa-solid fa-store" aria-hidden="true"></i></span>
+          <span>Todos los productos</span>
+        </button>
+        <button onclick="setMainFamily('Cosméticos')" id="tab-Cosméticos" class="family-nav-button">
+          <span class="family-nav-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+          <span>Cosméticos</span>
+        </button>
+        <button onclick="setMainFamily('Accesorios')" id="tab-Accesorios" class="family-nav-button">
+          <span class="family-nav-icon"><i class="fa-solid fa-gem" aria-hidden="true"></i></span>
+          <span>Accesorios</span>
+        </button>
+        <button onclick="setMainFamily('Tecnología')" id="tab-Tecnología" class="family-nav-button">
+          <span class="family-nav-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+          <span>Tecnología</span>
+        </button>
+      </nav>
+  </div>
+  <div id="subfamilyBar" class="bg-gray-50 border-y border-gray-200 py-3 px-4 " aria-label="Marcas favoritas">
+    <div class="brand-showcase-shell max-w-7xl mx-auto">
+      <div class="brand-showcase-intro">
+        <h2><span class="brand-accent" aria-hidden="true"></span><span>Tus marcas favoritas en un solo lugar</span><i class="fa-regular fa-heart brand-intro-heart" aria-hidden="true"></i></h2>
+        <p>Encuentra las mejores marcas para ti</p>
+        <button type="button" id="brandSectionToggle" class="brand-mobile-toggle" aria-expanded="true" aria-controls="brandShowcaseContent">
+          <span>Ocultar marcas</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="brandShowcaseContent" class="brand-showcase-content" aria-hidden="false">
+        <button type="button" id="brandMarqueePrev" class="brand-marquee-nav" aria-label="Marcas anteriores"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        <div class="brand-marquee" aria-label="Filtrar por marca">
+          <div id="brandMarqueeTrack" class="brand-marquee-track"></div>
+        </div>
+        <button type="button" id="brandMarqueeNext" class="brand-marquee-nav" aria-label="Marcas siguientes"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISTA CLIENTE -->
+  <main id="clientView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Sección: Nuevos ingresos -->
+    <section id="newArrivalsSection" class="premium-arrivals-section space-y-3 hidden">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-brand-500"></span>
+        <h2 class="text-xl font-black tracking-tight text-gray-900">Nuevos ingresos</h2><button type="button" id="homeViewAllNew" class="ml-auto text-sm font-bold text-brand-600">Ver todos →</button>
+      </div>
+      <div class="relative">
+        <div id="newArrivalsTrack" class="new-arrivals-track cris-home-track flex gap-3 overflow-x-auto pb-2 sm:gap-4"></div>
+        <button id="newArrivalsPrevious" type="button" class="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-gray-200 bg-white p-2.5 text-gray-800 shadow-lg hover:bg-gray-50" aria-label="Ver ingresos anteriores">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button id="newArrivalsNext" type="button" class="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 rounded-full border border-gray-200 bg-white p-2.5 text-gray-800 shadow-lg hover:bg-gray-50" aria-label="Ver ingresos siguientes">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <section id="homeCategories" class="cris-home-section"><div class="cris-home-heading"><h2>Explora por categoría</h2></div><div id="homeCategoryTrack" class="cris-category-list"></div></section>
+    <section id="homeOffers" class="cris-home-section" hidden><div class="cris-home-heading"><h2>Ofertas del día</h2><button id="homeViewAllOffers" type="button" class="ml-auto text-sm font-bold text-brand-600">Ver todas →</button><div class="cris-home-controls"><button id="offersPrev" type="button" aria-label="Ofertas anteriores">‹</button><button id="offersNext" type="button" aria-label="Ofertas siguientes">›</button></div></div><div id="offersTrack" class="cris-home-track"></div></section>
+    <!-- Catálogo Principal -->
+    <section id="catalogSection" class="premium-catalog-section space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h2 id="catalogTitle" class="text-xl font-bold text-gray-900">Catálogo Completo</h2>
+        <span id="catalogCount" class="text-xs font-medium text-gray-500">Cargando catálogo...</span>
+      </div>
+      <div id="mainProductsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6" aria-busy="true" aria-live="polite">
+        <!-- Indicadores temporales: conservan la cuadrícula y desaparecen al llegar Firestore. -->
+        <div class="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm" aria-hidden="true"><div class="h-64 rounded-xl bg-gray-100"></div><div class="mt-3 h-3 w-1/2 rounded bg-gray-100"></div><div class="mt-3 h-4 w-4/5 rounded bg-gray-100"></div></div>
+        <div class="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm" aria-hidden="true"><div class="h-64 rounded-xl bg-gray-100"></div><div class="mt-3 h-3 w-1/2 rounded bg-gray-100"></div><div class="mt-3 h-4 w-4/5 rounded bg-gray-100"></div></div>
+        <div class="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm" aria-hidden="true"><div class="h-64 rounded-xl bg-gray-100"></div><div class="mt-3 h-3 w-1/2 rounded bg-gray-100"></div><div class="mt-3 h-4 w-4/5 rounded bg-gray-100"></div></div>
+        <div class="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm" aria-hidden="true"><div class="h-64 rounded-xl bg-gray-100"></div><div class="mt-3 h-3 w-1/2 rounded bg-gray-100"></div><div class="mt-3 h-4 w-4/5 rounded bg-gray-100"></div></div>
+      </div>
+      <div class="text-center mt-5"><button id="crisCatalogMore" type="button" class="store-add-to-cart rounded-xl px-6 py-3 font-semibold" hidden>Mostrar más productos</button></div>
+    </section>
+  </main>
+
+  <footer id="storeFooter" class="mt-auto text-pink-900" aria-label="Pie de página de Cris Cosmétics y Accesorios">
+    <div class="footer-shell">
+      <div class="footer-grid">
+        <section class="footer-brand-panel footer-panel" aria-label="Nuestra tienda y redes sociales">
+          <div class="footer-logo-wrap"><img id="footerLogoImg" data-logo-pending="true" alt="Logo de Cris Cosmétics y Accesorios" class="footer-logo-image" loading="lazy"></div>
+          <p id="footerDescription" class="footer-description"></p>
+          <div id="footerSocialLinks" class="footer-social-row" aria-label="Redes sociales"></div>
+        </section>
+        <section class="footer-nav-panel footer-panel">
+          <h3 class="footer-title"><i class="fa-solid fa-laptop" aria-hidden="true"></i> Tecnología</h3>
+          <nav id="footerTechnologyLinks" class="footer-link-list" aria-label="Categorías de tecnología"></nav>
+        </section>
+        <section class="footer-nav-panel footer-panel">
+          <h3 class="footer-title"><i class="fa-regular fa-gem" aria-hidden="true"></i> Accesorios</h3>
+          <nav id="footerAccessoriesLinks" class="footer-link-list" aria-label="Categorías de accesorios"></nav>
+        </section>
+        <section class="footer-nav-panel footer-panel">
+          <h3 class="footer-title"><i class="fa-solid fa-pump-soap" aria-hidden="true"></i> Cosméticos</h3>
+          <nav id="footerCosmeticsLinks" class="footer-link-list" aria-label="Categorías de cosméticos"></nav>
+        </section>
+        <section class="footer-nav-panel footer-panel">
+          <h3 class="footer-title"><i class="fa-regular fa-circle-question" aria-hidden="true"></i> Ayuda</h3>
+          <nav class="footer-link-list" aria-label="Enlaces de ayuda">
+            <a id="footerAboutLink" href="./nosotros.html">Sobre nosotros</a>
+            <a id="footerContactLink" href="./contacto.html">Contáctanos</a>
+            <a id="footerPrivacyLink" href="./politicas.html">Políticas de privacidad</a>
+            <button id="installAppBtn" type="button" hidden class="text-left font-bold text-pink-800 hover:underline">Instalar aplicación</button>
+          </nav>
+        </section>
+        <section class="footer-contact-panel footer-panel">
+          <h3 class="footer-title"><i class="fa-solid fa-phone" aria-hidden="true"></i> Contacto</h3>
+          <div class="footer-contact-stack">
+            <p class="footer-contact-item"><i class="fa-solid fa-location-dot footer-contact-icon" aria-hidden="true"></i><span id="footerLocation"></span></p>
+            <p class="footer-phone-card footer-contact-item"><i class="fa-solid fa-phone footer-contact-icon" aria-hidden="true"></i><a id="footerPhone" href="#" class="font-black tracking-wide"></a></p>
+            <a id="footerWhatsappLink" class="footer-whatsapp-btn"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+          </div>
+        </section>
+      </div>
+      <nav id="footerFamilies" class="footer-other-families" aria-label="Otras familias de productos"></nav>
+    </div>
+    <div class="footer-bottom">&copy; <span id="footerYear"></span> Cris Cosmétics y Accesorios. Todos los derechos reservados.</div>
+  </footer>
+  <a id="floatingWhatsappLink" href="#" aria-label="Contactar por WhatsApp" class="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-green-500 text-3xl text-white shadow-xl hover:bg-green-600"><i class="fa-brands fa-whatsapp"></i></a>
+
+  <!-- MODAL DE INPUT PERSONALIZADO (oculto por defecto) -->
+  <div id="customActionModal" role="dialog" aria-modal="true" aria-labelledby="customActionTitle" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+    <div class="modal-scroll-content bg-white rounded-3xl max-w-sm w-full max-h-[90vh] p-6 shadow-2xl space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-full bg-brand-100 text-brand-600 mx-auto flex items-center justify-center text-xl">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <h3 id="customActionTitle" class="text-lg font-bold text-gray-900">Acción requerida</h3>
+        <p id="customActionMessage" class="text-xs text-gray-500">Completa la información.</p>
+      </div>
+      <div>
+        <input type="text" id="customActionInput" class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-brand-500 focus:outline-none" placeholder="Escribe aquí...">
+      </div>
+      <div class="flex gap-2">
+        <button type="button" id="customActionCancelBtn" class="w-1/2 py-2 text-xs font-bold text-gray-500 hover:bg-gray-100 rounded-lg">Cancelar</button>
+        <button type="button" id="customActionConfirmBtn" class="w-1/2 py-2 text-xs font-bold bg-brand-600 text-white rounded-lg hover:bg-brand-700">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER LATERAL DE FAVORITOS (oculto por defecto) -->
+  <div id="favoritesDrawer" role="dialog" aria-modal="true" aria-label="Productos favoritos" class="fixed inset-0 bg-black/40 z-50 backdrop-blur-xs hidden justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="p-4 border-b flex items-center justify-between">
+        <h3 class="font-bold text-gray-900 flex items-center gap-2"><i class="fa-solid fa-heart text-red-500"></i> Productos que deseo</h3>
+        <button type="button" onclick="toggleFavoritesDrawer(false)" aria-label="Cerrar favoritos" class="text-gray-400 hover:text-gray-600 text-xl font-bold p-1">&times;</button>
+      </div>
+      <div id="favoritesItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="border-t bg-gray-50 p-4 text-center text-xs text-gray-500">Guarda aquí tus productos favoritos y agrégalos al carrito cuando quieras.</div>
+    </div>
+  </div>
+
+  <!-- DRAWER LATERAL DE BOLSA (oculto por defecto) -->
+  <div id="cartDrawer" role="dialog" aria-modal="true" aria-label="Carrito de compras" class="fixed inset-0 bg-black/40 z-50 backdrop-blur-xs hidden justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="p-4 border-b flex items-center justify-between">
+        <h3 class="font-bold text-gray-900 flex items-center gap-2">
+          <i class="fa-solid fa-bag-shopping text-brand-600"></i> Tu Bolsa de Compras
+        </h3>
+        <button onclick="toggleCartDrawer(false)" class="text-gray-400 hover:text-gray-600 text-xl font-bold p-1">&times;</button>
+      </div>
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-5 border-t bg-gray-50 space-y-4">
+        <div class="flex justify-between items-center text-base font-bold">
+          <span>Total a Pagar:</span>
+          <span id="cartDrawerTotal" class="text-xl text-brand-600 font-extrabold">$0.00</span>
+        </div>
+        <label for="orderPolicyCheckbox" class="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+          <input type="checkbox" id="orderPolicyCheckbox" class="mt-0.5 accent-emerald-600">
+          <span>Acepto las políticas para enviar mi pedido por WhatsApp</span>
+        </label>
+        <p class="text-[11px] text-gray-500">
+          Al confirmar, se guardará tu pedido con un código único y se abrirá WhatsApp con el número de orden y monto para validar tu pago.
+        </p>
+        <button id="checkoutSubmitBtn" type="button" disabled aria-disabled="true" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          <span>Enviar Pedido</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETALLE DE PRODUCTO (oculto por defecto) -->
+  <div id="productDetailModal" role="dialog" aria-modal="true" aria-labelledby="productDetailName" class="fixed inset-0 bg-black/60 z-50 hidden p-4 flex items-center justify-center">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+      <div class="flex justify-between items-center border-b px-5 py-3 bg-gray-50">
+        <h3 class="text-lg font-extrabold text-gray-900">Vista detallada del producto</h3>
+        <button type="button" id="productDetailCloseBtn" onclick="closeProductModal()" aria-label="Cerrar detalle del producto" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+      </div>
+      <div class="modal-scroll-content grid md:grid-cols-2 flex-1 min-h-0">
+        <div class="cris-detail-media p-5">
+          <div class="cris-detail-stage relative overflow-hidden rounded-2xl bg-gray-100 aspect-square">
+            <button type="button" id="productDetailPrevBtn" aria-label="Imagen anterior" class="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/85 p-2 text-gray-700 shadow-md hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <img id="productDetailMainImage" src="" alt="Producto" class="w-full h-full object-contain product-detail-main-image cursor-zoom-in transition-transform duration-300 bg-white" role="button" tabindex="0" aria-label="Ampliar imagen del producto" onclick="openProductImageViewer()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProductImageViewer(); }">
+            <button id="productDetailNextBtn" aria-label="Imagen siguiente" class="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/85 p-2 text-gray-700 shadow-md hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <span id="productDetailImageCounter" class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-white/75 px-2 py-0.5 text-xs text-gray-600" aria-live="polite"></span>
+            <button id="productZoomToggle" onclick="toggleProductZoom()" class="absolute bottom-3 right-3 bg-white/90 hover:bg-white text-gray-700 rounded-full px-3 py-1.5 text-xs font-bold shadow-md">
+              <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i><span class="sr-only">Zoom</span>
+            </button>
+            <button type="button" class="cris-detail-expand" onclick="openProductImageViewer()" aria-label="Ver pantalla completa"><i class="fa-solid fa-expand"></i></button>
+          </div>
+          <div id="productDetailGallery" class="mt-4 flex gap-2 overflow-x-auto pb-1"></div>
+        </div>
+        <div class="cris-detail-info p-6 flex flex-col justify-center">
+          <p id="productDetailBrand" class="cris-detail-brand" hidden></p>
+          <span id="productDetailFamily" class="text-[10px] font-bold tracking-wider text-brand-700 bg-brand-50 px-2 py-1 rounded-md inline-block w-fit"></span>
+          <h4 id="productDetailName" class="mt-3 text-2xl font-extrabold text-gray-900 leading-tight"></h4>
+          <p id="productDetailCode" class="mt-2 text-[11px] text-gray-400 hidden"></p>
+          <div class="mt-4 flex items-center gap-3">
+            <span id="productDetailPrice" class="text-3xl font-extrabold text-gray-900"></span>
+            <span id="productDetailStock" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700"></span>
+          </div>
+          
+          <div id="productDetailVariantWrap" class="mt-4 hidden">
+            <p class="mb-2 text-xs font-bold text-gray-700"><span>Tono:</span> <span id="productDetailSelectedTone" class="font-semibold text-gray-900" aria-live="polite">Selecciona un tono</span></p>
+            <div id="productDetailVariantSwatches" class="product-variant-swatches" role="radiogroup" aria-label="Tonos disponibles"></div>
+            <p id="productDetailVariantPhotoCount" class="mt-1 text-xs text-gray-500" aria-live="polite" hidden></p>
+            <p id="productDetailVariantMessage" class="mt-2 text-xs text-red-600">Debes seleccionar un tono para continuar.</p>
+          </div>
+          <div id="productDetailSizeWrap" class="mt-4 hidden">
+            <p class="mb-2 text-xs font-bold text-gray-700"><span>Talla:</span> <span id="productDetailSelectedSize" class="font-semibold text-gray-900" aria-live="polite">Selecciona una talla</span></p>
+            <div id="productDetailSizes" class="product-size-options" role="radiogroup" aria-label="Tallas disponibles"></div>
+            <p id="productDetailSizeMessage" class="mt-2 text-xs text-red-600 hidden">Debes seleccionar una talla para continuar.</p>
+          </div>
+          <div class="cris-detail-quantity"><label for="productDetailQuantity">Cantidad:</label><button type="button" id="productDetailMinus" aria-label="Reducir cantidad">−</button><output id="productDetailQuantity" aria-live="polite">1</output><button type="button" id="productDetailPlus" aria-label="Aumentar cantidad">+</button></div>
+          <div class="product-detail-actions">
+            <button id="productDetailAddBtn" type="button" disabled class="mt-6 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-lg transition">
+              <i class="fa-solid fa-bag-shopping mr-2"></i>Agregar al carrito
+            </button>
+            <button id="productDetailFavoriteBtn" type="button" aria-pressed="false" class="cris-detail-favorite"></button>
+            <button id="productDetailShareBtn" type="button" class="mt-2 w-full rounded-xl border border-green-200 bg-green-50 py-3 text-sm font-bold text-green-700 hover:bg-green-100"><i class="fa-brands fa-whatsapp mr-2"></i>Compartir producto</button>
+            <button id="productDetailCopyLinkBtn" type="button" class="mt-2 w-full rounded-xl border border-pink-200 bg-pink-50 py-2.5 text-sm font-bold text-pink-800 hover:bg-pink-100">Copiar enlace del producto</button>
+          </div>
+        </div>
+        <section class="cris-detail-description"><h5>Descripción</h5><p id="productDetailDescription" class="text-sm text-gray-600"></p></section>
+        <section id="productDetailRelated" class="mt-6 border-t border-gray-100 pt-4" aria-labelledby="productDetailRelatedTitle" hidden>
+            <h5 id="productDetailRelatedTitle" class="text-sm font-bold text-gray-900 mb-2">Productos relacionados</h5>
+            <div id="productDetailRelatedGrid" class="related-product-grid"></div>
+          </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="productImageViewer" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/95 p-4" role="dialog" aria-modal="true" aria-label="Imagen ampliada del producto" onclick="closeProductImageViewer()">
+    <button type="button" id="productImageViewerCloseBtn" class="absolute right-4 top-4 z-10 rounded-full bg-white/15 px-4 py-2 text-3xl font-bold text-white hover:bg-white/25" aria-label="Cerrar imagen ampliada" onclick="event.stopPropagation(); closeProductImageViewer()">&times;</button>
+    <img id="productImageViewerImage" alt="" onerror="window.handleProductImageError(this)" class="w-full h-full object-contain max-h-full max-w-full cursor-zoom-out" onclick="event.stopPropagation(); closeProductImageViewer()">
+  </div>
+
+  <script>
+    // El HTML ya fue procesado: mostrar la tienda sin esperar a descargar Firebase.
+    window.__crisRevealStore?.();
+    // Si un módulo externo falla en cargar, informar en lugar de dejar el catálogo infinito.
+    window.setTimeout(() => {
+      if (window.__crisCatalogReady) return;
+      const count = document.getElementById('catalogCount');
+      const grid = document.getElementById('mainProductsGrid');
+      if (count) count.textContent = 'La conexión está tardando';
+      if (grid) {
+        grid.setAttribute('aria-busy', 'false');
+        grid.innerHTML = '<div class="col-span-full py-12 text-center text-gray-600 text-sm" role="status">No se pudo completar la carga del catálogo. <button type="button" id="reloadCatalogPage" class="underline font-semibold">Reintentar</button></div>';
+        document.getElementById('reloadCatalogPage')?.addEventListener('click', () => window.location.reload());
+      }
+    }, 15000);
+  </script>
+  <script src="./product-variants.js" defer></script>
+  <script src="./product-related.js" defer></script>
+  <script src="./product-newness.js" defer></script>
+  <script src="./storefront-media-fit.js" defer></script>
+  <script type="module" src="./storefront-app.js"></script>
+  <nav id="crisMobileBottomNav" aria-label="Accesos rápidos móviles">
+    <button type="button" data-mobile-action="home"><i class="fa-solid fa-house" aria-hidden="true"></i>Inicio</button>
+    <button type="button" data-mobile-action="categories"><i class="fa-solid fa-bars" aria-hidden="true"></i>Categorías</button>
+    <button type="button" data-mobile-action="search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>Buscar</button>
+    <button type="button" data-mobile-action="favorites"><i class="fa-regular fa-heart" aria-hidden="true"></i>Favoritos</button>
+    <button type="button" data-mobile-action="cart"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>Carrito</button>
+  </nav>
+  <div id="crisStoreToast" class="cris-store-toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

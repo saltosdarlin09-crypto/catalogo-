@@ -1,0 +1,15 @@
+const { readStorefrontSource } = require('./_helpers/page-source.cjs');
+const fs=require('fs'),assert=require('assert'),vm=require('vm');
+const html=readStorefrontSource();
+const code=html.slice(html.indexOf('function installQuickTones('),html.indexOf('let crisBannerAutoplay'));
+let select;const img={src:'base',getAttribute:()=> 'base'},price={},label={},action={dataset:{},querySelector:()=>label,setAttribute(){}};
+const card={querySelector:s=>s==='img'?img:price,matches:()=>true,firstElementChild:{append:s=>select=s}};
+const ctx={document:{createElement:()=>({options:[],add(o){this.options.push(o)},setAttribute(){},addEventListener(_,fn){this.change=fn}})},Option:function(t,v){this.text=t;this.value=v},window:{getProductVariantImageUrls:v=>v.images||[]},isValidImageUrl:u=>u.startsWith('https://'),fastPhotoUrl:u=>u,applyResponsivePhoto:(el,u)=>{el.src=u;return el;}};
+vm.createContext(ctx);vm.runInContext(code,ctx);
+ctx.installQuickTones({name:'Labial',price:5,stock:4,variants:[{name:'Rojo',stock:2,price:6,images:['https://example.com/red.png']},{name:'Rosa',stock:0}]},card,action);
+assert.equal(select.options.length,3);assert.equal(select.options[2].disabled,true);
+select.value='0';select.change();assert.equal(action.dataset.quickTone,'Rojo');assert.equal(price.textContent,'$6.00');assert.equal(img.src,'https://example.com/red.png');
+select.value='';select.change();assert.equal(action.dataset.quickTone,'');assert.equal(price.textContent,'$5.00');assert.equal(img.src,'base');
+assert(html.includes('button.dataset.quickTone || null'));assert(html.includes('action.dataset.quickTone || null'));
+for(const key of ['home','categories','search','favorites','cart'])assert(html.includes('data-mobile-action="'+key+'"'));
+console.log('Selección de tonos: 15 comprobaciones superadas');

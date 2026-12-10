@@ -1,0 +1,15 @@
+CRIS COSMÉTICOS — CORRECCIONES SIN REDISEÑO
+
+Cloudinary: solo usa el endpoint estándar de subida de imágenes con preset unsigned.
+No se incluyen Cloudinary Admin API, Cloud Functions, funciones de pago ni firmas privadas.
+Se rechazan archivos superiores a 8 MiB y formatos de riesgo (por ejemplo SVG).
+Se ofrecen errores legibles cuando se agota la cuota.
+Firestore sigue siendo una base de datos de enlaces. Los activos de Cloudinary se entregan una sola vez por URL; una carga desde el CDN no es una subida a Firebase Storage.
+
+IMPORTANTE: configurar en Cloudinary Console el preset 'Catalogo locales' como UNSIGNED, restringir allowed_formats a JPG/PNG/WEBP/GIF/AVIF y evitar eager transformations y add-ons premium. El nombre del preset es público por tratarse de subidas desde el navegador: no equivale a autenticación. Mantener monitoreo de créditos en Cloudinary Billing.
+Plan gratuito documentado por Cloudinary: 25 créditos en ventana móvil, sin tarjeta para cuenta Free. La cuota incluye almacenamiento, transformaciones y ancho de banda. Alcanzar la cuota puede interrumpir entregas/subidas; no se puede garantizar uso ilimitado a costo cero.
+
+Se conserva el diseño CSS; no se cambian productos ni datos de producción.
+Antes de publicar: probar operaciones reales con una copia de Firebase/Cloudinary, verificar credenciales/preset, y validar pedidos e imágenes en Chrome móvil y escritorio.
+
+LA SUITE ANTIGUA TIENE PRUEBAS DESACTUALIZADAS: no deben eliminarse ni forzar funcionalidades de Cloud Functions solo para hacerlas pasar. Los fallos restantes no son todos errores del navegador; no se garantiza cero defectos sin pruebas de integración.

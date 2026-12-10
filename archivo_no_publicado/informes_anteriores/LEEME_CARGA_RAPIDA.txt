@@ -1,0 +1,9 @@
+Optimización de arranque - Cris Cosméticos & Accesorios
+
+- Se muestra la estructura de la tienda tan pronto como está procesado el HTML, sin esperar a Firebase ni imágenes.
+- Cuatro tarjetas provisionales ocupan la cuadrícula hasta que llega el catálogo real.
+- Si Firestore tarda más de 15 segundos, se indica un error con botón de reintento.
+- Los scripts auxiliares clásicos ahora usan defer; mantienen su orden y se ejecutan antes del módulo principal.
+- No se alteraron archivos CSS, imágenes, reglas de Firestore ni funciones de pedidos.
+- El indicador de espera no acelera la red: evita una página en blanco y mejora la respuesta percibida.
+- Probar en Firebase Hosting antes de reemplazar la versión pública.

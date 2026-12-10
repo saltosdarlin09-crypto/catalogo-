@@ -1,0 +1,93 @@
+[hidden]{display:none!important}
+/* Logo: ampliar sólo dentro del encabezado, sin desbordar el contenedor. */
+#storeHeader .brand-logo-link{width:min(100%,396px);max-width:100%;height:82px;max-height:82px;min-width:0;flex-shrink:1;overflow:hidden;position:relative;isolation:isolate}
+#storeHeader .brand-logo-link .logo-img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center;transform-origin:center;scale:1!important;filter:none}
+#subfamilyBar .brand-marquee-icon{background:radial-gradient(ellipse at 100% 0%,#fbd9e9 0 22%,transparent 23%),radial-gradient(ellipse at 0% 100%,#fce0ed 0 20%,transparent 21%),linear-gradient(145deg,#fff,#fff4fa);position:relative;isolation:isolate;overflow:hidden}
+#subfamilyBar .brand-marquee-icon:after{content:'✦';position:absolute;right:5px;bottom:1px;color:#ef9fc3;font-size:12px;pointer-events:none}
+#subfamilyBar .brand-marquee-icon img{mix-blend-mode:multiply;padding:5px!important;position:relative;z-index:1}
+#subfamilyBar .brand-showcase-intro h2{max-width:none}
+#subfamilyBar .brand-marquee{touch-action:pan-x pan-y;scroll-snap-type:none!important;scroll-behavior:auto!important}
+#dailyProductsSection .premium-hero-slide{display:block!important;height:clamp(160px,24vw,340px)!important;min-height:0!important;position:relative;background:#fff4f9}
+#dailyProductsSection .premium-hero-image-wrap{width:100%;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:0}
+#dailyProductsSection .premium-hero-image{object-fit:contain!important;padding:0!important;border-radius:0}
+#dailyProductsSection .premium-featured-frame,#featuredProductsTrack{min-height:0!important}
+#dailyProductsSection .premium-featured-bottomfade{display:none}
+.cris-location-cta{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:5;background:#d91470;color:white;border:2px solid white;border-radius:999px;padding:9px 16px;font-weight:750;font-size:clamp(11px,1.5vw,15px);white-space:nowrap;box-shadow:0 3px 10px #7b24554d}
+#dailyProductsSection .cris-hero-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:8;left:8px}#dailyProductsSection .cris-hero-nav:last-of-type{left:auto;right:8px}
+.cris-home-track{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:12px;scrollbar-width:thin;scroll-snap-type:none!important;padding:4px 2px 9px;min-width:0}
+.cris-home-card{flex:0 0 clamp(140px,18vw,190px);min-width:0;background:white;border:1px solid #f2e2eb;border-radius:15px;padding:9px;display:flex;flex-direction:column;gap:6px;position:relative;box-shadow:0 2px 6px #3f133319}.cris-home-card img{width:100%;height:125px;object-fit:contain}.cris-home-card strong{font-size:13px;line-height:1.3;min-height:34px;overflow-wrap:anywhere}.cris-home-card .home-price{font-weight:800;color:#be185d}.cris-home-card .home-action{background:#dc1672;color:white;border-radius:999px;padding:7px;font-size:12px;font-weight:700}.cris-home-card .home-fav{position:absolute;right:7px;top:7px;background:white;border-radius:50%;color:#d71972;padding:4px 8px;font-size:18px}.cris-home-section{background:#fff4f9;border-radius:16px;padding:12px;margin:12px 0}.cris-home-heading{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px}.cris-home-heading h2{font-size:clamp(16px,2vw,22px);font-weight:850}.cris-home-controls{display:flex;gap:6px}.cris-home-controls button{border:1px solid #ecdbe5;border-radius:50%;width:32px;height:32px;background:white;color:#be185d}.cris-category-list{display:flex;overflow-x:auto;gap:8px;padding:5px 0}.cris-category-list button{flex:none;border:1px solid #f1dce9;border-radius:12px;padding:10px 14px;background:#fff8fb;font-size:13px;color:#44223a}.cris-category-list img{width:65px;height:48px;object-fit:contain;margin:auto;display:block}.cris-home-section[hidden]{display:none!important;margin:0!important;padding:0!important}
+@media(max-width:640px){#storeHeader .brand-logo-link{height:58px!important;max-height:58px;max-width:min(100%,240px)!important}#dailyProductsSection .premium-hero-slide{height:clamp(150px,48vw,220px)!important}.cris-home-card{flex-basis:145px}.cris-home-card img{height:105px}.cris-location-cta{bottom:20px}#subfamilyBar .brand-showcase-intro h2{font-size:.86rem}}
+#dailyProductsSection #featuredProductsTrack{min-height:0!important}#dailyProductsSection .premium-hero-slide{min-height:0!important}#dailyProductsSection .premium-hero-image-wrap{min-height:0!important}#newArrivalsSection{background:linear-gradient(120deg,#fff5fa,#fff1f7);padding:12px;border-radius:16px;margin:12px 0}#newArrivalsSection.hidden{display:none!important;margin:0!important;padding:0!important}.cris-home-card>button:first-of-type{text-align:left;width:100%}.cris-home-card>button:first-of-type strong{display:block}.cris-home-card .home-fav{z-index:13}.cris-home-card .premium-new-badge{font-size:10px;padding:3px 7px;top:6px;left:6px}
+
+.cris-family-shell{background:#fff;margin-top:6px;margin-bottom:6px;min-width:0}.cris-family-shell #desktopFamilyNav{width:100%;max-width:100%;margin:0;justify-content:center}.cris-hero-shell{margin-top:10px}#dailyProductsSection .cris-hero-image-backdrop{display:none}#dailyProductsSection .premium-hero-image{background:transparent!important}#dailyProductsSection .cris-hero-nav{width:34px;height:34px;display:grid;place-items:center;color:#44213c;font-size:22px;line-height:1;background:white;box-shadow:0 2px 8px #32192c33}#dailyProductsSection #bannerPrevBtn{left:8px;right:auto}#dailyProductsSection #bannerNextBtn{right:8px;left:auto}#subfamilyBar .brand-showcase-intro h2{overflow-wrap:anywhere}#subfamilyBar .brand-showcase-intro .brand-mobile-toggle{flex-shrink:0}
+@media(max-width:640px){.cris-family-shell #desktopFamilyNav{justify-content:flex-start}.cris-family-shell{padding:0 8px}#subfamilyBar .brand-showcase-intro h2{font-size:.81rem;gap:5px}.cris-hero-shell{margin-top:6px}}
+
+#dailyProductsSection>.premium-featured-frame{position:relative;display:block;width:100%;pointer-events:auto;overflow:hidden}#dailyProductsSection #featuredProductsTrack{display:flex;align-items:stretch;width:100%;height:auto}#dailyProductsSection #featuredProductsTrack>div{flex:0 0 100%;width:100%;min-width:0}#dailyProductsSection #featuredProductsDots{width:auto;justify-content:center;pointer-events:auto;padding:0}
+
+@media(max-width:359px){#storeHeader .brand-logo-link{height:48px!important;max-height:48px}}
+
+/* Identidad principal: recorte visual limitado a su contenedor, sin alterar alturas. */
+#storeFooter .footer-logo-wrap{overflow:hidden;isolation:isolate}
+#storeFooter .footer-logo-image,#appLoader .app-loader-logo{object-fit:contain!important;object-position:center;transform-origin:center}
+#appLoader .app-loader-content{overflow:hidden}
+
+/* No mostrar imágenes anteriores ni iconos rotos mientras se confirma el logo. */
+#brandLogoImg[data-logo-pending],#footerLogoImg[data-logo-pending],#loaderLogoImg[data-logo-pending]{visibility:hidden!important}
+
+/* Tarjetas y accesos rápidos; sin cambiar el encabezado ni las galerías. */
+.cris-card-brand { display:block; font-size:.7rem; color:#6b5362; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cris-quick-tone { display:block; width:100%; min-width:0; max-width:100%; min-height:36px; border:1px solid #ead5e1; border-radius:9px; background:#fff; color:#65314d; font-size:.75rem; padding:5px; }
+.cris-quick-tone:focus-visible,#crisMobileBottomNav button:focus-visible { outline:2px solid #be185d; outline-offset:2px; }
+#mainProductsGrid .premium-product-card .store-add-to-cart { min-height:40px; }
+#crisMobileBottomNav { display:none; }
+@media(max-width:767px) {
+  #crisMobileBottomNav { position:fixed; bottom:0; left:0; right:0; z-index:29; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); background:#fff; border-top:1px solid #f1dce7; padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px)); box-shadow:0 -3px 16px #32102712; }
+  #crisMobileBottomNav button { min-width:0; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#9d174d; font-size:clamp(.58rem,2.6vw,.72rem); }
+  #crisMobileBottomNav i { font-size:1.1rem; }
+  body { padding-bottom:calc(66px + env(safe-area-inset-bottom,0px)); }
+}
+@media(max-width:767px) {
+  #floatingWhatsappLink { bottom:calc(80px + env(safe-area-inset-bottom,0px)) !important; z-index:28; }
+}
+
+/* Ficha adaptable: medios sin deformación y selección explícita de tono. */
+#productDetailModal {padding:clamp(6px,2vw,24px);}
+#productDetailModal > div {width:100%;max-width:1240px;max-height:calc(100dvh - clamp(12px,4vw,48px));height:auto;min-width:0;border-radius:clamp(12px,2vw,22px);}
+#productDetailModal .modal-scroll-content {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(10px,2vw,24px);padding:clamp(10px,2vw,24px);max-height:none;min-height:0;overflow-y:auto;overflow-x:hidden;align-items:start;}
+#productDetailModal .modal-scroll-content > div {padding:0!important;border:0!important;min-width:0;}
+#productDetailModal .cris-detail-media {display:grid;grid-template-columns:clamp(44px,6vw,78px) minmax(0,1fr);gap:10px;align-items:start;}
+#productDetailModal .modal-scroll-content .cris-detail-media > .cris-detail-stage {grid-column:2;grid-row:1;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:1;position:relative;background:#fff5f8;}
+#productDetailModal #productDetailGallery {grid-column:1;grid-row:1;display:flex;flex-direction:column;max-height:clamp(180px,42vw,560px);overflow-y:auto;overflow-x:hidden;margin:0;gap:8px;}
+#productDetailModal .product-detail-thumbnail {width:100%;height:auto;aspect-ratio:1;flex:none;}
+#productDetailModal #productDetailMainImage {object-fit:contain!important;padding:clamp(4px,1vw,12px);}
+#productDetailModal #productZoomToggle,.cris-detail-expand {position:absolute;top:8px;bottom:auto;right:8px;z-index:12;background:white;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;padding:0;box-shadow:0 2px 8px #32102722;}
+#productDetailModal #productZoomToggle {right:52px;}
+#productDetailModal .cris-detail-brand {font-weight:800;font-size:clamp(14px,1.7vw,21px);color:#292029;overflow-wrap:anywhere;}
+#productDetailModal #productDetailName {font-size:clamp(19px,2.4vw,30px);overflow-wrap:anywhere;}
+#productDetailModal #productDetailPrice {color:#be185d;font-size:clamp(25px,3vw,36px);}
+#productDetailModal #productDetailVariantWrap {border:1px solid #f2cddd;background:#fff5f8;border-radius:14px;padding:12px;}
+#productDetailModal .product-variant-swatches {gap:6px;flex-wrap:wrap;}
+#productDetailModal .product-variant-swatch {width:44px;height:44px;flex-basis:44px;}
+#productDetailModal .product-variant-swatch-face {width:34px;height:34px;border:2px solid white;box-shadow:0 0 0 1px #d8b8c8;}
+#productDetailModal #productDetailVariantMessage {font-weight:600;color:#be185d;}
+#productDetailModal #productDetailAddBtn:disabled {background:#aaa!important;color:white!important;cursor:not-allowed;opacity:1;}
+#productDetailModal .cris-detail-quantity {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px;font-weight:600;}
+#productDetailModal .cris-detail-quantity button {width:40px;height:40px;border:1px solid #e9dce3;border-radius:8px;font-size:20px;}
+#productDetailModal .cris-detail-quantity button:disabled {opacity:.4;cursor:not-allowed;}
+#productDetailQuantity {min-width:26px;text-align:center;}
+#productDetailModal .cris-detail-favorite {border:1px solid #be185d;border-radius:12px;color:#be185d;font-weight:700;padding:12px;background:#fff7fa;}
+#productDetailModal .cris-detail-description,#productDetailModal #productDetailRelated {grid-column:1/-1;min-width:0;overflow-wrap:anywhere;}
+#productDetailModal .cris-detail-description h5 {font-weight:700;color:#be185d;border-bottom:1px solid #f1dce7;padding-bottom:8px;margin-bottom:8px;}
+@media(max-width:767px){
+ #productDetailModal .modal-scroll-content {grid-template-columns:minmax(0,1fr);gap:12px;}
+ #productDetailModal .cris-detail-media {grid-template-columns:minmax(0,1fr);}
+ #productDetailModal .modal-scroll-content .cris-detail-media > .cris-detail-stage {grid-column:1;grid-row:1;max-height: min(52dvh,440px);aspect-ratio:1;}
+ #productDetailModal #productDetailGallery {grid-column:1;grid-row:2;flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;}
+ #productDetailModal .product-detail-thumbnail {width:clamp(44px,13vw,64px);}
+ #productDetailModal .product-variant-swatch {width:40px;height:40px;flex-basis:40px;}
+ #productDetailModal .related-product-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+#productDetailModal .cris-detail-media:has(#productDetailGallery[hidden]) {grid-template-columns:minmax(0,1fr);}
+#productDetailModal .cris-detail-media:has(#productDetailGallery[hidden]) > .cris-detail-stage {grid-column:1;}
+#productDetailModal .cris-detail-info > .flex.items-center {flex-wrap:wrap;}
+#productDetailModal .related-product-grid {grid-auto-flow:row;grid-auto-columns:auto;}

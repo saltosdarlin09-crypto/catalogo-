@@ -1,0 +1,139 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && 
+        (request.auth.token.admin == true ||
+         (request.auth.token.email == 'saltosdarlin09@gmail.com' &&
+          request.auth.token.email_verified == true &&
+          request.auth.token.firebase.sign_in_provider == 'google.com'));
+    }
+
+    function validOrderRequestItem(item) {
+      return item is map
+        && item.keys().hasOnly(['id','code','name','quantity','price','selectedTone','image'])
+        && item.keys().hasAll(['id','code','name','quantity','price','selectedTone','image'])
+        && item.id is string
+        && item.id.size() > 0
+        && item.id.size() <= 1500
+        && item.code is string
+        && item.code.size() <= 200
+        && item.name is string
+        && item.name.size() > 0
+        && item.name.size() <= 200
+        && item.quantity is int
+        && item.quantity > 0
+        && item.quantity <= 1000
+        && item.price is number
+        && item.price >= 0
+        && item.price <= 100000
+        && item.selectedTone is string
+        && item.selectedTone.size() <= 120
+        && item.image is string
+        && item.image.size() <= 2000
+        && (item.image == '' || item.image.matches('^https://.*'));
+    }
+
+    function validOrderRequestItemAt(items, index) {
+      return items.size() <= index || validOrderRequestItem(items[index]);
+    }
+
+    function validOrderRequestItems(items) {
+      return items is list
+        && items.size() > 0
+        && items.size() <= 40
+        && validOrderRequestItemAt(items, 0)
+        && validOrderRequestItemAt(items, 1)
+        && validOrderRequestItemAt(items, 2)
+        && validOrderRequestItemAt(items, 3)
+        && validOrderRequestItemAt(items, 4)
+        && validOrderRequestItemAt(items, 5)
+        && validOrderRequestItemAt(items, 6)
+        && validOrderRequestItemAt(items, 7)
+        && validOrderRequestItemAt(items, 8)
+        && validOrderRequestItemAt(items, 9)
+        && validOrderRequestItemAt(items, 10)
+        && validOrderRequestItemAt(items, 11)
+        && validOrderRequestItemAt(items, 12)
+        && validOrderRequestItemAt(items, 13)
+        && validOrderRequestItemAt(items, 14)
+        && validOrderRequestItemAt(items, 15)
+        && validOrderRequestItemAt(items, 16)
+        && validOrderRequestItemAt(items, 17)
+        && validOrderRequestItemAt(items, 18)
+        && validOrderRequestItemAt(items, 19)
+        && validOrderRequestItemAt(items, 20)
+        && validOrderRequestItemAt(items, 21)
+        && validOrderRequestItemAt(items, 22)
+        && validOrderRequestItemAt(items, 23)
+        && validOrderRequestItemAt(items, 24)
+        && validOrderRequestItemAt(items, 25)
+        && validOrderRequestItemAt(items, 26)
+        && validOrderRequestItemAt(items, 27)
+        && validOrderRequestItemAt(items, 28)
+        && validOrderRequestItemAt(items, 29)
+        && validOrderRequestItemAt(items, 30)
+        && validOrderRequestItemAt(items, 31)
+        && validOrderRequestItemAt(items, 32)
+        && validOrderRequestItemAt(items, 33)
+        && validOrderRequestItemAt(items, 34)
+        && validOrderRequestItemAt(items, 35)
+        && validOrderRequestItemAt(items, 36)
+        && validOrderRequestItemAt(items, 37)
+        && validOrderRequestItemAt(items, 38)
+        && validOrderRequestItemAt(items, 39);
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /catalogConfig/{configId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /configuracion/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Solicitud pública: solo CREATE con datos acotados. No reserva ni modifica stock.
+    match /orderRequests/{requestId} {
+      allow create: if (request.auth == null || isAdmin())
+        && requestId.matches('SOL-[0-9]{8}-[A-F0-9]{10}')
+        && request.resource.data.keys().hasOnly([
+          'code','createdAt','total','status','source',
+          'stockDeducted','stockRestored','items'
+        ])
+        && request.resource.data.keys().hasAll([
+          'code','createdAt','total','status','source',
+          'stockDeducted','stockRestored','items'
+        ])
+        && request.resource.data.code == requestId
+        && request.resource.data.status == 'Pendiente'
+        && request.resource.data.source == 'whatsapp'
+        && request.resource.data.stockDeducted == false
+        && request.resource.data.stockRestored == false
+        && request.resource.data.createdAt is string
+        && request.resource.data.createdAt.size() <= 40
+        && request.resource.data.total is number
+        && request.resource.data.total > 0
+        && request.resource.data.total <= 100000
+        && validOrderRequestItems(request.resource.data.items);
+      // Solo administración puede consultar las solicitudes guardadas.
+      allow get: if isAdmin();
+      allow list, update, delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow create: if isAdmin();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /orderSequences/{seqId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

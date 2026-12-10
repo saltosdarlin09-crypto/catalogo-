@@ -1,0 +1,100 @@
+﻿body[data-admin-locked] #adminView { display: none !important; }
+
+/* Centrado en pantalla: el reinicio de estilos de Tailwind pone margin:0 y anulaba el centrado nativo. */
+#adminLoginDialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  height: fit-content;
+}
+
+#adminLoginDialog {
+  width: 420px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100vh - 32px);
+  padding: 30px;
+  border: 1px solid #d5d9d9;
+  border-radius: 12px;
+  color: #0f1111;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+#adminLoginDialog::backdrop {
+  background: rgba(15, 23, 42, 0.65);
+}
+
+#adminLoginDialog h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+#adminLoginDialog p {
+  margin: 0 0 22px;
+  color: #565959;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#adminLoginDialog label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#adminLoginDialog input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #888c8c;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+#adminLoginDialog input:focus,
+#adminLoginDialog button:focus,
+#adminLoginDialog a:focus {
+  outline: 3px solid #c8f3fa;
+  border-color: #007185;
+}
+
+#adminLoginDialog #adminLoginError {
+  min-height: 20px;
+  margin: 10px 0;
+  color: #b12704;
+  font-size: 13px;
+}
+
+#adminLoginDialog button {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #fcd200;
+  border-radius: 7px;
+  background: #ffd814;
+  color: #0f1111;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#adminLoginDialog button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#adminLoginDialog a {
+  display: block;
+  margin-top: 20px;
+  text-align: center;
+  color: #216276;
+  font-size: 13px;
+}
+
+#adminTabSettings #adminPasswordMessage {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
