@@ -154,3 +154,38 @@ test('todos los logos SVG generados por categoría son XML válidos sin atributo
     }
   }
 });
+
+test('Admin usa toasts en vez de alert/prompt nativos y protege acciones delicadas', () => {
+  const adminHtml = read('admin.html');
+  const adminJs = read('admin-app.js');
+  assert.doesNotMatch(adminJs, /\balert\(/);
+  assert.doesNotMatch(adminJs, /\bwindow\.prompt\(/);
+  assert.match(adminJs, /id = 'adminToastContainer'/);
+  assert.match(adminHtml, /class="admin-danger-menu"/);
+  assert.match(adminJs, /typed\.trim\(\)\.toUpperCase\(\) !== 'CONFIRMAR'/);
+});
+
+test('Admin ofrece edición masiva, edición inline de precio/stock, gestor de categorías, selector visual y aviso sin guardar', () => {
+  const adminHtml = read('admin.html');
+  const adminJs = read('admin-app.js');
+  const storefront = read('storefront-app.js');
+  // Edición masiva y edición rápida inline
+  assert.match(adminHtml, /id="inventoryBulkBar"/);
+  assert.match(adminJs, /async function applyInventoryBulkAction\(\)/);
+  assert.match(adminJs, /window\.quickInlineEditField = function/);
+  assert.match(adminJs, /data-inline-price=/);
+  assert.match(adminJs, /data-inline-stock=/);
+  // Gestor de categorías (renombrar + ordenar sincronizado con la tienda)
+  assert.match(adminJs, /async function moveAdminCategoryOrder\(/);
+  assert.match(adminJs, /async function renameAdminCategory\(/);
+  assert.match(storefront, /window\.AppState\.categoryOrder = Array\.isArray\(data\.categoryOrder\)/);
+  // Selector visual de destacados
+  assert.match(adminHtml, /id="dayBannerVisualPicker"/);
+  assert.match(adminJs, /function renderDayBannerVisualPicker\(\)/);
+  // Aviso de cambios sin guardar, texto de seguridad y limpieza de HTML público heredado
+  assert.match(adminHtml, /id="settingsUnsavedBadge"/);
+  assert.match(adminJs, /function setAdminSettingsDirty\(/);
+  assert.match(adminHtml, /correo y contraseña o cuenta Google autorizada/);
+  assert.doesNotMatch(adminHtml, /id="cartDrawer"/);
+  assert.doesNotMatch(adminHtml, /id="productDetailModal"/);
+});

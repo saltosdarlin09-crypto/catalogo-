@@ -517,6 +517,8 @@ function subscribeStorefrontSettings() {
     if (data.brandMarqueeAutoplay !== undefined) window.AppState.brandMarqueeAutoplay = data.brandMarqueeAutoplay !== false;
     window.AppState.categoryLogos = data.categoryLogos && typeof data.categoryLogos === 'object' && !Array.isArray(data.categoryLogos)
       ? data.categoryLogos : {};
+    window.AppState.categoryOrder = Array.isArray(data.categoryOrder)
+      ? data.categoryOrder.map(k => String(k || '').trim()).filter(Boolean) : [];
     window.AppState.homeDesign = CrisHome.settings(data.homeDesign);
     applyHomeDesign();
     renderFooter();
@@ -875,9 +877,16 @@ function renderHomeCategories(){
     if(!label||!homeEligible(p))continue;
     if(activeFamilyKey && normalizeBrandKey(p.family)!==activeFamilyKey)continue;
     const key=normalizeBrandKey(p.family)+'|'+normalizeBrandKey(label);
-    if(!map.has(key))map.set(key,{p,label});
+    if(!map.has(key))map.set(key,{p,label,key});
   }
-  const entries=[...map.values()];
+  const orderList = Array.isArray(window.AppState.categoryOrder) ? window.AppState.categoryOrder : [];
+  const orderMap = new Map(orderList.map((k, idx) => [k, idx]));
+  const entries=[...map.values()].sort((a, b) => {
+    const ia = orderMap.has(a.key) ? orderMap.get(a.key) : Number.POSITIVE_INFINITY;
+    const ib = orderMap.has(b.key) ? orderMap.get(b.key) : Number.POSITIVE_INFINITY;
+    if (ia !== ib) return ia - ib;
+    return 0;
+  });
   section.hidden=window.AppState.inventoryLoaded?!map.size:false;
   const prevBtn = document.getElementById('homeCategoriesPrev');
   const nextBtn = document.getElementById('homeCategoriesNext');

@@ -48,66 +48,6 @@
     })();
   </script>
 
-  <!-- ==================== HEADER PÚBLICO ==================== -->
-  <header class="hidden bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm relative">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="header-main-row flex w-full items-center h-20 gap-3">
-        <div class="header-left-group flex items-center gap-3 min-w-0 flex-shrink-0">
-          <button id="hamburgerMenuBtn" type="button" aria-label="Abrir menú de categorías" class="lg:hidden flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-gray-50 text-gray-700 shadow-sm hover:bg-gray-100">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-          </button>
-        </div>
-
-        <div class="flex flex-1 items-center justify-center min-w-0">
-          <a href="/" class="brand-logo-link" aria-label="Ir a la página principal">
-            <img id="brandLogoImg" src="" alt="Cris Cosmétics y Accesorios" class="w-full h-full object-cover logo-img hidden" onerror="this.onerror=null;this.src='favicon.png';">
-          </a>
-        </div>
-
-        <div class="header-right-group ml-auto flex items-center justify-end gap-3 min-w-0 flex-shrink-0">
-          <div class="hidden sm:block w-full max-w-xl min-w-0">
-            <div class="relative">
-              <input type="text" id="searchInput" placeholder="Buscar bases, collares, audífonos, labiales..." 
-                class="w-full bg-gray-100 rounded-full pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition border border-transparent focus:border-brand-500">
-              <i class="fa-solid fa-magnifying-glass absolute left-4 top-3 text-gray-400 text-sm"></i>
-            </div>
-          </div>
-
-          <button id="cartBtn" class="relative flex items-center justify-center bg-brand-50 hover:bg-brand-100 text-brand-700 h-11 w-11 rounded-full transition font-semibold text-sm">
-            <i class="fa-solid fa-bag-shopping text-lg"></i>
-            <span id="cartCountBadge" class="absolute -top-1 -right-1 bg-brand-600 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="hamburgerMenuPanel" class="hidden absolute left-4 top-[calc(100%+0.25rem)] z-40 rounded-2xl border border-gray-200 bg-white p-2 shadow-xl lg:hidden w-fit max-w-[90vw]">
-        <div id="mobileCategoryMenu" class="flex flex-col gap-2 w-fit"></div>
-      </div>
-
-      <!-- Selector principal de Familias -->
-      <nav class="hidden lg:flex border-t border-gray-100 gap-6 sm:gap-8 overflow-x-auto text-sm font-medium">
-        <button onclick="setMainFamily('all')" id="tab-all" class="py-3 text-brand-600 border-b-2 border-brand-600 whitespace-nowrap px-1 font-bold">
-          Todos los Productos
-        </button>
-        <button onclick="setMainFamily('Cosméticos')" id="tab-Cosméticos" class="py-3 text-gray-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap px-1">
-          <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Cosméticos
-        </button>
-        <button onclick="setMainFamily('Accesorios')" id="tab-Accesorios" class="py-3 text-gray-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap px-1">
-          <i class="fa-solid fa-gem mr-1.5"></i> Accesorios
-        </button>
-        <button onclick="setMainFamily('Tecnología')" id="tab-Tecnología" class="py-3 text-gray-500 hover:text-brand-600 border-b-2 border-transparent whitespace-nowrap px-1">
-          <i class="fa-solid fa-bolt mr-1.5"></i> Tecnología
-        </button>
-      </nav>
-    </div>
-
-    <div id="subfamilyBar" class="bg-gray-100/80 border-t border-gray-200 py-2.5 px-4 overflow-x-auto">
-      <div id="subfamilyPills" class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-xs">
-        <!-- Render dinámico -->
-      </div>
-    </div>
-  </header>
-
   <!-- ==================== VISTA ADMINISTRADOR ==================== -->
   <section id="adminView" class="hidden flex-1 bg-gray-100">
     <div class="admin-shell">
@@ -148,7 +88,7 @@
             <button type="button" data-admin-go="settings" data-admin-target="settings-home-design">Página de inicio y locales</button>
             <button type="button" data-admin-go="settings" data-admin-target="settings-brand">Identidad del local</button>
             <button type="button" data-admin-go="settings" data-admin-target="settings-brands">Logotipos de marcas</button>
-            <button type="button" data-admin-go="settings" data-admin-target="settings-categories">Logos de categorías</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-categories">Categorías (logos y orden)</button>
             <button type="button" data-admin-go="settings" data-admin-target="settings-footer">Pie de página</button>
           </div>
           <button type="button" data-admin-go="settings" data-admin-target="settings-reports" class="admin-nav-single"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Reportes</span></button>
@@ -224,9 +164,14 @@
               <h3 class="font-bold text-gray-900">Buscar Orden de Pedido (WhatsApp)</h3>
               <p class="text-xs text-gray-500">Consulta por código único, rango de fechas, o mes para revisar pedidos rápidamente.</p>
             </div>
-            <button onclick="resetAllOrders()" class="text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 px-3 py-2 rounded-lg border border-red-200">
-              <i class="fa-solid fa-trash-can mr-1"></i> Reiniciar órdenes
-            </button>
+            <details class="admin-danger-menu">
+              <summary><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Acciones delicadas</summary>
+              <div class="admin-danger-menu-panel">
+                <button type="button" onclick="resetAllOrders()" class="text-red-700 bg-red-50 hover:bg-red-100 border border-red-200">
+                  <i class="fa-solid fa-trash-can mr-1.5"></i> Reiniciar todas las órdenes
+                </button>
+              </div>
+            </details>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3">
@@ -415,12 +360,17 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <span id="inventoryCountBadge" class="text-xs bg-white border border-slate-200 px-3 py-1.5 rounded-full font-semibold text-gray-700">0 items</span>
                 <button type="button" id="inventoryReviewPhotosBtn" class="text-xs font-bold text-pink-700 bg-pink-50 hover:bg-pink-100 px-3 py-2 rounded-lg border border-pink-200"><i class="fa-regular fa-image" aria-hidden="true"></i> Fotografías por corregir</button>
-                <button onclick="resetInventoryStockToZero()" class="text-xs font-bold text-amber-600 hover:text-amber-700 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
-                  Poner stock en cero
-                </button>
-                <button onclick="clearInventory()" class="text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 px-3 py-1.5 rounded-lg border border-red-200">
-                  Vaciar inventario
-                </button>
+                <details class="admin-danger-menu">
+                  <summary><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Acciones delicadas</summary>
+                  <div class="admin-danger-menu-panel">
+                    <button type="button" onclick="resetInventoryStockToZero()" class="text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200">
+                      <i class="fa-solid fa-arrow-down-short-wide mr-1.5"></i> Poner stock en cero
+                    </button>
+                    <button type="button" onclick="clearInventory()" class="text-red-700 bg-red-50 hover:bg-red-100 border border-red-200">
+                      <i class="fa-solid fa-trash-can mr-1.5"></i> Vaciar todo el inventario
+                    </button>
+                  </div>
+                </details>
               </div>
             </div>
 
@@ -471,6 +421,27 @@
                 <label class="ml-auto flex items-center gap-2 text-slate-600">Por página
                   <select id="inventoryPageSize" class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>
                 </label>
+              </div>
+              <div id="inventoryBulkBar" class="admin-bulk-bar" hidden aria-label="Acciones masivas sobre productos seleccionados">
+                <span id="inventoryBulkCount" class="admin-bulk-bar-count">0 seleccionados</span>
+                <select id="inventoryBulkAction" aria-label="Acción masiva">
+                  <option value="category">Cambiar categoría</option>
+                  <option value="brand">Cambiar marca</option>
+                  <option value="price-set">Fijar precio ($)</option>
+                  <option value="price-pct">Ajustar precio (%)</option>
+                  <option value="price-delta">Ajustar precio ($)</option>
+                  <option value="stock-set">Fijar stock</option>
+                  <option value="visibility">Visibilidad en tienda</option>
+                </select>
+                <select id="inventoryBulkFamily" aria-label="Familia destino"></select>
+                <select id="inventoryBulkSubfamily" aria-label="Subfamilia destino"></select>
+                <input id="inventoryBulkText" type="text" placeholder="Ej.: Maybelline" aria-label="Marca destino" hidden>
+                <input id="inventoryBulkNumber" type="number" step="0.01" placeholder="Valor" aria-label="Valor numérico" hidden>
+                <select id="inventoryBulkVisibility" aria-label="Visibilidad destino" hidden>
+                  <option value="show">Mostrar en tienda</option>
+                  <option value="hide">Ocultar de tienda</option>
+                </select>
+                <button type="button" id="inventoryBulkApplyBtn" class="admin-bulk-apply-btn">Aplicar a seleccionados</button>
               </div>
             </div>
 
@@ -720,9 +691,18 @@
               </div>
               <div class="settings-banner-layout">
                 <div>
-                  <label for="dayBannerProductSelect">Productos destacados</label>
-                  <select id="dayBannerProductSelect" multiple size="7" aria-describedby="settings-products-help"></select>
-                  <p id="settings-products-help" class="settings-help">Selecciona uno o varios productos. Si no eliges ninguno, el carrusel utiliza imágenes del inventario de forma aleatoria.</p>
+                  <label for="dayBannerSearchInput">Productos destacados</label>
+                  <select id="dayBannerProductSelect" multiple size="7" class="hidden" aria-hidden="true" tabindex="-1"></select>
+                  <div id="dayBannerVisualPicker" class="day-banner-picker">
+                    <div class="day-banner-picker-toolbar">
+                      <input type="search" id="dayBannerSearchInput" placeholder="Buscar producto por nombre, código o marca..." aria-label="Buscar productos destacados">
+                      <span id="dayBannerSelectedCount" class="day-banner-picker-pill">0 seleccionados</span>
+                      <button type="button" id="dayBannerOnlySelectedBtn" class="day-banner-picker-toggle" aria-pressed="false">Solo seleccionados</button>
+                      <button type="button" id="dayBannerClearBtn" class="day-banner-picker-toggle">Limpiar</button>
+                    </div>
+                    <div id="dayBannerVisualList" class="day-banner-picker-list" role="group" aria-label="Listado de productos destacados"></div>
+                  </div>
+                  <p id="settings-products-help" class="settings-help">Marca las casillas de los productos que quieras destacar (sin usar Ctrl). Si no eliges ninguno, el carrusel utiliza imágenes del inventario automáticamente.</p>
                   <button type="button" onclick="saveDayBannerSelection()" class="settings-secondary">Guardar selección de productos</button>
                 </div>
                 <div>
@@ -747,8 +727,8 @@
               <div class="settings-card-heading">
                 <span class="settings-icon"><i class="fa-solid fa-shapes" aria-hidden="true"></i></span>
                 <div>
-                  <h4>Logos de categorías (Explora por categoría)</h4>
-                  <p>Cada categoría genera automáticamente un logo ilustrado propio (sin repetir fotos del catálogo). Aquí puedes subir tu propio logo o pegar un enlace HTTPS para reemplazar cualquiera.</p>
+                  <h4>Categorías: logos, nombres y orden</h4>
+                  <p>Cada categoría genera automáticamente un logo minimalista. Aquí puedes subir tu propio logo, renombrar cualquier categoría (actualizando sus productos) o cambiar el orden en que aparecen en «Explora por categoría».</p>
                 </div>
               </div>
               <div class="mt-3 flex flex-wrap items-center gap-3">
@@ -763,12 +743,15 @@
             <section id="settings-security" class="settings-card settings-wide" aria-labelledby="settings-security-title">
               <div class="settings-card-heading">
                 <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
-                <div><h4 id="settings-security-title">Acceso seguro</h4><p>El panel requiere iniciar sesión con Google y verificar el permiso de administrador.</p></div>
+                <div><h4 id="settings-security-title">Acceso seguro</h4><p>El panel protege el catálogo mediante inicio de sesión con correo y contraseña o cuenta Google autorizada, validando permisos de administrador en Firebase.</p></div>
               </div>
             </section>
           </div>
         <div class="settings-save-bar">
-          <p>Guarda los cambios de logo, contacto, redes sociales e imágenes personalizadas.</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <p>Guarda los cambios de logo, contacto, redes sociales e imágenes personalizadas.</p>
+            <span id="settingsUnsavedBadge" class="settings-unsaved-badge" hidden><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Tienes cambios sin guardar</span>
+          </div>
           <button type="button" onclick="saveAdminSettings()" id="saveSettingsBtn">Guardar cambios</button>
         </div>
       </div>
@@ -794,40 +777,6 @@
       <div class="flex gap-2">
         <button type="button" id="customActionCancelBtn" class="w-1/2 py-2 text-xs font-bold text-gray-500 hover:bg-gray-100 rounded-lg">Cancelar</button>
         <button type="button" id="customActionConfirmBtn" class="w-1/2 py-2 text-xs font-bold bg-brand-600 text-white rounded-lg hover:bg-brand-700">Aceptar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== DRAWER LATERAL DE BOLSA ==================== -->
-  <div id="cartDrawer" class="fixed inset-0 bg-black/40 z-50 backdrop-blur-xs hidden justify-end">
-    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
-      <div class="p-4 border-b flex items-center justify-between">
-        <h3 class="font-bold text-gray-900 flex items-center gap-2">
-          <i class="fa-solid fa-bag-shopping text-brand-600"></i> Tu Bolsa de Compras
-        </h3>
-        <button onclick="toggleCartDrawer(false)" class="text-gray-400 hover:text-gray-600 text-xl font-bold p-1">&times;</button>
-      </div>
-      
-      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
-        <!-- Render dinámico -->
-      </div>
-
-      <div class="p-5 border-t bg-gray-50 space-y-4">
-        <div class="flex justify-between items-center text-base font-bold">
-          <span>Total a Pagar:</span>
-          <span id="cartDrawerTotal" class="text-xl text-brand-600 font-extrabold">$0.00</span>
-        </div>
-        <label for="orderPolicyCheckbox" class="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
-          <input type="checkbox" id="orderPolicyCheckbox" class="mt-0.5 accent-emerald-600">
-          <span>Acepto las políticas para enviar mi pedido por WhatsApp</span>
-        </label>
-        <p class="text-[11px] text-gray-500">
-          Al confirmar, se guardará tu pedido con un código único y se abrirá WhatsApp con el número de orden y monto para validar tu pago.
-        </p>
-        <a id="checkoutSubmitBtn" href="#" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
-          <i class="fa-brands fa-whatsapp text-lg"></i>
-          <span>Enviar Pedido</span>
-        </a>
       </div>
     </div>
   </div>
@@ -871,45 +820,6 @@
         <button onclick="closeOrderDetailModal()" class="px-4 py-2 bg-gray-200 text-gray-700 text-xs font-bold rounded-lg">Cerrar</button>
       </div>
     </div>
-  </div>
-
-  <!-- ==================== MODAL DETALLE DE PRODUCTO ==================== -->
-  <div id="productDetailModal" class="fixed inset-0 bg-black/60 z-50 hidden p-4 flex items-center justify-center">
-    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
-      <div class="flex justify-between items-center border-b px-5 py-3 bg-gray-50">
-        <h3 class="text-lg font-extrabold text-gray-900">Vista detallada del producto</h3>
-        <button onclick="closeProductModal()" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
-      </div>
-      <div class="grid md:grid-cols-2">
-        <div class="p-5 border-r bg-gray-50">
-          <div class="relative overflow-hidden rounded-2xl bg-gray-100 aspect-square">
-            <img id="productDetailMainImage" src="" alt="Producto" class="w-full h-full object-cover cursor-zoom-in transition-transform duration-300" role="button" tabindex="0" aria-label="Ampliar imagen del producto" onclick="openProductImageViewer()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProductImageViewer(); }">
-            <button id="productZoomToggle" onclick="toggleProductZoom()" class="absolute bottom-3 right-3 bg-white/90 hover:bg-white text-gray-700 rounded-full px-3 py-1.5 text-xs font-bold shadow-md">
-              Zoom
-            </button>
-          </div>
-          <div id="productDetailGallery" class="mt-4 flex gap-2 overflow-x-auto pb-1"></div>
-        </div>
-        <div class="p-6 flex flex-col justify-center">
-          <span id="productDetailFamily" class="text-[10px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-1 rounded-md inline-block w-fit"></span>
-          <h4 id="productDetailName" class="mt-3 text-2xl font-extrabold text-gray-900 leading-tight"></h4>
-          <p id="productDetailCode" class="mt-2 text-[11px] text-gray-400 hidden"></p>
-          <div class="mt-4 flex items-center gap-3">
-            <span id="productDetailPrice" class="text-3xl font-extrabold text-gray-900"></span>
-            <span id="productDetailStock" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700"></span>
-          </div>
-          <p id="productDetailDescription" class="mt-4 text-sm text-gray-600">Producto disponible para entrega y pago por WhatsApp.</p>
-          <button id="productDetailAddBtn" class="mt-6 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-lg transition">
-            <i class="fa-solid fa-plus mr-2"></i>Agregar al carrito
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="productImageViewer" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/95 p-4" role="dialog" aria-modal="true" aria-label="Imagen ampliada del producto" onclick="closeProductImageViewer()">
-    <button type="button" class="absolute right-4 top-4 z-10 rounded-full bg-white/15 px-4 py-2 text-3xl font-bold text-white hover:bg-white/25" aria-label="Cerrar imagen ampliada" onclick="event.stopPropagation(); closeProductImageViewer()">&times;</button>
-    <img id="productImageViewerImage" src="" alt="" class="w-full h-full object-cover max-h-full max-w-full cursor-zoom-out" onclick="event.stopPropagation(); closeProductImageViewer()">
   </div>
 
   <!-- ==================== ACCESO ADMINISTRATIVO ==================== -->

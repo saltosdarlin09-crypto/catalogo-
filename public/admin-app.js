@@ -1041,7 +1041,7 @@ window.processExcelUpload = async function() {
   if (!window.adminAccess?.require()) return;
   const fileInput = document.getElementById('excelFileInput');
   if (!fileInput.files || fileInput.files.length === 0) {
-    alert("Por favor selecciona un archivo Excel (.xlsx, .xls o .csv)");
+    showAdminToast("Por favor selecciona un archivo Excel (.xlsx, .xls o .csv)", 'warning');
     return;
   }
 
@@ -1049,7 +1049,7 @@ window.processExcelUpload = async function() {
     await loadXlsx();
   } catch (error) {
     console.error('No se pudo preparar la importación de Excel:', error);
-    alert('No se pudo cargar el lector de Excel. Revisa tu conexión e inténtalo de nuevo.');
+    showAdminToast('No se pudo cargar el lector de Excel. Revisa tu conexión e inténtalo de nuevo.', 'error');
     return;
   }
 
@@ -1068,7 +1068,7 @@ window.processExcelUpload = async function() {
       const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '', raw: false });
 
       if (!Array.isArray(rows) || rows.length === 0) {
-        alert('El archivo está vacío o no tiene filas válidas.');
+        showAdminToast('El archivo está vacío o no tiene filas válidas.', 'warning');
         return;
       }
 
@@ -1279,10 +1279,10 @@ window.processExcelUpload = async function() {
 
       await loadProducts();
       fileInput.value = '';
-      alert(`Carga masiva completada: ${count} productos creados y ${updatedCount} actualizados.${duplicateCount ? ` Se omitieron ${duplicateCount} filas con códigos duplicados en Cosméticos o Tecnología.` : ''}${ambiguousImportCount ? ` Se omitieron ${ambiguousImportCount} filas con registros de código ambiguos para evitar sobrescribir un producto arbitrario.` : ''}`);
+      showAdminToast(`Carga masiva completada: ${count} productos creados y ${updatedCount} actualizados.${duplicateCount ? ` Se omitieron ${duplicateCount} filas con códigos duplicados en Cosméticos o Tecnología.` : ''}${ambiguousImportCount ? ` Se omitieron ${ambiguousImportCount} filas con registros de código ambiguos para evitar sobrescribir un producto arbitrario.` : ''}`, 'success');
     } catch (error) {
       console.error("Error al leer el archivo Excel:", error);
-      alert("Error procesando el archivo. Verifica columnas como Nombre, Código, Familia, Subfamilia, Precio, Stock e imágenes.");
+      showAdminToast("Error procesando el archivo. Verifica columnas como Nombre, Código, Familia, Subfamilia, Precio, Stock e imágenes.", 'error');
     }
   };
 
@@ -1293,7 +1293,7 @@ window.processStockBulkUpdate = async function() {
   if (!window.adminAccess?.require()) return;
   const fileInput = document.getElementById('stockBulkFileInput');
   if (!fileInput.files || fileInput.files.length === 0) {
-    alert("Por favor selecciona un archivo Excel (.xlsx, .xls o .csv) con Codigo y Cantidad.");
+    showAdminToast("Por favor selecciona un archivo Excel (.xlsx, .xls o .csv) con Codigo y Cantidad.", 'warning');
     return;
   }
 
@@ -1301,7 +1301,7 @@ window.processStockBulkUpdate = async function() {
     await loadXlsx();
   } catch (error) {
     console.error('No se pudo preparar la actualización de inventario:', error);
-    alert('No se pudo cargar el lector de Excel. Revisa tu conexión e inténtalo de nuevo.');
+    showAdminToast('No se pudo cargar el lector de Excel. Revisa tu conexión e inténtalo de nuevo.', 'error');
     return;
   }
 
@@ -1317,7 +1317,7 @@ window.processStockBulkUpdate = async function() {
       const rows = XLSX.utils.sheet_to_json(firstSheet);
 
       if (rows.length === 0) {
-        alert("El archivo está vacío.");
+        showAdminToast("El archivo está vacío.", 'warning');
         return;
       }
       let updated = 0;
@@ -1452,14 +1452,14 @@ window.processStockBulkUpdate = async function() {
 
       if (missingItems.size) {
         savePendingStockItems([...missingItems.values()]);
-        alert(`Se actualizaron ${updated} productos. ${missingItems.size} códigos no encontrados se agregaron a Artículos pendientes.${ambiguousCodes.size ? ` No se actualizaron ${ambiguousCodes.size} filas con código ambiguo; agrega el nombre del producto y/o la variante.` : ''}`);
+        showAdminToast(`Se actualizaron ${updated} productos. ${missingItems.size} códigos no encontrados se agregaron a Artículos pendientes.${ambiguousCodes.size ? ` No se actualizaron ${ambiguousCodes.size} filas con código ambiguo; agrega el nombre del producto y/o la variante.` : ''}`, 'success');
         openAdminSection('inventory', 'inventory-pending');
       } else {
-        alert(`Stock actualizado correctamente para ${updated} productos.${ambiguousCodes.size ? ` No se actualizaron ${ambiguousCodes.size} filas con código ambiguo; agrega el nombre del producto y/o la variante.` : ''}`);
+        showAdminToast(`Stock actualizado correctamente para ${updated} productos.${ambiguousCodes.size ? ` No se actualizaron ${ambiguousCodes.size} filas con código ambiguo; agrega el nombre del producto y/o la variante.` : ''}`, 'success');
       }
     } catch (error) {
       console.error("Error actualizando stock masivo:", error);
-      alert(`No fue posible actualizar el stock: ${error?.message || 'Revisa las columnas Codigo y Cantidad.'}`);
+      showAdminToast(`No fue posible actualizar el stock: ${error?.message || 'Revisa las columnas Codigo y Cantidad.'}`, 'error');
       if (missingItems.size) {
         savePendingStockItems([...missingItems.values()]);
         openAdminSection('inventory', 'inventory-pending');
@@ -1481,9 +1481,10 @@ function openWhatsAppUrl(phone, message) {
 
 window.confirmOrderAndOpenWhatsapp = async function() {
   const cart = window.AppState.cart;
-  const policyAccepted = document.getElementById('orderPolicyCheckbox').checked;
+  const policyCheckbox = document.getElementById('orderPolicyCheckbox');
+  const policyAccepted = Boolean(policyCheckbox?.checked);
   const checkoutBtn = document.getElementById('checkoutSubmitBtn');
-  if (cart.length === 0 || !policyAccepted || checkoutBtn.dataset.busy === 'true') return;
+  if (cart.length === 0 || !policyAccepted || !checkoutBtn || checkoutBtn.dataset.busy === 'true') return;
 
   checkoutBtn.dataset.busy = 'true';
   checkoutBtn.disabled = true;
@@ -1542,7 +1543,7 @@ window.confirmOrderAndOpenWhatsapp = async function() {
     window.AppState.cart = [];
     localStorage.removeItem('aura_cart');
     updateCartBadge();
-    document.getElementById('orderPolicyCheckbox').checked = false;
+    if (policyCheckbox) policyCheckbox.checked = false;
     updateCheckoutButton();
     toggleCartDrawer(false);
 
@@ -1567,7 +1568,7 @@ window.confirmOrderAndOpenWhatsapp = async function() {
     await loadProducts();
   } catch (err) {
     console.error("Error procesando el pedido:", err);
-    alert("Ocurrió un error al procesar la orden.");
+    showAdminToast("Ocurrió un error al procesar la orden.", 'error');
   } finally {
     checkoutBtn.dataset.busy = 'false';
     checkoutBtn.disabled = false;
@@ -1628,7 +1629,7 @@ window.searchSpecificOrder = async function() {
     if (found) {
       openOrderDetailModal(found);
     } else {
-      alert(`No se encontró la orden ${code}.`);
+      showAdminToast(`No se encontró la orden ${code}.`, 'warning');
     }
   } catch (e) {
     console.error("Error al buscar orden:", e);
@@ -1702,11 +1703,11 @@ window.updateOrderStatus = async function(orderId, nextStatus, options = {}) {
       window.currentOrderDetail.status = nextStatus;
       document.getElementById('modalOrderStatusSelect').value = nextStatus;
     }
-    if (!options.silent) alert(`Pedido actualizado: ${nextStatus === 'Pendiente' ? 'Recibido' : nextStatus}.`);
+    if (!options.silent) showAdminToast(`Pedido actualizado: ${nextStatus === 'Pendiente' ? 'Recibido' : nextStatus}.`, 'success');
     fetchOrders();
   } catch (err) {
     console.error('Error al actualizar estado de orden:',err);
-    if (!options.silent) alert(`No fue posible actualizar el estado: ${err.message || 'error de Firebase'}`);
+    if (!options.silent) showAdminToast(`No fue posible actualizar el estado: ${err.message || 'error de Firebase'}`, 'error');
   }
 };
 
@@ -1770,8 +1771,16 @@ window.showCustomInputModal = function({ title, message, defaultValue = '', pass
 
 window.resetAllOrders = async function() {
   if (!window.adminAccess?.require()) return;
-  const confirmed = confirm('¿Seguro que deseas reiniciar todas las órdenes? Esta acción eliminará los registros actuales y reestablecerá el contador.');
-  if (!confirmed) return;
+  const typed = await window.showCustomInputModal({
+    title: 'Confirmar reinicio de órdenes',
+    message: 'Esta acción eliminará todas las órdenes registradas y reiniciará el contador. Escribe CONFIRMAR para continuar.',
+    confirmLabel: 'Reiniciar órdenes'
+  });
+  if (typed === null) return;
+  if (typed.trim().toUpperCase() !== 'CONFIRMAR') {
+    showAdminToast('Reinicio cancelado: debes escribir CONFIRMAR exactamente.', 'warning');
+    return;
+  }
 
   try {
     const [querySnapshot, sequenceSnapshot] = await Promise.all([getDocs(collection(db, 'orders')), getDocs(collection(db, 'orderSequences'))]);
@@ -1788,11 +1797,11 @@ window.resetAllOrders = async function() {
     document.getElementById('orderDateFrom').value = '';
     document.getElementById('orderDateTo').value = '';
 
-    alert('Se reiniciaron todas las órdenes correctamente.');
+    showAdminToast('Se reiniciaron todas las órdenes correctamente.', 'success');
     fetchOrders();
   } catch (err) {
     console.error('Error al reiniciar órdenes:', err);
-    alert('No fue posible reiniciar las órdenes.');
+    showAdminToast('No fue posible reiniciar las órdenes.', 'error');
   }
 };
 
@@ -1884,9 +1893,9 @@ window.confirmWhatsAppRequest = async function(requestId) {
       tx.set(orderRef,{...request,status:'Pendiente',stockDeducted:true,stockRestored:false,variantStockDeducted:true,confirmedAt:new Date().toISOString()});
       tx.update(requestRef,{status:'Confirmado',confirmedAt:new Date().toISOString()});
     });
-    alert('Pedido confirmado. El stock se actualizó y la orden figura en el historial.');
+    showAdminToast('Pedido confirmado. El stock se actualizó y la orden figura en el historial.', 'success');
     fetchOrders();
-  } catch(err) { console.error('No se pudo confirmar solicitud',err); alert('No se pudo confirmar: '+(err.message||'error de Firebase')); }
+  } catch(err) { console.error('No se pudo confirmar solicitud',err); showAdminToast('No se pudo confirmar: '+(err.message||'error de Firebase'), 'error'); }
 };
 window.rejectWhatsAppRequest = async function(requestId) {
   if (!window.adminAccess?.require() || !confirm('¿Anular esta solicitud sin descontar inventario?')) return;
@@ -1895,7 +1904,7 @@ window.rejectWhatsAppRequest = async function(requestId) {
     if (!snap.exists() || snap.data().status!=='Pendiente') throw new Error('La solicitud ya fue gestionada.');
     tx.update(ref,{status:'Anulado'});
   }); fetchOrders(); }
-  catch(err) { alert('No se pudo anular: '+(err.message||'error')); }
+  catch(err) { showAdminToast('No se pudo anular: '+(err.message||'error'), 'error'); }
 };
 
 window.fetchOrders = async function() {
@@ -2278,7 +2287,7 @@ window.addToCart = function(id) {
     if (itemInCart.quantity < prod.stock) {
       itemInCart.quantity++;
     } else {
-      alert("No hay más existencias disponibles.");
+      showAdminToast("No hay más existencias disponibles.", 'warning');
     }
   } else {
     window.AppState.cart.push({ ...normalizeProduct(prod), quantity: 1 });
@@ -2290,19 +2299,23 @@ window.addToCart = function(id) {
 };
 
 window.updateCartBadge = function() {
+  const badge = document.getElementById('cartCountBadge');
+  if (!badge) return;
   const count = window.AppState.cart.reduce((a, b) => a + b.quantity, 0);
-  document.getElementById('cartCountBadge').innerText = count;
+  badge.innerText = count;
 };
 
 window.renderCartDrawerItems = function() {
   const container = document.getElementById('cartItemsContainer');
   const totalEl = document.getElementById('cartDrawerTotal');
+  if (!container || !totalEl) return;
   const cart = Array.isArray(window.AppState.cart) ? window.AppState.cart : [];
 
   if (cart.length === 0) {
     container.innerHTML = '<div class="py-12 text-center text-gray-400 text-xs">Tu bolsa está vacía.</div>';
     totalEl.innerText = '$0.00';
-    document.getElementById('orderPolicyCheckbox').checked = false;
+    const checkbox = document.getElementById('orderPolicyCheckbox');
+    if (checkbox) checkbox.checked = false;
     updateCheckoutButton();
     return;
   }
@@ -2387,7 +2400,7 @@ window.changeCartQty = function(id, delta) {
     window.AppState.cart = window.AppState.cart.filter(i => i.id !== id);
   } else if (prod && item.quantity > prod.stock) {
     item.quantity = prod.stock;
-    alert("Stock máximo alcanzado.");
+    showAdminToast("Stock máximo alcanzado.", 'warning');
   }
 
   localStorage.setItem('aura_cart', JSON.stringify(window.AppState.cart));
@@ -2749,7 +2762,185 @@ function updateInventorySelectionUi() {
   const clearButton = document.getElementById('inventoryClearSelection');
   if (exportButton) exportButton.disabled = !count;
   if (clearButton) clearButton.disabled = !count;
+  const bulkBar = document.getElementById('inventoryBulkBar');
+  const bulkCount = document.getElementById('inventoryBulkCount');
+  if (bulkCount) bulkCount.textContent = `${count} ${count === 1 ? 'seleccionado' : 'seleccionados'}`;
+  if (bulkBar) {
+    bulkBar.hidden = count === 0;
+    if (count > 0) syncInventoryBulkControls();
+  }
 }
+
+function syncInventoryBulkControls() {
+  const action = document.getElementById('inventoryBulkAction')?.value || 'category';
+  const famSel = document.getElementById('inventoryBulkFamily');
+  const subSel = document.getElementById('inventoryBulkSubfamily');
+  const textInput = document.getElementById('inventoryBulkText');
+  const numInput = document.getElementById('inventoryBulkNumber');
+  const visSel = document.getElementById('inventoryBulkVisibility');
+  if (!famSel || !subSel || !textInput || !numInput || !visSel) return;
+
+  const familiesMap = window.AppState.subfamilies && typeof window.AppState.subfamilies === 'object' ? window.AppState.subfamilies : getDefaultSubfamilies();
+  const families = Object.keys(familiesMap);
+  const currentFamily = families.includes(famSel.value) ? famSel.value : (families[0] || 'Cosméticos');
+  famSel.replaceChildren(...families.map(f => new Option(f, f)));
+  famSel.value = currentFamily;
+
+  const subs = Array.isArray(familiesMap[currentFamily]) && familiesMap[currentFamily].length ? familiesMap[currentFamily] : ['General'];
+  const currentSub = subs.includes(subSel.value) ? subSel.value : subs[0];
+  subSel.replaceChildren(...subs.map(s => new Option(s, s)));
+  subSel.value = currentSub;
+
+  famSel.hidden = action !== 'category';
+  subSel.hidden = action !== 'category';
+  textInput.hidden = action !== 'brand';
+  numInput.hidden = !['price-set', 'price-pct', 'price-delta', 'stock-set'].includes(action);
+  visSel.hidden = action !== 'visibility';
+
+  if (action === 'price-set') { numInput.step = '0.01'; numInput.min = '0'; numInput.placeholder = 'Nuevo precio ($)'; }
+  else if (action === 'price-pct') { numInput.step = '1'; numInput.min = '-95'; numInput.placeholder = 'Ej.: 10 o -15 (%)'; }
+  else if (action === 'price-delta') { numInput.step = '0.01'; numInput.removeAttribute('min'); numInput.placeholder = 'Ej.: 1.50 o -0.50 ($)'; }
+  else if (action === 'stock-set') { numInput.step = '1'; numInput.min = '0'; numInput.placeholder = 'Unidades (0+)'; }
+}
+
+async function applyInventoryBulkAction() {
+  if (!window.adminAccess?.require()) return;
+  const selectedIds = [...inventoryView.selected];
+  if (!selectedIds.length) return;
+  const action = document.getElementById('inventoryBulkAction')?.value || 'category';
+  const applyBtn = document.getElementById('inventoryBulkApplyBtn');
+  const products = (window.AppState.products || []).filter(p => inventoryView.selected.has(String(p.id)));
+  if (!products.length) return;
+
+  const updates = [];
+  let summaryLabel = '';
+  if (action === 'category') {
+    const family = document.getElementById('inventoryBulkFamily')?.value || '';
+    const subfamily = document.getElementById('inventoryBulkSubfamily')?.value || '';
+    if (!family || !subfamily) { showAdminToast('Selecciona familia y subfamilia.', 'warning'); return; }
+    products.forEach(p => updates.push({ id: p.id, data: { family, subfamily } }));
+    summaryLabel = `categoría actualizada a ${family} / ${subfamily}`;
+  } else if (action === 'brand') {
+    const brand = (document.getElementById('inventoryBulkText')?.value || '').trim();
+    if (!brand) { showAdminToast('Escribe el nombre de la marca.', 'warning'); return; }
+    products.forEach(p => updates.push({ id: p.id, data: { brand } }));
+    summaryLabel = `marca actualizada a «${brand}»`;
+  } else if (action === 'price-set') {
+    const value = Number(document.getElementById('inventoryBulkNumber')?.value);
+    if (!Number.isFinite(value) || value < 0) { showAdminToast('Ingresa un precio válido (0 o mayor).', 'warning'); return; }
+    const price = Number(value.toFixed(2));
+    products.forEach(p => updates.push({ id: p.id, data: { price } }));
+    summaryLabel = `precio fijado en $${price.toFixed(2)}`;
+  } else if (action === 'price-pct') {
+    const pct = Number(document.getElementById('inventoryBulkNumber')?.value);
+    if (!Number.isFinite(pct) || pct === 0 || pct <= -100) { showAdminToast('Ingresa un porcentaje válido (ej. 10 o -15).', 'warning'); return; }
+    products.forEach(p => {
+      const next = Math.max(0, Number((Number(p.price || 0) * (1 + pct / 100)).toFixed(2)));
+      updates.push({ id: p.id, data: { price: next } });
+    });
+    summaryLabel = `precio ajustado en ${pct > 0 ? '+' : ''}${pct}%`;
+  } else if (action === 'price-delta') {
+    const delta = Number(document.getElementById('inventoryBulkNumber')?.value);
+    if (!Number.isFinite(delta) || delta === 0) { showAdminToast('Ingresa un monto válido (ej. 1.50 o -0.50).', 'warning'); return; }
+    products.forEach(p => {
+      const next = Math.max(0, Number((Number(p.price || 0) + delta).toFixed(2)));
+      updates.push({ id: p.id, data: { price: next } });
+    });
+    summaryLabel = `precio ajustado en ${delta > 0 ? '+' : ''}$${delta.toFixed(2)}`;
+  } else if (action === 'stock-set') {
+    const stock = Math.trunc(Number(document.getElementById('inventoryBulkNumber')?.value));
+    if (!Number.isFinite(stock) || stock < 0) { showAdminToast('Ingresa un stock válido (0 o mayor).', 'warning'); return; }
+    const nowIso = new Date().toISOString();
+    products.forEach(p => updates.push({
+      id: p.id,
+      data: { stock, ...(stock > Number(p.stock || 0) ? { lastRestockedAt: nowIso } : {}) }
+    }));
+    summaryLabel = `stock fijado en ${stock}`;
+  } else if (action === 'visibility') {
+    const hidden = document.getElementById('inventoryBulkVisibility')?.value === 'hide';
+    products.forEach(p => updates.push({ id: p.id, data: { hidden } }));
+    summaryLabel = hidden ? 'ocultados de la tienda' : 'visibles en la tienda';
+  }
+
+  if (applyBtn) { applyBtn.disabled = true; applyBtn.textContent = 'Aplicando...'; }
+  try {
+    for (let i = 0; i < updates.length; i += 400) {
+      const batch = writeBatch(db);
+      updates.slice(i, i + 400).forEach(entry => batch.update(doc(db, 'products', entry.id), entry.data));
+      await batch.commit();
+    }
+    inventoryView.selected.clear();
+    await loadProducts();
+    showAdminToast(`Se actualizaron ${updates.length} productos (${summaryLabel}).`, 'success');
+  } catch (error) {
+    console.error('Error en actualización masiva:', error);
+    showAdminToast(`No se pudo completar la edición masiva: ${error?.message || 'error de Firebase.'}`, 'error');
+  } finally {
+    if (applyBtn) { applyBtn.disabled = false; applyBtn.textContent = 'Aplicar a seleccionados'; }
+  }
+}
+
+window.quickInlineEditField = function(id, field, triggerEl) {
+  if (!window.adminAccess?.require()) return;
+  const p = (window.AppState.products || []).find(item => String(item.id) === String(id));
+  if (!p || !triggerEl || triggerEl.dataset.editing === 'true') return;
+  triggerEl.dataset.editing = 'true';
+  const currentValue = field === 'price' ? Number(p.price || 0).toFixed(2) : String(productStock(p));
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.className = 'inventory-inline-input';
+  input.step = field === 'price' ? '0.01' : '1';
+  input.min = '0';
+  input.value = currentValue;
+  input.setAttribute('aria-label', field === 'price' ? `Editar precio de ${p.name}` : `Editar stock de ${p.name}`);
+  triggerEl.replaceWith(input);
+  input.focus();
+  input.select();
+
+  let finished = false;
+  const cancel = () => {
+    if (finished) return;
+    finished = true;
+    window.renderInventoryTable();
+  };
+  const commit = async () => {
+    if (finished) return;
+    finished = true;
+    const raw = Number(input.value);
+    if (!Number.isFinite(raw) || raw < 0) {
+      showAdminToast(field === 'price' ? 'Ingresa un precio válido.' : 'Ingresa un stock válido.', 'warning');
+      window.renderInventoryTable();
+      return;
+    }
+    const nextValue = field === 'price' ? Number(raw.toFixed(2)) : Math.trunc(raw);
+    const prevValue = field === 'price' ? Number(Number(p.price || 0).toFixed(2)) : productStock(p);
+    if (nextValue === prevValue) {
+      window.renderInventoryTable();
+      return;
+    }
+    input.disabled = true;
+    try {
+      const payload = field === 'price'
+        ? { price: nextValue }
+        : { stock: nextValue, ...(nextValue > prevValue ? { lastRestockedAt: new Date().toISOString() } : {}) };
+      await updateDoc(doc(db, 'products', id), payload);
+      await loadProducts();
+      showAdminToast(
+        field === 'price' ? `Precio de «${p.name}» actualizado a $${nextValue.toFixed(2)}.` : `Stock de «${p.name}» actualizado a ${nextValue}.`,
+        'success'
+      );
+    } catch (error) {
+      console.error('Error en edición rápida inline:', error);
+      showAdminToast('No se pudo guardar el cambio rápido.', 'error');
+      window.renderInventoryTable();
+    }
+  };
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); commit(); }
+    if (event.key === 'Escape') { event.preventDefault(); cancel(); }
+  });
+  input.addEventListener('blur', commit);
+};
 
 function renderInventoryPager(total, pageSize) {
   const pager = document.getElementById('inventoryPager');
@@ -2857,11 +3048,11 @@ window.renderInventoryTable = function() {
       <td data-label="Producto" class="px-3 py-3"><p class="font-bold text-gray-900">${escapeHtml(p.name)}</p></td>
       <td data-label="Marca" class="px-3 py-3 text-xs font-semibold text-gray-600">${escapeHtml(p.brand || 'Sin marca')}</td>
       <td data-label="Categoría" class="px-3 py-3 text-xs text-gray-600"><span class="font-semibold">${escapeHtml(normalizeSubfamilyValue(p.family || ''))}</span><br><span class="inline-flex items-center rounded-full bg-brand-50 text-brand-700 px-2 py-0.5 font-semibold">${escapeHtml(normalizeSubfamilyValue(p.subfamily || 'General'))}</span></td>
-      <td data-label="Precio" class="px-3 py-3 font-bold text-gray-800">$${Number(p.price || 0).toFixed(2)}</td>
+      <td data-label="Precio" class="px-3 py-3 font-bold text-gray-800"><button type="button" data-inline-price="${encodedId}" class="inventory-inline-btn" title="Clic para editar precio rápidamente">$${Number(p.price || 0).toFixed(2)}</button></td>
       <td data-label="Stock" class="px-3 py-3 text-center">
-        <div class="inline-flex items-center gap-2">
+        <div class="inline-flex items-center gap-1.5">
           <button type="button" data-stock-change="-1" data-stock-product="${encodedId}" class="inventory-stock-button" aria-label="Restar una unidad a ${escapeHtml(p.name)}" title="Restar una unidad">-</button>
-          <span class="font-bold text-xs">${productStock(p)}</span>
+          <button type="button" data-inline-stock="${encodedId}" class="inventory-inline-btn text-xs" title="Clic para escribir stock directo">${productStock(p)}</button>
           <button type="button" data-stock-change="1" data-stock-product="${encodedId}" class="inventory-stock-button" aria-label="Sumar una unidad a ${escapeHtml(p.name)}" title="Sumar una unidad">+</button>
         </div>
       </td>
@@ -2887,6 +3078,12 @@ window.renderInventoryTable = function() {
   tbody.querySelectorAll('[data-stock-change]').forEach(button => button.addEventListener('click', () => {
     window.quickStockChange(decodeURIComponent(button.dataset.stockProduct), Number(button.dataset.stockChange));
   }));
+  tbody.querySelectorAll('[data-inline-price]').forEach(button => button.addEventListener('click', () => {
+    window.quickInlineEditField(decodeURIComponent(button.dataset.inlinePrice), 'price', button);
+  }));
+  tbody.querySelectorAll('[data-inline-stock]').forEach(button => button.addEventListener('click', () => {
+    window.quickInlineEditField(decodeURIComponent(button.dataset.inlineStock), 'stock', button);
+  }));
   tbody.querySelectorAll('[data-duplicate-product]').forEach(button => button.addEventListener('click', () => {
     window.duplicateProduct(decodeURIComponent(button.dataset.duplicateProduct));
   }));
@@ -2909,11 +3106,47 @@ window.renderInventoryTable = function() {
   };
 };
 window.showAdminToast = function(message, type = 'success') {
+  const safeMessage = String(message || '').trim();
+  if (!safeMessage) return;
+  let container = document.getElementById('adminToastContainer');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'adminToastContainer';
+    container.setAttribute('role', 'status');
+    container.setAttribute('aria-live', 'polite');
+    document.body.appendChild(container);
+  }
+  const normalizedType = ['success', 'error', 'warning', 'info'].includes(type) ? type : 'success';
+  const icons = {
+    success: 'fa-circle-check',
+    error: 'fa-circle-exclamation',
+    warning: 'fa-triangle-exclamation',
+    info: 'fa-circle-info'
+  };
   const toast = document.createElement('div');
-  toast.className = `fixed right-5 top-5 z-[100] max-w-sm rounded-xl px-4 py-3 text-sm font-bold text-white shadow-2xl transition ${type === 'error' ? 'bg-red-600' : 'bg-emerald-600'}`;
-  toast.textContent = message;
-  document.body.appendChild(toast);
-  setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-[-8px]'); setTimeout(() => toast.remove(), 250); }, 2600);
+  toast.className = `admin-toast is-${normalizedType}`;
+  const icon = document.createElement('i');
+  icon.className = `fa-solid ${icons[normalizedType]} admin-toast-icon`;
+  icon.setAttribute('aria-hidden', 'true');
+  const text = document.createElement('span');
+  text.className = 'admin-toast-text';
+  text.textContent = safeMessage;
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'admin-toast-close';
+  closeBtn.setAttribute('aria-label', 'Cerrar notificación');
+  closeBtn.textContent = '×';
+  const dismiss = () => {
+    toast.classList.remove('is-visible');
+    setTimeout(() => toast.remove(), 240);
+  };
+  closeBtn.addEventListener('click', dismiss);
+  toast.append(icon, text, closeBtn);
+  container.appendChild(toast);
+  while (container.children.length > 4) container.firstElementChild?.remove();
+  requestAnimationFrame(() => toast.classList.add('is-visible'));
+  const duration = normalizedType === 'error' ? 5200 : normalizedType === 'warning' ? 4200 : 3200;
+  setTimeout(dismiss, duration);
 };
 
 window.duplicateProduct = async function(id) {
@@ -2943,7 +3176,7 @@ async function confirmInventoryResetPassword() {
     return true;
   } catch (err) {
     console.warn('Error al confirmar la cuenta Google para vaciar inventario:', err);
-    alert('No se pudo confirmar la cuenta de Google. No se modificó el inventario.');
+    showAdminToast('No se pudo confirmar tu cuenta de administrador. No se modificó el inventario.', 'error');
     return false;
   }
 }
@@ -2952,8 +3185,16 @@ window.resetInventoryStockToZero = async function() {
   const canReset = await confirmInventoryResetPassword();
   if (!canReset) return;
 
-  const confirmed = confirm('¿Deseas poner el stock de todos los productos en cero?');
-  if (!confirmed) return;
+  const typed = await window.showCustomInputModal({
+    title: 'Poner stock en cero',
+    message: 'Todos los productos pasarán a tener 0 unidades disponibles. Escribe CONFIRMAR para continuar.',
+    confirmLabel: 'Poner en cero'
+  });
+  if (typed === null) return;
+  if (typed.trim().toUpperCase() !== 'CONFIRMAR') {
+    showAdminToast('Acción cancelada: debes escribir CONFIRMAR exactamente.', 'warning');
+    return;
+  }
 
   try {
     const products = Array.isArray(window.AppState.products) ? window.AppState.products : [];
@@ -2963,10 +3204,10 @@ window.resetInventoryStockToZero = async function() {
     }
 
     await loadProducts();
-    alert('Se puso el stock de todos los productos en cero.');
+    showAdminToast('Se puso el stock de todos los productos en cero.', 'success');
   } catch (err) {
     console.error('Error al poner el inventario en cero:', err);
-    alert('No se pudo actualizar el inventario. Inténtalo de nuevo.');
+    showAdminToast('No se pudo actualizar el inventario. Inténtalo de nuevo.', 'error');
   }
 };
 
@@ -2974,8 +3215,16 @@ window.clearInventory = async function() {
   const canReset = await confirmInventoryResetPassword();
   if (!canReset) return;
 
-  const confirmed = confirm('¿Seguro que deseas vaciar el inventario? Se eliminarán todos los productos del catálogo.');
-  if (!confirmed) return;
+  const typed = await window.showCustomInputModal({
+    title: 'Vaciar todo el inventario',
+    message: '¡Atención! Se eliminarán todos los productos y sus fotografías del catálogo. Escribe CONFIRMAR para continuar.',
+    confirmLabel: 'Vaciar inventario'
+  });
+  if (typed === null) return;
+  if (typed.trim().toUpperCase() !== 'CONFIRMAR') {
+    showAdminToast('Acción cancelada: debes escribir CONFIRMAR exactamente.', 'warning');
+    return;
+  }
 
   try {
     const products = Array.isArray(window.AppState.products) ? window.AppState.products : [];
@@ -2990,10 +3239,10 @@ window.clearInventory = async function() {
     renderInventoryTable();
     if (typeof renderCatalog === 'function') renderCatalog();
     if (typeof window.updateInventorySummaryStats === 'function') window.updateInventorySummaryStats();
-    alert('Inventario vaciado correctamente.');
+    showAdminToast('Inventario vaciado correctamente.', 'success');
   } catch (err) {
     console.error('Error al vaciar el inventario:', err);
-    alert('No se pudo vaciar el inventario. Inténtalo de nuevo.');
+    showAdminToast('No se pudo vaciar el inventario. Inténtalo de nuevo.', 'error');
   }
 };
 
@@ -3003,6 +3252,9 @@ document.getElementById('inventorySearchInput')?.addEventListener('input', reset
 document.getElementById('inventoryExportSelected')?.addEventListener('click', () => window.exportInventoryCsv((window.AppState.products || []).filter(p => inventoryView.selected.has(String(p.id))), 'seleccion'));
 document.getElementById('inventoryExportFiltered')?.addEventListener('click', () => window.exportInventoryCsv(inventoryView.lastFiltered, 'listado'));
 document.getElementById('inventoryClearSelection')?.addEventListener('click', () => { inventoryView.selected.clear(); renderInventoryTable(); });
+document.getElementById('inventoryBulkAction')?.addEventListener('change', syncInventoryBulkControls);
+document.getElementById('inventoryBulkFamily')?.addEventListener('change', syncInventoryBulkControls);
+document.getElementById('inventoryBulkApplyBtn')?.addEventListener('click', applyInventoryBulkAction);
 document.getElementById('inventoryFamilyFilter')?.addEventListener('change', () => {
   updateInventorySubfamilyOptions();
   renderInventoryTable();
@@ -3020,7 +3272,7 @@ window.editProduct = function(id) {
   if (window.productImageEditor?.busy) return;
   const p = window.AppState.products.find(x => String(x.id) === String(id));
   if (!p) {
-    alert('No se encontró el producto seleccionado. Actualiza el inventario e inténtalo de nuevo.');
+    showAdminToast('No se encontró el producto seleccionado. Actualiza el inventario e inténtalo de nuevo.', 'warning');
     return;
   }
   document.getElementById('productForm').reset();
@@ -3125,12 +3377,12 @@ window.addFamilyFromProductForm = async function() {
 
   const family = normalizeSubfamilyValue(familyName);
   if (!family) {
-    alert('La familia no puede estar vacía.');
+    showAdminToast('La familia no puede estar vacía.', 'warning');
     return;
   }
 
   if (window.AppState.subfamilies && window.AppState.subfamilies[family]) {
-    alert('Esa familia ya existe.');
+    showAdminToast('Esa familia ya existe.', 'warning');
     return;
   }
 
@@ -3153,7 +3405,7 @@ window.addFamilyFromProductForm = async function() {
   }
   syncSubfamiliesFromProducts();
   updateFormSubfamilies();
-  alert('Familia creada correctamente.');
+  showAdminToast('Familia creada correctamente.', 'success');
 };
 
 window.addSubfamilyFromProductForm = async function() {
@@ -3171,7 +3423,7 @@ window.addSubfamilyFromProductForm = async function() {
 
   const value = normalizeSubfamilyValue(rawValue);
   if (!value) {
-    alert('La subfamilia no puede estar vacía.');
+    showAdminToast('La subfamilia no puede estar vacía.', 'warning');
     return;
   }
 
@@ -3181,7 +3433,7 @@ window.addSubfamilyFromProductForm = async function() {
 
   const exists = (window.AppState.subfamilies[family] || []).some(item => normalizeSubfamilyValue(item) === value);
   if (exists) {
-    alert('Esa subfamilia ya existe para esta familia.');
+    showAdminToast('Esa subfamilia ya existe para esta familia.', 'warning');
     const subSelect = document.getElementById('formProdSubfamily');
     if (subSelect) subSelect.value = value;
     return;
@@ -3198,10 +3450,10 @@ window.addSubfamilyFromProductForm = async function() {
     const subSelect = document.getElementById('formProdSubfamily');
     if (subSelect) subSelect.value = value;
 
-    alert('La nueva subfamilia se guardó correctamente en Firebase.');
+    showAdminToast('La nueva subfamilia se guardó correctamente en Firebase.', 'success');
   } catch (err) {
     console.error('No se pudo guardar la subfamilia en Firebase:', err);
-    alert('No se pudo guardar la subfamilia. Revisa la conexión o la configuración de Firebase.');
+    showAdminToast('No se pudo guardar la subfamilia. Revisa la conexión o la configuración de Firebase.', 'error');
   }
 };
 
@@ -3228,7 +3480,7 @@ window.deleteProduct = async function(id) {
     await loadProducts();
   } catch (error) {
     console.error('No se pudo eliminar el producto y sus fotografías:', error);
-    alert(`No se completó el borrado. El producto permanece en Firestore para que puedas reintentar. ${error.message}`);
+    showAdminToast(`No se completó el borrado. El producto permanece en Firestore para que puedas reintentar. ${error.message}`, 'error');
   }
 };
 
@@ -3295,7 +3547,7 @@ window.saveCurrentOrderStatus = async function() {
   if (window.currentOrderDetail.isRequest) {
     if (nextStatus === 'Anulado') await window.rejectWhatsAppRequest(orderId);
     else if (nextStatus === 'Despachado') await window.confirmWhatsAppRequest(orderId);
-    else alert('Esta solicitud aún debe confirmarse desde el panel de pedidos.');
+    else showAdminToast('Esta solicitud aún debe confirmarse desde el panel de pedidos.', 'warning');
     return;
   }
   await window.updateOrderStatus(orderId, nextStatus, { silent: false });
@@ -3309,7 +3561,7 @@ window.printOrderDetail = function() {
 
   const printWindow = window.open('', '_blank', 'width=900,height=700');
   if (!printWindow) {
-    alert('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para imprimir la orden.');
+    showAdminToast('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para imprimir la orden.', 'warning');
     return;
   }
 
@@ -3380,18 +3632,110 @@ window.closeOrderDetailModal = function() {
   window.currentOrderDetail = null;
 };
 
+const dayBannerPickerState = { search: '', onlySelected: false };
+
+function renderDayBannerVisualPicker() {
+  const listEl = document.getElementById('dayBannerVisualList');
+  const select = document.getElementById('dayBannerProductSelect');
+  const countEl = document.getElementById('dayBannerSelectedCount');
+  const searchInput = document.getElementById('dayBannerSearchInput');
+  const onlyBtn = document.getElementById('dayBannerOnlySelectedBtn');
+  const clearBtn = document.getElementById('dayBannerClearBtn');
+  if (!listEl || !select) return;
+
+  if (searchInput && !searchInput.dataset.bound) {
+    searchInput.dataset.bound = 'true';
+    searchInput.addEventListener('input', () => {
+      dayBannerPickerState.search = searchInput.value || '';
+      renderDayBannerVisualPicker();
+    });
+  }
+  if (onlyBtn && !onlyBtn.dataset.bound) {
+    onlyBtn.dataset.bound = 'true';
+    onlyBtn.addEventListener('click', () => {
+      dayBannerPickerState.onlySelected = !dayBannerPickerState.onlySelected;
+      onlyBtn.classList.toggle('is-active', dayBannerPickerState.onlySelected);
+      onlyBtn.setAttribute('aria-pressed', String(dayBannerPickerState.onlySelected));
+      renderDayBannerVisualPicker();
+    });
+  }
+  if (clearBtn && !clearBtn.dataset.bound) {
+    clearBtn.dataset.bound = 'true';
+    clearBtn.addEventListener('click', () => {
+      window.AppState.dayBannerSelection = [];
+      [...select.options].forEach(opt => { opt.selected = false; });
+      renderDayBannerVisualPicker();
+    });
+  }
+
+  const selectedSet = new Set(Array.isArray(window.AppState.dayBannerSelection) ? window.AppState.dayBannerSelection.map(String) : []);
+  if (countEl) countEl.textContent = `${selectedSet.size} ${selectedSet.size === 1 ? 'seleccionado' : 'seleccionados'}`;
+  const products = (window.AppState.products || []).filter(p => {
+    if (dayBannerPickerState.onlySelected && !selectedSet.has(String(p.id))) return false;
+    return matchesProductSearch(p, dayBannerPickerState.search);
+  });
+
+  if (!products.length) {
+    listEl.innerHTML = '<p class="text-xs text-slate-500 col-span-full py-4 text-center">No hay productos con ese filtro.</p>';
+    return;
+  }
+
+  listEl.replaceChildren(...products.map(product => {
+    const id = String(product.id);
+    const checked = selectedSet.has(id);
+    const label = document.createElement('label');
+    label.className = checked ? 'day-banner-picker-item is-selected' : 'day-banner-picker-item';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = checked;
+    box.addEventListener('change', () => {
+      const next = new Set(Array.isArray(window.AppState.dayBannerSelection) ? window.AppState.dayBannerSelection.map(String) : []);
+      if (box.checked) next.add(id); else next.delete(id);
+      window.AppState.dayBannerSelection = [...next];
+      [...select.options].forEach(opt => { opt.selected = next.has(String(opt.value)); });
+      label.classList.toggle('is-selected', box.checked);
+      if (countEl) countEl.textContent = `${next.size} ${next.size === 1 ? 'seleccionado' : 'seleccionados'}`;
+      if (dayBannerPickerState.onlySelected && !box.checked) renderDayBannerVisualPicker();
+    });
+    const thumb = document.createElement('span');
+    thumb.className = 'day-banner-picker-thumb';
+    if (productHasPhoto(product)) {
+      const img = document.createElement('img');
+      img.src = resolveProductImage(product.image);
+      img.alt = '';
+      img.loading = 'lazy';
+      thumb.appendChild(img);
+    } else {
+      thumb.innerHTML = '<i class="fa-regular fa-image" aria-hidden="true"></i>';
+    }
+    const meta = document.createElement('span');
+    meta.className = 'day-banner-picker-meta';
+    const name = document.createElement('span');
+    name.className = 'day-banner-picker-name';
+    name.textContent = product.name || 'Sin nombre';
+    const sub = document.createElement('span');
+    sub.className = 'day-banner-picker-sub';
+    sub.textContent = `${product.brand || product.family || 'Catálogo'} · $${Number(product.price || 0).toFixed(2)}`;
+    meta.append(name, sub);
+    label.append(box, thumb, meta);
+    return label;
+  }));
+}
+
 window.populateDayBannerSelector = function() {
   const select = document.getElementById('dayBannerProductSelect');
   if (!select) return;
 
   select.innerHTML = '';
+  const selectedSet = new Set(Array.isArray(window.AppState.dayBannerSelection) ? window.AppState.dayBannerSelection.map(String) : []);
   window.AppState.products.forEach(product => {
     const option = document.createElement('option');
     option.value = product.id;
     option.textContent = product.name;
-    option.selected = Array.isArray(window.AppState.dayBannerSelection) && window.AppState.dayBannerSelection.includes(product.id);
+    option.selected = selectedSet.has(String(product.id));
     select.appendChild(option);
   });
+  renderDayBannerVisualPicker();
 };
 
 window.saveDayBannerSelection = async function() {
@@ -3403,7 +3747,7 @@ window.saveDayBannerSelection = async function() {
   window.AppState.dayBannerSelection = selectedIds;
   localStorage.setItem('aura_day_banner', JSON.stringify(selectedIds));
   await setDoc(doc(db, 'catalogConfig', 'storefront'), { dayBannerSelection: selectedIds, updatedAt: new Date().toISOString() }, { merge: true });
-  alert('Imágenes del banner actualizadas correctamente.');
+  showAdminToast(`Selección guardada (${selectedIds.length} productos destacados).`, 'success');
 };
 
 window.renderAdminDashboard = function() {
@@ -3771,14 +4115,15 @@ window.saveAdminSettings = async function() {
       }
 
       if (invalidFiles.length) {
-        alert(`Se guardaron ${uploadedImages.length} imágenes del carrusel. Las siguientes no pudieron procesarse y se ignoraron: ${invalidFiles.join(', ')}`);
+        showAdminToast(`Se guardaron ${uploadedImages.length} imágenes del carrusel. Se ignoraron: ${invalidFiles.join(', ')}`, 'warning');
       }
     }
 
-    alert('Ajustes guardados correctamente.');
+    setAdminSettingsDirty(false);
+    showAdminToast('Ajustes guardados correctamente.', 'success');
   } catch (err) {
     console.error('Error al guardar ajustes:', err);
-  alert(`Ocurrió un error al guardar los ajustes: ${err?.message || 'error de Firebase.'}`);
+  showAdminToast(`Ocurrió un error al guardar los ajustes: ${err?.message || 'error de Firebase.'}`, 'error');
   } finally {
     if (saveBtn) {
       saveBtn.dataset.busy = 'false';
@@ -3859,7 +4204,7 @@ window.setBrandBannerVisibility = async function(name, visible, checkbox) {
   } catch (error) {
     console.error('No se pudo cambiar la visibilidad de la marca:', error);
     if (checkbox) checkbox.checked = !visible;
-    alert('No se pudo actualizar el banner. Inténtalo nuevamente.');
+    showAdminToast('No se pudo actualizar el banner. Inténtalo nuevamente.', 'error');
   } finally {
     if (checkbox) checkbox.disabled = false;
   }
@@ -3928,10 +4273,10 @@ window.deleteBrandFromBanner = async function(nameOverride = '', triggerButton =
     renderBrandAdminPreview();
     if (typeof renderBrandMarquee === 'function') renderBrandMarquee();
     window.closeBrandEditor();
-    alert(`${name} se eliminó del banner. El inventario permanece intacto.`);
+    showAdminToast(`${name} se eliminó del banner. El inventario permanece intacto.`, 'success');
   } catch (error) {
     console.error('No se pudo eliminar la marca del banner:', error);
-    alert('No se pudo eliminar la marca del banner. Inténtalo nuevamente.');
+    showAdminToast('No se pudo eliminar la marca del banner. Inténtalo nuevamente.', 'error');
   } finally {
     button.dataset.busy = 'false'; button.disabled = false;
     button.innerHTML = originalContent;
@@ -3978,10 +4323,10 @@ window.deleteBrandPhoto = async function() {
     button.classList.add('hidden');
     renderBrandAdminPreview();
     if (typeof renderBrandMarquee === 'function') renderBrandMarquee();
-    alert(`La fotografía de ${name} se eliminó de Firebase.`);
+    showAdminToast(`La fotografía de ${name} se eliminó de Firebase.`, 'success');
   } catch (error) {
     console.error('No se pudo eliminar la fotografía de la marca:', error);
-    alert('No se pudo eliminar la fotografía de Firebase. Inténtalo nuevamente.');
+    showAdminToast('No se pudo eliminar la fotografía de Firebase. Inténtalo nuevamente.', 'error');
   } finally {
     button.dataset.busy = 'false';
     button.disabled = false;
@@ -4000,8 +4345,8 @@ window.saveBrandEditor = async function() {
   const normalizedName = name.toLocaleLowerCase('es');
   const removedName = String(window.__brandEditorPhotoRemovedName || '').toLocaleLowerCase('es');
   if (removedName === normalizedName && !file) logo = '';
-  if (!name) { alert('Escribe el nombre de la marca.'); return; }
-  if (file && !file.type.startsWith('image/')) { alert('Selecciona un archivo de imagen válido.'); return; }
+  if (!name) { showAdminToast('Escribe el nombre de la marca.', 'warning'); return; }
+  if (file && !file.type.startsWith('image/')) { showAdminToast('Selecciona un archivo de imagen válido.', 'warning'); return; }
   button.dataset.busy = 'true'; button.disabled = true; button.textContent = 'Guardando marca...';
   try {
     if (file) {
@@ -4036,10 +4381,10 @@ window.saveBrandEditor = async function() {
     await setDoc(doc(db, 'catalogConfig', 'storefront'), { brandLogos: entries, brandCarouselSelection: nextSelection, brandBannerExcluded: excluded, assetVersion, updatedAt: new Date().toISOString() }, { merge: true });
     window.__brandEditorPhotoRemovedName = '';
     renderBrandAdminPreview(); renderBrandCarouselSelection(); window.closeBrandEditor();
-    alert(`La marca ${name} se guardó correctamente.`);
+    showAdminToast(`La marca ${name} se guardó correctamente.`, 'success');
   } catch (error) {
     console.error('No se pudo guardar la marca:', error);
-    alert(`No se pudo guardar la marca o subir su imagen: ${error?.message || 'error de Firebase.'}`);
+    showAdminToast(`No se pudo guardar la marca o subir su imagen: ${error?.message || 'error de Firebase.'}`, 'error');
   } finally {
     button.dataset.busy = 'false'; button.disabled = false; button.textContent = 'Guardar esta marca';
   }
@@ -4146,6 +4491,9 @@ function subscribeAdminStorefrontSettings() {
       ? Object.fromEntries(Object.entries(data.categoryLogos).filter(([k, v]) => k && typeof v === 'string' && isValidImageUrl(v)).map(([k, v]) => [String(k), v.trim()]))
       : {};
     window.AppState.categoryLogos = categoryLogos;
+    window.AppState.categoryOrder = Array.isArray(data.categoryOrder)
+      ? data.categoryOrder.map(k => String(k || '').trim()).filter(Boolean)
+      : [];
     renderBrandAdminPreview();
     renderBrandCarouselSelection();
     populateDayBannerSelector();
@@ -4186,7 +4534,7 @@ function bindProductFormFamilyControls() {
 
       const value = normalizeSubfamilyValue(nextName);
       if (!value) {
-        alert('La subfamilia no puede estar vacía.');
+        showAdminToast('La subfamilia no puede estar vacía.', 'warning');
         return;
       }
 
@@ -4196,7 +4544,7 @@ function bindProductFormFamilyControls() {
 
       const exists = (window.AppState.subfamilies[family] || []).some((item) => normalizeSubfamilyValue(item) === value);
       if (exists) {
-        alert('Esa subfamilia ya existe para esta familia.');
+        showAdminToast('Esa subfamilia ya existe para esta familia.', 'warning');
         return;
       }
 
@@ -4207,10 +4555,10 @@ function bindProductFormFamilyControls() {
         syncSubfamiliesFromProducts();
         updateInventorySubfamilyOptions();
         updateFormSubfamilies();
-        alert('Subfamilia agregada correctamente.');
+        showAdminToast('Subfamilia agregada correctamente.', 'success');
       } catch (err) {
         console.error('Error al insertar la subfamilia:', err);
-        alert('No se pudo agregar la subfamilia.');
+        showAdminToast('No se pudo agregar la subfamilia.', 'error');
       }
     });
     addSubfamilyBtn.dataset.boundAddSubfamily = 'true';
@@ -4344,13 +4692,20 @@ function collectAdminCategories() {
       if (!map.has(key)) map.set(key, { key, family, label, autoLogo: '' });
     }
   }
-  return [...map.values()].sort((a, b) => a.family.localeCompare(b.family, 'es') || a.label.localeCompare(b.label, 'es'));
+  const order = Array.isArray(window.AppState.categoryOrder) ? window.AppState.categoryOrder : [];
+  const orderIndex = new Map(order.map((k, idx) => [k, idx]));
+  return [...map.values()].sort((a, b) => {
+    const ia = orderIndex.has(a.key) ? orderIndex.get(a.key) : Number.POSITIVE_INFINITY;
+    const ib = orderIndex.has(b.key) ? orderIndex.get(b.key) : Number.POSITIVE_INFINITY;
+    if (ia !== ib) return ia - ib;
+    return a.family.localeCompare(b.family, 'es') || a.label.localeCompare(b.label, 'es');
+  });
 }
 
 async function persistCategoryLogos(nextMap, statusMessage) {
   if (!window.adminAccess?.require()) return;
   const status = document.getElementById('categoryLogoAdminStatus');
-  if (status) status.textContent = 'Guardando logo de categoría…';
+  if (status) status.textContent = 'Guardando cambios de categoría…';
   await setDoc(doc(db, 'catalogConfig', 'storefront'), {
     categoryLogos: nextMap,
     assetVersion: Date.now()
@@ -4358,6 +4713,103 @@ async function persistCategoryLogos(nextMap, statusMessage) {
   window.AppState.categoryLogos = { ...nextMap };
   renderCategoryLogosAdmin();
   if (status) status.textContent = statusMessage || 'Logo de categoría actualizado en la tienda.';
+  if (statusMessage) showAdminToast(statusMessage, 'success');
+}
+
+async function moveAdminCategoryOrder(itemKey, delta, scopedCategories) {
+  if (!window.adminAccess?.require()) return;
+  const list = Array.isArray(scopedCategories) ? scopedCategories : collectAdminCategories();
+  const idx = list.findIndex(item => item.key === itemKey);
+  const targetIdx = idx + delta;
+  if (idx < 0 || targetIdx < 0 || targetIdx >= list.length) return;
+
+  const fullList = collectAdminCategories().map(item => item.key);
+  const posA = fullList.indexOf(list[idx].key);
+  const posB = fullList.indexOf(list[targetIdx].key);
+  if (posA < 0 || posB < 0) return;
+  [fullList[posA], fullList[posB]] = [fullList[posB], fullList[posA]];
+
+  try {
+    await setDoc(doc(db, 'catalogConfig', 'storefront'), {
+      categoryOrder: fullList,
+      assetVersion: Date.now()
+    }, { merge: true });
+    window.AppState.categoryOrder = fullList;
+    renderCategoryLogosAdmin();
+    showAdminToast('Orden de categorías actualizado.', 'success');
+  } catch (error) {
+    console.error('No se pudo actualizar el orden de categorías:', error);
+    showAdminToast('No se pudo guardar el orden de categorías.', 'error');
+  }
+}
+
+async function renameAdminCategory(item) {
+  if (!window.adminAccess?.require()) return;
+  const entered = await window.showCustomInputModal({
+    title: 'Renombrar categoría',
+    message: `Escribe el nuevo nombre para «${item.label}» (${item.family}). Se actualizarán todos sus productos.`,
+    defaultValue: item.label,
+    confirmLabel: 'Renombrar'
+  });
+  if (entered === null) return;
+  const nextLabel = entered.trim().replace(/\s+/g, ' ');
+  if (!nextLabel) { showAdminToast('El nombre de la categoría no puede estar vacío.', 'warning'); return; }
+  if (nextLabel === item.label) return;
+
+  const oldKey = item.key;
+  const newKey = `${normalizeSearchValue(item.family)}|${normalizeSearchValue(nextLabel)}`;
+  const matchingProducts = (window.AppState.products || []).filter(p =>
+    normalizeSearchValue(p.family) === normalizeSearchValue(item.family) &&
+    normalizeSearchValue(typeof CrisHome?.category === 'function' ? CrisHome.category(p.subfamily) : p.subfamily) === normalizeSearchValue(item.label)
+  );
+  const status = document.getElementById('categoryLogoAdminStatus');
+  if (status) status.textContent = `Renombrando «${item.label}» a «${nextLabel}»…`;
+
+  try {
+    for (let i = 0; i < matchingProducts.length; i += 400) {
+      const batch = writeBatch(db);
+      matchingProducts.slice(i, i + 400).forEach(p => batch.update(doc(db, 'products', p.id), { subfamily: nextLabel }));
+      await batch.commit();
+    }
+
+    const nextSubfamilies = { ...(window.AppState.subfamilies || {}) };
+    if (Array.isArray(nextSubfamilies[item.family])) {
+      const replaced = nextSubfamilies[item.family].map(sub =>
+        normalizeSearchValue(sub) === normalizeSearchValue(item.label) ? nextLabel : sub
+      );
+      nextSubfamilies[item.family] = [...new Set(replaced)];
+    }
+
+    const nextLogos = { ...(window.AppState.categoryLogos || {}) };
+    if (nextLogos[oldKey] && !nextLogos[newKey]) nextLogos[newKey] = nextLogos[oldKey];
+    if (oldKey !== newKey) delete nextLogos[oldKey];
+
+    const nextOrder = (Array.isArray(window.AppState.categoryOrder) ? window.AppState.categoryOrder : [])
+      .map(k => (k === oldKey ? newKey : k));
+
+    await setDoc(doc(db, 'catalogConfig', 'storefront'), {
+      subfamilies: nextSubfamilies,
+      categoryLogos: nextLogos,
+      categoryOrder: [...new Set(nextOrder)],
+      assetVersion: Date.now()
+    }, { merge: true });
+
+    window.AppState.subfamilies = nextSubfamilies;
+    window.AppState.categoryLogos = nextLogos;
+    window.AppState.categoryOrder = [...new Set(nextOrder)];
+    await loadProducts();
+    updateInventorySubfamilyOptions();
+    updateFormSubfamilies();
+    renderCategoryLogosAdmin();
+    const msg = `Categoría «${item.label}» renombrada a «${nextLabel}» (${matchingProducts.length} productos actualizados).`;
+    if (status) status.textContent = msg;
+    showAdminToast(msg, 'success');
+  } catch (error) {
+    console.error('Error al renombrar categoría:', error);
+    const errMsg = `No se pudo renombrar la categoría: ${error?.message || 'error de Firebase.'}`;
+    if (status) status.textContent = errMsg;
+    showAdminToast(errMsg, 'error');
+  }
 }
 
 function renderCategoryLogosAdmin() {
@@ -4395,7 +4847,7 @@ function renderCategoryLogosAdmin() {
     grid.innerHTML = '<p class="text-xs text-gray-500 col-span-full">No se encontraron categorías con ese filtro.</p>';
     return;
   }
-  grid.replaceChildren(...categories.map(item => {
+  grid.replaceChildren(...categories.map((item, idx) => {
     const customUrl = isValidImageUrl(customMap[item.key]) ? customMap[item.key] : '';
     const autoLogoUri = getCategoryAutoLogoUri(item.label, item.family);
     const card = document.createElement('div');
@@ -4422,7 +4874,28 @@ function renderCategoryLogosAdmin() {
     badge.className = customUrl ? 'cris-cat-admin-badge is-custom' : 'cris-cat-admin-badge';
     badge.textContent = customUrl ? 'Logo personalizado' : 'Automático (generado)';
     meta.append(title, sub, badge);
-    top.append(circle, meta);
+
+    const orderControls = document.createElement('div');
+    orderControls.className = 'cris-cat-admin-order';
+    const upBtn = document.createElement('button');
+    upBtn.type = 'button';
+    upBtn.className = 'cris-cat-order-btn';
+    upBtn.textContent = '↑';
+    upBtn.title = 'Mover hacia arriba';
+    upBtn.setAttribute('aria-label', `Mover ${item.label} hacia arriba`);
+    upBtn.disabled = idx === 0;
+    upBtn.addEventListener('click', () => moveAdminCategoryOrder(item.key, -1, categories));
+    const downBtn = document.createElement('button');
+    downBtn.type = 'button';
+    downBtn.className = 'cris-cat-order-btn';
+    downBtn.textContent = '↓';
+    downBtn.title = 'Mover hacia abajo';
+    downBtn.setAttribute('aria-label', `Mover ${item.label} hacia abajo`);
+    downBtn.disabled = idx === categories.length - 1;
+    downBtn.addEventListener('click', () => moveAdminCategoryOrder(item.key, 1, categories));
+    orderControls.append(upBtn, downBtn);
+
+    top.append(circle, meta, orderControls);
 
     const actions = document.createElement('div');
     actions.className = 'cris-cat-admin-actions';
@@ -4443,7 +4916,9 @@ function renderCategoryLogosAdmin() {
         const nextMap = { ...(window.AppState.categoryLogos || {}), [item.key]: uploadedUrl };
         await persistCategoryLogos(nextMap, `Logo personalizado guardado para «${item.label}».`);
       } catch (error) {
-        if (status) status.textContent = `No se pudo subir el logo: ${error?.message || 'error inesperado'}`;
+        const msg = `No se pudo subir el logo: ${error?.message || 'error inesperado'}`;
+        if (status) status.textContent = msg;
+        showAdminToast(msg, 'error');
       } finally {
         uploadBtn.disabled = false;
       }
@@ -4461,24 +4936,33 @@ function renderCategoryLogosAdmin() {
     urlBtn.textContent = 'Pegar URL';
     urlBtn.addEventListener('click', async () => {
       if (!window.adminAccess?.require()) return;
-      const entered = window.prompt(`Pega la URL HTTPS del logo para «${item.label}»:`, customUrl || '');
+      const entered = await window.showCustomInputModal({
+        title: `Enlace del logo para «${item.label}»`,
+        message: 'Pega una URL HTTPS válida de la imagen.',
+        defaultValue: customUrl || '',
+        confirmLabel: 'Guardar logo'
+      });
       if (entered === null) return;
       const trimmed = entered.trim();
       if (!trimmed || !isValidImageUrl(trimmed)) {
-        const status = document.getElementById('categoryLogoAdminStatus');
-        if (status) status.textContent = 'Ingresa una URL HTTPS válida (https://...).';
+        showAdminToast('Ingresa una URL HTTPS válida (https://...).', 'warning');
         return;
       }
       try {
         const nextMap = { ...(window.AppState.categoryLogos || {}), [item.key]: trimmed };
         await persistCategoryLogos(nextMap, `Logo actualizado para «${item.label}».`);
       } catch (error) {
-        const status = document.getElementById('categoryLogoAdminStatus');
-        if (status) status.textContent = `No se pudo guardar: ${error?.message || 'error inesperado'}`;
+        showAdminToast(`No se pudo guardar: ${error?.message || 'error inesperado'}`, 'error');
       }
     });
 
-    actions.append(fileInput, uploadBtn, urlBtn);
+    const renameBtn = document.createElement('button');
+    renameBtn.type = 'button';
+    renameBtn.className = 'cris-cat-admin-btn';
+    renameBtn.textContent = 'Renombrar';
+    renameBtn.addEventListener('click', () => renameAdminCategory(item));
+
+    actions.append(fileInput, uploadBtn, urlBtn, renameBtn);
 
     if (customUrl) {
       const resetBtn = document.createElement('button');
@@ -4492,8 +4976,7 @@ function renderCategoryLogosAdmin() {
         try {
           await persistCategoryLogos(nextMap, `«${item.label}» volvió al logo automático.`);
         } catch (error) {
-          const status = document.getElementById('categoryLogoAdminStatus');
-          if (status) status.textContent = `No se pudo restablecer: ${error?.message || 'error inesperado'}`;
+          showAdminToast(`No se pudo restablecer: ${error?.message || 'error inesperado'}`, 'error');
         }
       });
       actions.appendChild(resetBtn);
@@ -4504,3 +4987,32 @@ function renderCategoryLogosAdmin() {
   }));
 }
 window.renderCategoryLogosAdmin = renderCategoryLogosAdmin;
+
+// Indicador de cambios sin guardar en la pestaña de Configuración
+let adminSettingsDirty = false;
+function setAdminSettingsDirty(dirty) {
+  adminSettingsDirty = Boolean(dirty);
+  const badge = document.getElementById('settingsUnsavedBadge');
+  const saveBtn = document.getElementById('saveSettingsBtn');
+  if (badge) badge.hidden = !adminSettingsDirty;
+  if (saveBtn) saveBtn.classList.toggle('has-unsaved', adminSettingsDirty);
+}
+window.setAdminSettingsDirty = setAdminSettingsDirty;
+const watchedSettingsSectionIds = ['settings-brand', 'settings-contact', 'settings-social', 'settings-footer'];
+watchedSettingsSectionIds.forEach(sectionId => {
+  const section = document.getElementById(sectionId);
+  if (!section) return;
+  section.addEventListener('input', () => setAdminSettingsDirty(true));
+  section.addEventListener('change', () => setAdminSettingsDirty(true));
+});
+['settingBrandMarqueeSpeed', 'settingBrandMarqueeAutoplay'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', () => setAdminSettingsDirty(true));
+  el.addEventListener('change', () => setAdminSettingsDirty(true));
+});
+window.addEventListener('beforeunload', event => {
+  if (!adminSettingsDirty) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
