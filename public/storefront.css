@@ -1,4 +1,10 @@
 #storeTopbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 31;
+  width: 100%;
   background-color: #131921;
   color: #ffffff;
 }
@@ -619,7 +625,7 @@
 }
 .brand-marquee { overflow: hidden; mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); }
 .brand-marquee-track { display: flex; width: max-content; animation: brandMarquee var(--brand-marquee-speed, 90s) linear infinite; }
-#storeHeader { position: fixed; top: 0; right: 0; left: 0; z-index: 30; width: 100%; }
+#storeHeader { position: fixed; top: var(--store-topbar-height, 34px); right: 0; left: 0; z-index: 30; width: 100%; }
 #storeHeaderSpacer { height: var(--store-header-spacer-height, var(--store-header-height, 175px)); flex: 0 0 var(--store-header-spacer-height, var(--store-header-height, 175px)); }
 @media (max-width: 639px) {
   #storeHeaderSpacer { height: var(--store-header-spacer-height, var(--store-header-height, 180px)); flex-basis: var(--store-header-spacer-height, var(--store-header-height, 180px)); }
@@ -1019,7 +1025,7 @@
 
 /* Cris premium storefront: apresentação visual, preserva a lógica do catálogo */
 :root { --cris-rose:#d81b67; --cris-rose-dark:#ad1457; --cris-soft:#fff4f9; --cris-ink:#241a30; }
-#storeHeader { background: rgba(255,255,255,.985); box-shadow: 0 4px 26px rgba(42,23,39,.045); border-bottom: 1px solid #f5e7ee; }
+#storeHeader { background: #ffffff; box-shadow: 0 4px 26px rgba(42,23,39,.06); border-bottom: 1px solid #f5e7ee; }
 #storeHeader .header-main-row { min-height: 98px; }
 #storeHeader #hamburgerMenuBtn { width: 46px; height: 46px; background:#fff; border:1px solid #f2e9ef; color:#334155; box-shadow:0 6px 18px rgba(33,23,38,.07); }
 #storeHeader .brand-logo-link { width:min(100%, 330px); max-width:330px; height:82px; }
@@ -2039,4 +2045,19 @@ img, svg, video, canvas, iframe { max-width: 100%; }
   .cris-store-toast {
     transition: none;
   }
+}
+
+.brand-marquee-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+  color: #9d174d;
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  border: 1px solid #f9a8d4;
 }

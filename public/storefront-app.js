@@ -255,7 +255,8 @@ function syncStoreLogoImages() {
 function renderFooter() {
   const cfg = window.AppState.footer || {};
   const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value || ''; };
-  setText('footerDescription', cfg.description); setText('footerLocation', cfg.location); setText('footerPhone', cfg.phone); setText('footerYear', new Date().getFullYear());
+  const cleanLocation = String(cfg.location || '').replace(/,?\s*\by\s+y\b/gi, ' y').replace(/\s{2,}/g, ' ').trim();
+  setText('footerDescription', cfg.description); setText('footerLocation', cleanLocation); setText('footerPhone', cfg.phone); setText('footerYear', new Date().getFullYear());
   syncStoreLogoImages();
   const phone = document.getElementById('footerPhone'); if (phone) phone.href = `tel:${String(cfg.phone || '').replace(/[^+\d]/g, '')}`;
   [['footerAboutLink','./nosotros.html'],['footerContactLink','./contacto.html'],['footerPrivacyLink','./politicas.html']].forEach(([id,url]) => { const el = document.getElementById(id); if (el) el.href = url; });
@@ -402,7 +403,9 @@ function renderBrandMarquee() {
         console.warn('No se pudo actualizar la versión de caché del logo de marca:', error);
       }
     }
-    return `<button type="button" data-brand="${encodeURIComponent(item.name)}" aria-pressed="${active}"${accessibility} title="${active ? 'Quitar filtro de ' : 'Ver productos de '}${escapeHtml(item.name)}" class="brand-marquee-item ${active ? 'is-active' : ''}"><span class="brand-marquee-icon">${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="" loading="lazy">` : '<i class="fa-solid fa-tags text-xl text-brand-500" aria-hidden="true"></i>'}</span><span class="brand-marquee-label">${escapeHtml(item.name)}</span><span class="brand-marquee-active-bar" aria-hidden="true"></span></button>`;
+    const brandWords = String(item.name || '').trim().split(/\s+/).filter(Boolean);
+    const brandMonogram = (brandWords.length >= 2 ? brandWords[0][0] + brandWords[1][0] : String(item.name || '').trim().slice(0, 2)).toUpperCase() || '★';
+    return `<button type="button" data-brand="${encodeURIComponent(item.name)}" aria-pressed="${active}"${accessibility} title="${active ? 'Quitar filtro de ' : 'Ver productos de '}${escapeHtml(item.name)}" class="brand-marquee-item ${active ? 'is-active' : ''}"><span class="brand-marquee-icon">${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="" loading="lazy">` : `<span class="brand-marquee-monogram" aria-hidden="true">${escapeHtml(brandMonogram)}</span>`}</span><span class="brand-marquee-label">${escapeHtml(item.name)}</span><span class="brand-marquee-active-bar" aria-hidden="true"></span></button>`;
   };
   const firstSet = brands.map(item => renderItem(item, 0)).join('');
   track.innerHTML = firstSet;
@@ -682,7 +685,7 @@ function renderCatalog() {
           <div class="min-w-0">
             <span class="text-[10px] font-bold tracking-wider text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(CrisHome.category(p.subfamily || 'General'))}</span>
             ${p.brand ? `<span class="cris-card-brand">${escapeHtml(p.brand)}</span>` : ''}
-            <h3 class="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 mt-1 min-h-[2.5em]">${escapeHtml(p.name)}</h3>
+            <h3 class="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 mt-1 min-h-[2.5em]"><button type="button" data-open-product="${escapeHtml(p.id)}" class="text-left hover:text-brand-700 focus-visible:outline-none focus-visible:underline cursor-pointer">${escapeHtml(p.name)}</button></h3>
           </div>
         </div>
         <div class="mt-4 pt-2 border-t flex items-center justify-between gap-2">
@@ -1210,7 +1213,7 @@ function animateProductToCart(productId, sourceElement) {
   const sourceImage = relatedImage || (sourceElement?.closest('#productDetailModal')
     ? document.getElementById('productDetailMainImage')
     : sourceElement?.closest('[data-product-card-slider]')?.querySelector('.cris-product-photo')
-      || Array.from(document.querySelectorAll('#mainProductsGrid [data-open-product]')).find(image => image.dataset.openProduct === productId));
+      || Array.from(document.querySelectorAll('#mainProductsGrid img[data-open-product]')).find(image => image.dataset.openProduct === productId));
   const cartButton = document.getElementById('cartBtn');
   if (!sourceImage || !cartButton || !sourceImage.getBoundingClientRect().width) return;
 

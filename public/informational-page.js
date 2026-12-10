@@ -62,7 +62,8 @@ function renderContact() {
   if (status) status.textContent = '';
   setText('storeDescription', settings.description);
   setText('storeDescriptionFooter', settings.description);
-  setText('storeAddress', settings.location);
+  const cleanLocation = String(settings.location || '').replace(/,?\s*\by\s+y\b/gi, ' y').replace(/\s{2,}/g, ' ').trim();
+  setText('storeAddress', cleanLocation);
   setText('storeHours', settings.hours || 'Consulta nuestros horarios de atención por WhatsApp.');
   setText('storePhoneList', settings.phones.join(' · '));
   const primaryPhone = settings.phones[0] || settings.phone;
