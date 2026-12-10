@@ -188,6 +188,7 @@ test('Admin ofrece edición masiva, edición inline de precio/stock, gestor de c
   assert.match(adminHtml, /correo y contraseña o cuenta Google autorizada/);
   assert.doesNotMatch(adminHtml, /id="cartDrawer"/);
   assert.doesNotMatch(adminHtml, /id="productDetailModal"/);
+  assert.match(adminJs, /function updateCheckoutButton\(\) \{\s*const checkbox = document\.getElementById\('orderPolicyCheckbox'\);\s*const button = document\.getElementById\('checkoutSubmitBtn'\);\s*if \(!checkbox \|\| !button\) return;/);
 });
 
 test('Editor de productos y variantes en Admin incluye barra inteligente, creación masiva por fotos/texto y tarjetas colapsables', () => {

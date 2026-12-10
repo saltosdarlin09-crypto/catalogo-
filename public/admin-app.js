@@ -2211,6 +2211,7 @@ window.openProductModal = function(productId) {
   const galleryEl = document.getElementById('productDetailGallery');
   const modal = document.getElementById('productDetailModal');
   const addBtn = document.getElementById('productDetailAddBtn');
+  if (!mainImage || !modal || !nameEl) return;
 
   const images = (Array.isArray(product.images) && product.images.length ? product.images : [product.image]).map(resolveProductImage);
   let activeImage = images[0] || DEFAULT_PRODUCT_IMAGE;
@@ -2250,13 +2251,15 @@ window.openProductModal = function(productId) {
 
 window.closeProductModal = function() {
   const modal = document.getElementById('productDetailModal');
+  if (!modal) return;
   modal.classList.add('hidden');
   modal.classList.remove('flex');
-  document.getElementById('productDetailMainImage').classList.remove('scale-150');
+  document.getElementById('productDetailMainImage')?.classList.remove('scale-150');
 };
 
 window.toggleProductZoom = function() {
   const img = document.getElementById('productDetailMainImage');
+  if (!img) return;
   img.classList.toggle('scale-150');
 };
 
@@ -2264,7 +2267,7 @@ window.openProductImageViewer = function() {
   const sourceImage = document.getElementById('productDetailMainImage');
   const viewer = document.getElementById('productImageViewer');
   const viewerImage = document.getElementById('productImageViewerImage');
-  if (!sourceImage.src) return;
+  if (!sourceImage?.src || !viewer || !viewerImage) return;
 
   viewerImage.src = sourceImage.src;
   viewerImage.alt = sourceImage.alt;
@@ -2274,6 +2277,7 @@ window.openProductImageViewer = function() {
 
 window.closeProductImageViewer = function() {
   const viewer = document.getElementById('productImageViewer');
+  if (!viewer) return;
   viewer.classList.add('hidden');
   viewer.classList.remove('flex');
 };
@@ -2374,6 +2378,7 @@ window.renderCartDrawerItems = function() {
 function updateCheckoutButton() {
   const checkbox = document.getElementById('orderPolicyCheckbox');
   const button = document.getElementById('checkoutSubmitBtn');
+  if (!checkbox || !button) return;
   const canCheckout = checkbox.checked && window.AppState.cart.length > 0;
   const url = buildWhatsAppUrl(STORE_WHATSAPP_PHONE, 'Hola, quiero hacer mi pedido');
 
@@ -4138,6 +4143,7 @@ window.saveAdminSettings = async function() {
 
 window.toggleCartDrawer = function(show) {
   const drawer = document.getElementById('cartDrawer');
+  if (!drawer) return;
   if (show) {
     drawer.classList.remove('hidden');
     drawer.classList.add('flex');
