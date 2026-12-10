@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const index = readStorefrontSource();
 const admin = readAdminSource();
 const rules = fs.readFileSync('firestore.rules', 'utf8');
-test('el encabezado contiene redes sociales', () => { assert.match(index,/id="headerSocialLinks"/); assert.match(index,/renderSocialAnchors\(social, true\)/); });
+test('el pie contiene redes sociales y sin barra superior negra', () => { assert.match(index,/id="footerSocialLinks"/); assert.match(index,/renderSocialAnchors\(social, true\)/); assert.doesNotMatch(index,/id="storeTopbar"|id="headerSocialLinks"/); });
 test('las fotos que fallan usan una imagen de respaldo', () => { assert.match(index,/window\.handleProductImageError/); assert.match(index,/DEFAULT_PRODUCT_IMAGE/); });
 test('la sección nuevos ingresos tiene renderizador', () => { assert.match(index,/function renderNewArrivals\(\)/); });
 test('el catálogo presenta familias accesibles', () => { assert.match(index,/aria-current=/); assert.match(index,/function renderFamilyNavigation\(\)/); });

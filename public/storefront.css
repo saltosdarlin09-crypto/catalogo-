@@ -1,13 +1,3 @@
-#storeTopbar {
-  position: fixed;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 31;
-  width: 100%;
-  background-color: #131921;
-  color: #ffffff;
-}
 #storeHeader {
   background-color: #ffffff;
 }
@@ -503,24 +493,6 @@
   height: auto;
   object-fit: contain;
 }
-.header-topbar-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-.header-topbar-links {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-  overflow-x: auto;
-  white-space: nowrap;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.header-topbar-links::-webkit-scrollbar { display: none; }
-.header-topbar-message { white-space: nowrap; flex-shrink: 0; }
 .header-search-wrap { display: block; width: 100%; max-width: 32rem; min-width: 0; }
 .product-card-slider-track { display: flex; width: 100%; height: 100%; }
 .product-card-slider-slide {
@@ -603,11 +575,6 @@
   #hamburgerMenuBtn { display: flex; }
   .brand-logo-link { max-width: 210px; }
 }
-@media (max-width: 767px) {
-  .header-topbar-row { gap: 0.5rem; }
-  .header-topbar-links { gap: 0.5rem; }
-  .header-topbar-message { display: none; }
-}
 @media (max-width: 639px) {
   .header-main-row {
     display: grid;
@@ -625,7 +592,7 @@
 }
 .brand-marquee { overflow: hidden; mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); }
 .brand-marquee-track { display: flex; width: max-content; animation: brandMarquee var(--brand-marquee-speed, 90s) linear infinite; }
-#storeHeader { position: fixed; top: var(--store-topbar-height, 34px); right: 0; left: 0; z-index: 30; width: 100%; }
+#storeHeader { position: fixed; top: 0; right: 0; left: 0; z-index: 30; width: 100%; }
 #storeHeaderSpacer { height: var(--store-header-spacer-height, var(--store-header-height, 175px)); flex: 0 0 var(--store-header-spacer-height, var(--store-header-height, 175px)); }
 @media (max-width: 639px) {
   #storeHeaderSpacer { height: var(--store-header-spacer-height, var(--store-header-height, 180px)); flex-basis: var(--store-header-spacer-height, var(--store-header-height, 180px)); }

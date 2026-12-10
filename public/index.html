@@ -177,18 +177,6 @@
     })();
   </script>
 
-  <div id="storeTopbar" class="bg-gray-900 text-white text-[11px] sm:text-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="header-topbar-row py-2">
-        <div class="header-topbar-links">
-          <span class="font-semibold uppercase tracking-[0.2em] text-gray-300">Síguenos</span>
-          <div id="headerSocialLinks" class="header-topbar-links" role="group" aria-label="Redes sociales"></div>
-        </div>
-        <div class="header-topbar-message hidden sm:inline text-gray-300">Envíos seguros • Pago por WhatsApp</div>
-      </div>
-    </div>
-  </div>
-
   <!-- HEADER PÚBLICO -->
   <header id="storeHeader" class="bg-white border-b border-gray-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -253,23 +241,19 @@
     // El espaciador anterior nunca recibía una altura y dejaba el banner oculto.
     (function syncHeaderSpace() {
       const header = document.getElementById('storeHeader');
-      const topbar = document.getElementById('storeTopbar');
       const spacer = document.getElementById('storeHeaderSpacer');
       if (!header || !spacer) return;
       const update = () => {
-        const topbarHeight = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 0;
-        document.documentElement.style.setProperty('--store-topbar-height', topbarHeight + 'px');
         const height = Math.ceil(header.getBoundingClientRect().height);
         if (height > 0) {
           document.documentElement.style.setProperty('--store-header-height', height + 'px');
-          document.documentElement.style.setProperty('--store-header-spacer-height', (height + topbarHeight) + 'px');
+          document.documentElement.style.setProperty('--store-header-spacer-height', height + 'px');
         }
       };
       update();
       if (typeof ResizeObserver !== 'undefined') {
         const observer = new ResizeObserver(update);
         observer.observe(header);
-        if (topbar) observer.observe(topbar);
       } else {
         window.addEventListener('resize', update, { passive: true });
       }
