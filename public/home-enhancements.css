@@ -158,6 +158,14 @@
   border-color: #f472b6;
   box-shadow: 0 10px 22px rgba(190, 24, 93, 0.13);
 }
+#homeCategories .cris-category-list button.cris-cat-card.is-active {
+  border-color: #db2777;
+  background: #fff5fa;
+  box-shadow: 0 0 0 2px rgba(219, 39, 119, 0.2), 0 8px 18px rgba(190, 24, 93, 0.14);
+}
+#homeCategories .cris-category-list button.cris-cat-card.is-active .cris-cat-title {
+  color: #be185d;
+}
 #homeCategories .cris-category-list button.cris-cat-card:focus-visible {
   outline: 2px solid #be185d;
   outline-offset: 2px;

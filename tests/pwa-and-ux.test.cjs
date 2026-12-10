@@ -101,7 +101,8 @@ test('Explora por categoría muestra tarjetas compactas estáticas en una línea
   const css = read('home-enhancements.css');
   assert.match(html, /id="homeCategoriesPrev"/);
   assert.match(html, /id="homeCategoriesNext"/);
-  assert.match(storefront, /b\.className='cris-cat-card'/);
+  assert.match(storefront, /b\.className=isActive \? 'cris-cat-card is-active' : 'cris-cat-card'/);
+  assert.match(storefront, /if\(activeFamilyKey && normalizeBrandKey\(p\.family\)!==activeFamilyKey\)continue;/);
   assert.match(storefront, /circle\.className='cris-cat-circle'/);
   assert.match(storefront, /title\.className='cris-cat-title'/);
   assert.doesNotMatch(storefront, /homeCategoryRaf/);

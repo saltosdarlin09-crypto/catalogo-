@@ -865,21 +865,35 @@ function renderHomeOffers(){const c=CrisHome.settings(window.AppState.homeDesign
 function renderHomeCategories(){
   const section=document.getElementById('homeCategories'),track=document.getElementById('homeCategoryTrack');
   if(!section||!track)return;
+  const activeFamily = String(window.AppState.currentFamily || 'all');
+  const activeFamilyKey = activeFamily !== 'all' ? normalizeBrandKey(activeFamily) : '';
+  const activeSubKey = window.AppState.currentSubfamily && window.AppState.currentSubfamily !== 'all'
+    ? normalizeBrandKey(window.AppState.currentSubfamily) : '';
   const map=new Map();
   for(const p of window.AppState.products||[]){
     const label=CrisHome.category(p.subfamily);
     if(!label||!homeEligible(p))continue;
+    if(activeFamilyKey && normalizeBrandKey(p.family)!==activeFamilyKey)continue;
     const key=normalizeBrandKey(p.family)+'|'+normalizeBrandKey(label);
     if(!map.has(key))map.set(key,{p,label});
   }
   const entries=[...map.values()];
   section.hidden=window.AppState.inventoryLoaded?!map.size:false;
-  if(!entries.length){ track.replaceChildren(); return; }
+  const prevBtn = document.getElementById('homeCategoriesPrev');
+  const nextBtn = document.getElementById('homeCategoriesNext');
+  if(!entries.length){
+    track.replaceChildren();
+    if (prevBtn) prevBtn.hidden = true;
+    if (nextBtn) nextBtn.hidden = true;
+    return;
+  }
   let draggedRecently = false;
   const buildCard = ({p,label}) => {
+    const isActive = Boolean(activeSubKey && normalizeBrandKey(p.subfamily) === activeSubKey && (!activeFamilyKey || normalizeBrandKey(p.family) === activeFamilyKey));
     const b=document.createElement('button');
     b.type='button';
-    b.className='cris-cat-card';
+    b.className=isActive ? 'cris-cat-card is-active' : 'cris-cat-card';
+    b.setAttribute('aria-pressed', String(isActive));
     const circle=document.createElement('span');
     circle.className='cris-cat-circle';
     const img=document.createElement('img');
@@ -896,17 +910,34 @@ function renderHomeCategories(){
     b.append(circle,title);
     b.onclick=()=>{
       if (draggedRecently) return;
+      if (isActive) {
+        window.AppState.currentSubfamily = 'all';
+        renderCatalog();
+        renderHomeCategories();
+        return;
+      }
       setMainFamily(p.family);
       window.AppState.currentSubfamily=p.subfamily;
       window.AppState.searchQuery='';
       const input=document.getElementById('searchInput');
       if(input)input.value='';
       renderCatalog();
+      renderHomeCategories();
       document.getElementById('catalogSection').scrollIntoView({block:'start'});
     };
     return b;
   };
   track.replaceChildren(...entries.map(item => buildCard(item)));
+  if (track.dataset.familyKey !== activeFamilyKey) {
+    track.dataset.familyKey = activeFamilyKey;
+    track.scrollLeft = 0;
+  }
+  const syncArrows = () => {
+    const canScroll = track.scrollWidth > track.clientWidth + 4;
+    if (prevBtn) prevBtn.hidden = !canScroll;
+    if (nextBtn) nextBtn.hidden = !canScroll;
+  };
+  requestAnimationFrame(syncArrows);
   let dragging = false;
   let startX = 0;
   let startScroll = 0;
@@ -941,8 +972,6 @@ function renderHomeCategories(){
     const cardW = (track.firstElementChild?.getBoundingClientRect().width || 124) + 12;
     track.scrollBy({ left: dir * cardW * 2, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' });
   };
-  const prevBtn = document.getElementById('homeCategoriesPrev');
-  const nextBtn = document.getElementById('homeCategoriesNext');
   if (prevBtn) prevBtn.onclick = () => stepBy(-1);
   if (nextBtn) nextBtn.onclick = () => stepBy(1);
 }
@@ -1559,6 +1588,7 @@ window.setMainFamily = function(fam) {
   window.AppState.currentBrand = 'all';
   renderCatalog();
   renderFamilyNavigation();
+  renderHomeCategories();
 };
 
 window.toggleCartDrawer = function(show) {
