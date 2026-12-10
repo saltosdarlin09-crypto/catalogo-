@@ -86,3 +86,11 @@ test('el carrusel de marcas no muestra texto debajo de las tarjetas para ninguna
   assert.doesNotMatch(storefront, /class="brand-marquee-label"/);
   assert.match(storefront, /data-brand="\$\{encodeURIComponent\(item\.name\)\}" aria-label="\$\{escapeHtml\(item\.name\)\}"/);
 });
+
+test('si varios tonos comparten una misma muestra genérica, cada círculo usa la foto propia del tono', () => {
+  const storefront = read('storefront-app.js');
+  const variantsJs = read('product-variants.js');
+  assert.match(storefront, /const swatchImageCounts = new Map\(\);/);
+  assert.match(storefront, /swatchRepeatedAcrossTones/);
+  assert.match(variantsJs, /repeatedSwatch/);
+});

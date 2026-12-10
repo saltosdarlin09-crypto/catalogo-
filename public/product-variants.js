@@ -307,12 +307,16 @@
       function refreshSwatchPreview() {
         const dot = get('[data-variant-preview]');
         dot.style.backgroundColor = get('[data-variant-hex]').value || '#CCCCCC';
-        // Sin imagen propia del círculo, se usa la primera foto del tono (igual que en la tienda).
+        // Sin imagen propia del círculo (o si repite una muestra genérica compartida entre tonos),
+        // se usa la primera foto subida del mismo tono (igual que en la tienda).
         const firstPhoto = galleryItems[0];
         const firstPhotoUrl = firstPhoto?.kind === 'pending' && String(firstPhoto.previewUrl || '').startsWith('blob:')
           ? firstPhoto.previewUrl : safeImageUrl(imageUrl(firstPhoto?.reference));
+        const currentSwatch = safeImageUrl(variant.swatchImage);
+        const repeatedSwatch = Boolean(currentSwatch && firstPhotoUrl &&
+          Array.from(list.querySelectorAll('.variant-editor-row')).filter(other => safeImageUrl(other.variantOriginal?.swatchImage) === currentSwatch).length > 1);
         const image = swatchPreviewUrl.startsWith('blob:')
-          ? swatchPreviewUrl : (safeImageUrl(variant.swatchImage) || firstPhotoUrl);
+          ? swatchPreviewUrl : ((!repeatedSwatch && currentSwatch) || firstPhotoUrl);
         dot.style.backgroundImage = image ? `url("${image.replace(/["\\\n\r]/g, character => encodeURIComponent(character))}")` : '';
       }
       function renderGallery() {

@@ -1007,6 +1007,11 @@ window.openProductModal = function(productId) {
   const variantPhotoCount=document.getElementById('productDetailVariantPhotoCount');
   variantPhotoCount.hidden=true;
   variantPhotoCount.textContent='';
+  const swatchImageCounts = new Map();
+  variants.forEach(item => {
+    const sw = String(item?.swatchImage || '').trim();
+    if (sw && isValidImageUrl(sw)) swatchImageCounts.set(sw, (swatchImageCounts.get(sw) || 0) + 1);
+  });
   variants.forEach(variant => {
     const btn=document.createElement('button'); btn.type='button'; btn.className='product-variant-swatch has-name';
     const soldOut = Number(product.stock) <= 0 || (variant.stock !== undefined && variant.stock !== null && variant.stock !== '' && Number(variant.stock) <= 0);
@@ -1018,9 +1023,19 @@ window.openProductModal = function(productId) {
     const face=document.createElement('span');
     face.className='product-variant-swatch-face';
     face.style.backgroundColor=variant.hasHex ? variant.hex : '#E5E7EB';
-    // Imagen del círculo: la propia del tono o, si no tiene, su primera foto (captura automática).
-    const swatchSource = [variant.swatchImage, ...(window.getProductVariantImageUrls?.(variant) || [])]
-      .find(src => src && isValidImageUrl(src));
+    // Imagen del círculo: propia del tono; si no tiene o repite la misma muestra genérica
+    // en varios tonos, usa automáticamente la foto subida de ese mismo tono.
+    const ownVariantPhotos = window.getProductVariantImageUrls?.(variant) || [];
+    const hasOwnPhoto = ownVariantPhotos.some(src => src && isValidImageUrl(src));
+    const swatchRepeatedAcrossTones = Boolean(
+      variant.swatchImage &&
+      (swatchImageCounts.get(String(variant.swatchImage).trim()) || 0) > 1 &&
+      hasOwnPhoto
+    );
+    const swatchCandidates = swatchRepeatedAcrossTones
+      ? ownVariantPhotos
+      : [variant.swatchImage, ...(window.getProductVariantImageUrls?.(variant) || [])];
+    const swatchSource = swatchCandidates.find(src => src && isValidImageUrl(src));
     if (swatchSource) {
       const swatchImage=document.createElement('img');
       swatchImage.src=fastPhotoUrl(swatchSource,160);
