@@ -3588,6 +3588,7 @@ window.openAdminSection = function(tab, sectionId) {
   }
   if (tab === 'settings') {
     document.querySelectorAll('#adminTabSettings .settings-card').forEach(card => card.classList.toggle('hidden', card.id !== sectionId));
+    if (sectionId === 'settings-categories') renderCategoryLogosAdmin();
   }
   window.requestAnimationFrame(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 };
@@ -4363,9 +4364,35 @@ function renderCategoryLogosAdmin() {
   const grid = document.getElementById('categoryLogoAdminGrid');
   if (!grid) return;
   const customMap = window.AppState.categoryLogos && typeof window.AppState.categoryLogos === 'object' ? window.AppState.categoryLogos : {};
-  const categories = collectAdminCategories();
+  const allCategories = collectAdminCategories();
+  const familySelect = document.getElementById('categoryLogoFamilyFilter');
+  const searchInput = document.getElementById('categoryLogoSearchInput');
+  if (familySelect) {
+    const previous = familySelect.value || 'all';
+    const families = [...new Set(allCategories.map(item => item.family))].sort((a, b) => a.localeCompare(b, 'es'));
+    familySelect.replaceChildren(
+      new Option('Todas las familias', 'all'),
+      ...families.map(f => new Option(f, f))
+    );
+    familySelect.value = families.includes(previous) ? previous : 'all';
+    if (!familySelect.dataset.bound) {
+      familySelect.dataset.bound = 'true';
+      familySelect.addEventListener('change', renderCategoryLogosAdmin);
+    }
+  }
+  if (searchInput && !searchInput.dataset.bound) {
+    searchInput.dataset.bound = 'true';
+    searchInput.addEventListener('input', renderCategoryLogosAdmin);
+  }
+  const chosenFamily = familySelect?.value || 'all';
+  const query = normalizeSearchValue(searchInput?.value || '');
+  const categories = allCategories.filter(item => {
+    if (chosenFamily !== 'all' && item.family !== chosenFamily) return false;
+    if (query && !normalizeSearchValue(`${item.label} ${item.family}`).includes(query)) return false;
+    return true;
+  });
   if (!categories.length) {
-    grid.innerHTML = '<p class="text-xs text-gray-500 col-span-full">Aún no hay categorías cargadas en el inventario.</p>';
+    grid.innerHTML = '<p class="text-xs text-gray-500 col-span-full">No se encontraron categorías con ese filtro.</p>';
     return;
   }
   grid.replaceChildren(...categories.map(item => {
