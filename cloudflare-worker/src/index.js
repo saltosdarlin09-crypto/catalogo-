@@ -73,9 +73,10 @@ async function verifyFirebaseAdminToken(token, projectId) {
     throw new Error('El token de Firebase no es válido o ha expirado.');
   }
   const customAdmin = claims.admin === true;
-  const configuredGoogleAdmin = String(claims.email || '').toLowerCase() === ADMIN_EMAIL &&
-    claims.email_verified === true && claims.firebase?.sign_in_provider === 'google.com';
-  if (!customAdmin && !configuredGoogleAdmin) {
+  const provider = claims.firebase?.sign_in_provider;
+  const configuredAdmin = String(claims.email || '').toLowerCase() === ADMIN_EMAIL &&
+    claims.email_verified === true && (provider === 'google.com' || provider === 'password');
+  if (!customAdmin && !configuredAdmin) {
     const error = new Error('La cuenta no tiene permisos de administrador.');
     error.status = 403;
     throw error;

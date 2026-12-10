@@ -176,3 +176,30 @@ test('rechaza una cuenta Firebase no autorizada antes de consultar Firestore', a
   assert.equal(response.status, 403);
   assert.equal(calls.some(call => call.url.includes('firestore.googleapis.com')), false);
 });
+
+test('permite cuenta administrativa verificada con correo y contraseña y rechaza sin verificar', async () => {
+  mockFirestoreAndCloudinary();
+  const verifiedReq = new Request('https://worker.example/delete', {
+    method: 'POST',
+    headers: {
+      Origin: ORIGIN,
+      Authorization: `Bearer ${tokenFor({ firebase: { sign_in_provider: 'password' }, email_verified: true })}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ productId: 'product-1', imageUrl: IMAGE_URL })
+  });
+  const okRes = await worker.fetch(verifiedReq, env);
+  assert.equal(okRes.status, 200);
+
+  const unverifiedReq = new Request('https://worker.example/delete', {
+    method: 'POST',
+    headers: {
+      Origin: ORIGIN,
+      Authorization: `Bearer ${tokenFor({ firebase: { sign_in_provider: 'password' }, email_verified: false })}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ productId: 'product-1', imageUrl: IMAGE_URL })
+  });
+  const deniedRes = await worker.fetch(unverifiedReq, env);
+  assert.equal(deniedRes.status, 403);
+});

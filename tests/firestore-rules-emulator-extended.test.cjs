@@ -36,6 +36,8 @@ test('reglas de Firestore en el emulador: catálogo, inventario, administración
   const adminByEmail = env.authenticatedContext('admin-google', { email: ADMIN_EMAIL, email_verified: true, firebase: { sign_in_provider: 'google.com' } }).firestore();
   const adminByClaim = env.authenticatedContext('admin-claim', { admin: true }).firestore();
   const unverified = env.authenticatedContext('sin-verificar', { email: ADMIN_EMAIL, email_verified: false, firebase: { sign_in_provider: 'google.com' } }).firestore();
+  const unverifiedPassword = env.authenticatedContext('clave-sin-verificar', { email: ADMIN_EMAIL, email_verified: false, firebase: { sign_in_provider: 'password' } }).firestore();
+  const customerPassword = env.authenticatedContext('cliente-clave', { email: 'cliente@example.com', email_verified: true, firebase: { sign_in_provider: 'password' } }).firestore();
   const passwordLogin = env.authenticatedContext('con-clave', { email: ADMIN_EMAIL, email_verified: true, firebase: { sign_in_provider: 'password' } }).firestore();
 
   // 1. Lectura pública del catálogo, incluida la consulta optimizada de la tienda.
@@ -45,7 +47,7 @@ test('reglas de Firestore en el emulador: catálogo, inventario, administración
   await assertSucceeds(anon.collection('configuracion').doc('tienda').get());
 
   // 2. Nadie sin permisos administrativos modifica precios, inventario, productos ni configuración.
-  for (const db of [anon, customer, unverified, passwordLogin]) {
+  for (const db of [anon, customer, unverified, unverifiedPassword, customerPassword]) {
     await assertFails(db.collection('products').doc('p1').update({ price: 0 }));
     await assertFails(db.collection('products').doc('p1').update({ stock: 999 }));
     await assertFails(db.collection('products').doc('p1').update({ images: [] }));
@@ -59,8 +61,8 @@ test('reglas de Firestore en el emulador: catálogo, inventario, administración
     await assertFails(db.collection('orderRequests').get());
   }
 
-  // 3. Autorización administrativa real: claim admin o correo autorizado verificado con Google.
-  for (const db of [adminByEmail, adminByClaim]) {
+  // 3. Autorización administrativa real: claim admin o correo autorizado verificado (Google o correo/contraseña).
+  for (const db of [adminByEmail, passwordLogin, adminByClaim]) {
     await assertSucceeds(db.collection('products').doc('p1').update({ stock: 3 }));
     await assertSucceeds(db.collection('catalogConfig').doc('storefront').set({ storeName: 'CRIS' }, { merge: true }));
     await assertSucceeds(db.collection('orders').doc('o1').get());
