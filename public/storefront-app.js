@@ -405,7 +405,7 @@ function renderBrandMarquee() {
     }
     const brandWords = String(item.name || '').trim().split(/\s+/).filter(Boolean);
     const brandMonogram = (brandWords.length >= 2 ? brandWords[0][0] + brandWords[1][0] : String(item.name || '').trim().slice(0, 2)).toUpperCase() || '★';
-    return `<button type="button" data-brand="${encodeURIComponent(item.name)}" aria-pressed="${active}"${accessibility} title="${active ? 'Quitar filtro de ' : 'Ver productos de '}${escapeHtml(item.name)}" class="brand-marquee-item ${active ? 'is-active' : ''}"><span class="brand-marquee-icon">${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="" loading="lazy">` : `<span class="brand-marquee-monogram" aria-hidden="true">${escapeHtml(brandMonogram)}</span>`}</span><span class="brand-marquee-label">${escapeHtml(item.name)}</span><span class="brand-marquee-active-bar" aria-hidden="true"></span></button>`;
+    return `<button type="button" data-brand="${encodeURIComponent(item.name)}" aria-label="${escapeHtml(item.name)}" aria-pressed="${active}"${accessibility} title="${active ? 'Quitar filtro de ' : 'Ver productos de '}${escapeHtml(item.name)}" class="brand-marquee-item ${active ? 'is-active' : ''}"><span class="brand-marquee-icon">${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="" loading="lazy">` : `<span class="brand-marquee-monogram" aria-hidden="true">${escapeHtml(brandMonogram)}</span>`}</span><span class="brand-marquee-active-bar" aria-hidden="true"></span></button>`;
   };
   const firstSet = brands.map(item => renderItem(item, 0)).join('');
   track.innerHTML = firstSet;

@@ -78,3 +78,11 @@ test('el banner principal llena el ancho completo respetando la proporción sin 
   assert.match(css, /#dailyProductsSection \.premium-hero-slide\{[^}]*height:auto!important/);
   assert.match(css, /#dailyProductsSection \.premium-hero-image\{[^}]*width:100%!important;height:auto!important;[^}]*object-fit:contain!important/);
 });
+
+test('el carrusel de marcas no muestra texto debajo de las tarjetas para ninguna marca', () => {
+  const css = read('storefront.css');
+  const storefront = read('storefront-app.js');
+  assert.match(css, /#subfamilyBar \.brand-marquee-label \{ display: none !important; \}/);
+  assert.doesNotMatch(storefront, /class="brand-marquee-label"/);
+  assert.match(storefront, /data-brand="\$\{encodeURIComponent\(item\.name\)\}" aria-label="\$\{escapeHtml\(item\.name\)\}"/);
+});

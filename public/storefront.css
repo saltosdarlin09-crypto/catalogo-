@@ -1242,15 +1242,9 @@
   padding: 0;
   border-radius: 12px;
 }
-/* El nombre permanece accesible, pero con logo no añade una segunda línea. */
-#subfamilyBar .brand-marquee-item:has(.brand-marquee-icon img) .brand-marquee-label { display: none; }
-#subfamilyBar .brand-marquee-item:not(:has(.brand-marquee-icon img)) .brand-marquee-label {
-  display: block;
-  margin-top: 2px;
-  color: #795e73;
-  font-size: .64rem;
-  font-weight: 700;
-}
+/* Nunca mostrar texto debajo de las tarjetas de marca (solo el logo/insignia); el nombre se mantiene en aria-label/title. */
+#subfamilyBar .brand-marquee-label { display: none !important; }
+#subfamilyBar .brand-marquee-item { justify-content: center; }
 #subfamilyBar .brand-marquee-nav {
   width: 32px;
   height: 32px;
