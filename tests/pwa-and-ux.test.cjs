@@ -72,3 +72,9 @@ test('encabezado fijo no tapa la barra superior, títulos abren ficha y botón M
   assert.match(storefront, /brand-marquee-monogram/);
   assert.match(storefront, /replace\(\/,\?\\s\*\\by\\s\+y\\b\/gi, ' y'\)/);
 });
+
+test('el banner principal llena el ancho completo respetando la proporción sin deformarse', () => {
+  const css = read('home-enhancements.css');
+  assert.match(css, /#dailyProductsSection \.premium-hero-slide\{[^}]*height:auto!important/);
+  assert.match(css, /#dailyProductsSection \.premium-hero-image\{[^}]*width:100%!important;height:auto!important;[^}]*object-fit:contain!important/);
+});
