@@ -862,14 +862,7 @@ function renderNewArrivals() {
   CrisHome.carousel(track,document.getElementById('newArrivalsPrevious'),document.getElementById('newArrivalsNext'),{auto:c.arrivalsAuto,seconds:c.arrivalsSeconds,direction:c.arrivalsDirection,arrows:c.arrivalsArrows});
 }
 function renderHomeOffers(){const c=CrisHome.settings(window.AppState.homeDesign),section=document.getElementById('homeOffers'),track=document.getElementById('offersTrack');const products=(window.AppState.products||[]).filter(p=>homeEligible(p)&&(Number(p.discount||p.discountPercent||0)>0||p.onSale===true)).slice(0,c.offersLimit);section.hidden=!c.offers||!products.length;track.replaceChildren(...products.map(p=>homeCard(p,false)));CrisHome.carousel(track,document.getElementById('offersPrev'),document.getElementById('offersNext'),{auto:c.offersAuto&&c.offers,seconds:c.offersSeconds,direction:c.offersDirection,arrows:c.offersArrows});}
-let homeCategoryRaf = 0;
-let homeCategorySingleWidth = 0;
-function stopHomeCategoryMotion() {
-  if (homeCategoryRaf) { cancelAnimationFrame(homeCategoryRaf); homeCategoryRaf = 0; }
-}
-window.addEventListener('pagehide', stopHomeCategoryMotion);
 function renderHomeCategories(){
-  stopHomeCategoryMotion();
   const section=document.getElementById('homeCategories'),track=document.getElementById('homeCategoryTrack');
   if(!section||!track)return;
   const map=new Map();
@@ -881,13 +874,12 @@ function renderHomeCategories(){
   }
   const entries=[...map.values()];
   section.hidden=window.AppState.inventoryLoaded?!map.size:false;
-  if(!entries.length){ track.replaceChildren(); homeCategorySingleWidth=0; return; }
+  if(!entries.length){ track.replaceChildren(); return; }
   let draggedRecently = false;
-  const buildCard = ({p,label}, isClone) => {
+  const buildCard = ({p,label}) => {
     const b=document.createElement('button');
     b.type='button';
     b.className='cris-cat-card';
-    if (isClone) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }
     const circle=document.createElement('span');
     circle.className='cris-cat-circle';
     const img=document.createElement('img');
@@ -914,32 +906,17 @@ function renderHomeCategories(){
     };
     return b;
   };
-  track.replaceChildren(...entries.map(item => buildCard(item, false)));
-  const firstBatchWidth = track.scrollWidth;
-  const gap = 12;
-  homeCategorySingleWidth = firstBatchWidth + gap;
-  const repeatCount = Math.max(2, Math.ceil(track.clientWidth / Math.max(1, homeCategorySingleWidth)) + 2);
-  for (let copy = 1; copy < repeatCount; copy++) {
-    entries.forEach(item => track.appendChild(buildCard(item, true)));
-  }
-  const normalizePos = () => {
-    if (homeCategorySingleWidth <= 0) return;
-    if (track.scrollLeft >= homeCategorySingleWidth) track.scrollLeft -= homeCategorySingleWidth;
-    else if (track.scrollLeft < 0) track.scrollLeft += homeCategorySingleWidth;
-  };
-  let pausedUntil = 0;
+  track.replaceChildren(...entries.map(item => buildCard(item)));
   let dragging = false;
   let startX = 0;
   let startScroll = 0;
   let moved = 0;
-  const pause = (ms = 3500) => { pausedUntil = Math.max(pausedUntil, Date.now() + ms); };
   track.onpointerdown = event => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     dragging = true;
     moved = 0;
     startX = event.clientX;
     startScroll = track.scrollLeft;
-    pause(5000);
     track.classList.add('is-dragging');
   };
   track.onpointermove = event => {
@@ -947,7 +924,6 @@ function renderHomeCategories(){
     const dx = event.clientX - startX;
     moved = Math.max(moved, Math.abs(dx));
     track.scrollLeft = startScroll - dx;
-    normalizePos();
   };
   const endDrag = () => {
     if (!dragging) return;
@@ -957,43 +933,18 @@ function renderHomeCategories(){
       draggedRecently = true;
       setTimeout(() => { draggedRecently = false; }, 120);
     }
-    pause(2500);
   };
   track.onpointerup = endDrag;
   track.onpointercancel = endDrag;
   track.onpointerleave = endDrag;
-  track.onwheel = event => {
-    if (Math.abs(event.deltaY) > Math.abs(event.deltaX) && event.shiftKey) {
-      track.scrollLeft += event.deltaY;
-      normalizePos();
-    }
-    pause(3000);
-  };
   const stepBy = dir => {
-    pause(4000);
-    const cardW = (track.firstElementChild?.getBoundingClientRect().width || 124) + gap;
-    const target = track.scrollLeft + dir * cardW * 2;
-    if (target < 0 && homeCategorySingleWidth > 0) track.scrollLeft += homeCategorySingleWidth;
+    const cardW = (track.firstElementChild?.getBoundingClientRect().width || 124) + 12;
     track.scrollBy({ left: dir * cardW * 2, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' });
   };
   const prevBtn = document.getElementById('homeCategoriesPrev');
   const nextBtn = document.getElementById('homeCategoriesNext');
   if (prevBtn) prevBtn.onclick = () => stepBy(-1);
   if (nextBtn) nextBtn.onclick = () => stepBy(1);
-  let lastTime = 0;
-  const tick = now => {
-    if (!track.isConnected) { stopHomeCategoryMotion(); return; }
-    const dt = lastTime ? Math.min(64, now - lastTime) : 16;
-    lastTime = now;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const hovered = window.matchMedia?.('(hover: hover)')?.matches && track.matches(':hover');
-    if (!document.hidden && !reduced && !dragging && !hovered && Date.now() >= pausedUntil && homeCategorySingleWidth > 0) {
-      track.scrollLeft += dt * 0.032;
-      normalizePos();
-    }
-    homeCategoryRaf = requestAnimationFrame(tick);
-  };
-  homeCategoryRaf = requestAnimationFrame(tick);
 }
 function applyHomeDesign(){renderNewArrivals();renderHomeOffers();renderHomeCategories();}
 window.addEventListener('load',()=>{applyHomeDesign();setInterval(renderNewArrivals,60000);},{once:true});
