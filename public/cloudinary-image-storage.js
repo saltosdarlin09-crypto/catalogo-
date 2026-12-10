@@ -294,7 +294,7 @@ export function createImageUploader({
     if (!String(uploadPreset || '').trim() || uploadPreset === 'YOUR_UNSIGNED_UPLOAD_PRESET') {
       throw new Error('Configura correctamente CLOUDINARY_UPLOAD_PRESET.');
     }
-    const allowed = new Set(['products','variant-products','variant-swatches','banners','logos','brands','store','settings','store-logos','brand-logos','variants']);
+    const allowed = new Set(['products','variant-products','variant-swatches','banners','logos','brands','store','settings','store-logos','brand-logos','category-logos','variants']);
     if (category && !allowed.has(category)) throw new Error('La categoría de imagen no es válida.');
     if (file.type && !FREE_ALLOWED_IMAGE_TYPES.has(String(file.type).toLowerCase())) {
       throw new Error('Formato no permitido. Usa JPG, PNG, WEBP, GIF o AVIF.');

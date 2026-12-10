@@ -109,3 +109,19 @@ test('Explora por categoría muestra tarjetas compactas en una línea con auto-d
   assert.match(css, /#homeCategories \.cris-cat-circle \{[^}]*border-radius: 9999px/);
   assert.match(css, /#homeCategories \.cris-category-list button\.cris-cat-card \{[^}]*background: #ffffff/);
 });
+
+test('Admin incluye apartado Logos de categorías y la tienda combina automático con logo personalizado', () => {
+  const adminHtml = read('admin.html');
+  const adminJs = read('admin-app.js');
+  const storefront = read('storefront-app.js');
+  const storage = read('cloudinary-image-storage.js');
+  assert.match(adminHtml, /data-admin-target="settings-categories"/);
+  assert.match(adminHtml, /id="settings-categories"/);
+  assert.match(adminHtml, /id="categoryLogoAdminGrid"/);
+  assert.match(adminJs, /function renderCategoryLogosAdmin\(\)/);
+  assert.match(adminJs, /uploadImageToCloudinary\(file, 'category-logos'\)/);
+  assert.match(adminJs, /categoryLogos: nextMap/);
+  assert.match(storefront, /window\.AppState\.categoryLogos = data\.categoryLogos/);
+  assert.match(storefront, /const customCategoryLogo = window\.AppState\.categoryLogos\?\.\[key\] \|\| ''/);
+  assert.match(storage, /'category-logos'/);
+});

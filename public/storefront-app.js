@@ -515,6 +515,8 @@ function subscribeStorefrontSettings() {
       if (Number.isFinite(speed)) window.AppState.brandMarqueeSpeed = Math.max(5, Math.min(120, speed));
     }
     if (data.brandMarqueeAutoplay !== undefined) window.AppState.brandMarqueeAutoplay = data.brandMarqueeAutoplay !== false;
+    window.AppState.categoryLogos = data.categoryLogos && typeof data.categoryLogos === 'object' && !Array.isArray(data.categoryLogos)
+      ? data.categoryLogos : {};
     window.AppState.homeDesign = CrisHome.settings(data.homeDesign);
     applyHomeDesign();
     renderFooter();
@@ -890,7 +892,10 @@ function renderHomeCategories(){
     circle.className='cris-cat-circle';
     const img=document.createElement('img');
     img.loading='lazy';img.decoding='async';img.draggable=false;
-    applyResponsivePhoto(img,getProductImages(p)[0]||DEFAULT_PRODUCT_IMAGE,'icon');
+    const key = normalizeBrandKey(p.family) + '|' + normalizeBrandKey(label);
+    const customCategoryLogo = window.AppState.categoryLogos?.[key] || '';
+    const categoryImage = isValidImageUrl(customCategoryLogo) ? customCategoryLogo : (getProductImages(p)[0] || DEFAULT_PRODUCT_IMAGE);
+    applyResponsivePhoto(img, categoryImage, 'icon');
     img.alt='';
     circle.append(img);
     const title=document.createElement('span');

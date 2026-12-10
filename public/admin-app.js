@@ -575,6 +575,7 @@ function renderAdminProductViews() {
   syncSubfamiliesFromProducts();
   if (typeof renderCatalog === 'function') renderCatalog();
   if (typeof populateDayBannerSelector === 'function') populateDayBannerSelector();
+  if (typeof renderCategoryLogosAdmin === 'function') renderCategoryLogosAdmin();
   if (typeof populateInventoryFamilyFilter === 'function') populateInventoryFamilyFilter();
   if (typeof window.updateInventorySummaryStats === 'function') window.updateInventorySummaryStats();
   renderAdminInventoryIfVisible();
@@ -4140,9 +4141,14 @@ function subscribeAdminStorefrontSettings() {
       localStorage.setItem('aura_brand_marquee_autoplay', autoplay ? '1' : '0');
       const autoplayField = document.getElementById('settingBrandMarqueeAutoplay'); if (autoplayField) autoplayField.checked = autoplay;
     }
+    const categoryLogos = data.categoryLogos && typeof data.categoryLogos === 'object' && !Array.isArray(data.categoryLogos)
+      ? Object.fromEntries(Object.entries(data.categoryLogos).filter(([k, v]) => k && typeof v === 'string' && isValidImageUrl(v)).map(([k, v]) => [String(k), v.trim()]))
+      : {};
+    window.AppState.categoryLogos = categoryLogos;
     renderBrandAdminPreview();
     renderBrandCarouselSelection();
     populateDayBannerSelector();
+    renderCategoryLogosAdmin();
   }, error => console.warn('No se pudo sincronizar la configuración de marcas:', error));
 }
 
@@ -4309,3 +4315,171 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+// ==================== LOGOS DE CATEGORÍAS (EXPLORA POR CATEGORÍA) ====================
+function collectAdminCategories() {
+  const map = new Map();
+  const products = Array.isArray(window.AppState.products) ? window.AppState.products : [];
+  for (const product of products) {
+    const family = String(product.family || '').trim();
+    const subfamily = String(product.subfamily || '').trim();
+    if (!family || !subfamily) continue;
+    const key = `${normalizeSearchValue(family)}|${normalizeSearchValue(subfamily)}`;
+    if (!map.has(key)) {
+      const photos = typeof getProductImages === 'function' ? getProductImages(product) : (Array.isArray(product.images) ? product.images : []);
+      map.set(key, { key, family, label: typeof CrisHome?.category === 'function' ? CrisHome.category(subfamily) : subfamily, autoLogo: photos[0] || '' });
+    } else if (!map.get(key).autoLogo) {
+      const photos = typeof getProductImages === 'function' ? getProductImages(product) : (Array.isArray(product.images) ? product.images : []);
+      if (photos[0]) map.get(key).autoLogo = photos[0];
+    }
+  }
+  const familiesMap = window.AppState.subfamilies && typeof window.AppState.subfamilies === 'object' ? window.AppState.subfamilies : {};
+  for (const [family, list] of Object.entries(familiesMap)) {
+    if (!Array.isArray(list)) continue;
+    for (const sub of list) {
+      const label = typeof CrisHome?.category === 'function' ? CrisHome.category(sub) : String(sub || '').trim();
+      if (!label) continue;
+      const key = `${normalizeSearchValue(family)}|${normalizeSearchValue(label)}`;
+      if (!map.has(key)) map.set(key, { key, family, label, autoLogo: '' });
+    }
+  }
+  return [...map.values()].sort((a, b) => a.family.localeCompare(b.family, 'es') || a.label.localeCompare(b.label, 'es'));
+}
+
+async function persistCategoryLogos(nextMap, statusMessage) {
+  if (!window.adminAccess?.require()) return;
+  const status = document.getElementById('categoryLogoAdminStatus');
+  if (status) status.textContent = 'Guardando logo de categoría…';
+  await setDoc(doc(db, 'catalogConfig', 'storefront'), {
+    categoryLogos: nextMap,
+    assetVersion: Date.now()
+  }, { merge: true });
+  window.AppState.categoryLogos = { ...nextMap };
+  renderCategoryLogosAdmin();
+  if (status) status.textContent = statusMessage || 'Logo de categoría actualizado en la tienda.';
+}
+
+function renderCategoryLogosAdmin() {
+  const grid = document.getElementById('categoryLogoAdminGrid');
+  if (!grid) return;
+  const customMap = window.AppState.categoryLogos && typeof window.AppState.categoryLogos === 'object' ? window.AppState.categoryLogos : {};
+  const categories = collectAdminCategories();
+  if (!categories.length) {
+    grid.innerHTML = '<p class="text-xs text-gray-500 col-span-full">Aún no hay categorías cargadas en el inventario.</p>';
+    return;
+  }
+  grid.replaceChildren(...categories.map(item => {
+    const customUrl = isValidImageUrl(customMap[item.key]) ? customMap[item.key] : '';
+    const displayUrl = customUrl || item.autoLogo || '';
+    const card = document.createElement('div');
+    card.className = 'cris-cat-admin-card';
+
+    const top = document.createElement('div');
+    top.className = 'cris-cat-admin-top';
+    const circle = document.createElement('div');
+    circle.className = 'cris-cat-admin-circle';
+    if (displayUrl) {
+      const img = document.createElement('img');
+      img.src = optimizeCloudinaryImageUrl(displayUrl);
+      img.alt = item.label;
+      img.loading = 'lazy';
+      circle.appendChild(img);
+    } else {
+      const span = document.createElement('span');
+      span.textContent = item.label.slice(0, 2).toUpperCase();
+      circle.appendChild(span);
+    }
+    const meta = document.createElement('div');
+    meta.className = 'min-w-0 flex-1';
+    const title = document.createElement('strong');
+    title.className = 'block truncate text-sm font-bold text-gray-900';
+    title.textContent = item.label;
+    const sub = document.createElement('span');
+    sub.className = 'block truncate text-xs text-gray-500';
+    sub.textContent = item.family;
+    const badge = document.createElement('span');
+    badge.className = customUrl ? 'cris-cat-admin-badge is-custom' : 'cris-cat-admin-badge';
+    badge.textContent = customUrl ? 'Logo personalizado' : (item.autoLogo ? 'Automático (producto)' : 'Sin foto aún');
+    meta.append(title, sub, badge);
+    top.append(circle, meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'cris-cat-admin-actions';
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.className = 'hidden';
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      fileInput.value = '';
+      if (!file || !window.adminAccess?.require()) return;
+      const status = document.getElementById('categoryLogoAdminStatus');
+      uploadBtn.disabled = true;
+      if (status) status.textContent = `Subiendo logo para «${item.label}»…`;
+      try {
+        const uploadedUrl = await uploadImageToCloudinary(file, 'category-logos');
+        const nextMap = { ...(window.AppState.categoryLogos || {}), [item.key]: uploadedUrl };
+        await persistCategoryLogos(nextMap, `Logo personalizado guardado para «${item.label}».`);
+      } catch (error) {
+        if (status) status.textContent = `No se pudo subir el logo: ${error?.message || 'error inesperado'}`;
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    const uploadBtn = document.createElement('button');
+    uploadBtn.type = 'button';
+    uploadBtn.className = 'cris-cat-admin-btn is-primary';
+    uploadBtn.textContent = customUrl ? 'Cambiar logo' : 'Subir logo';
+    uploadBtn.addEventListener('click', () => fileInput.click());
+
+    const urlBtn = document.createElement('button');
+    urlBtn.type = 'button';
+    urlBtn.className = 'cris-cat-admin-btn';
+    urlBtn.textContent = 'Pegar URL';
+    urlBtn.addEventListener('click', async () => {
+      if (!window.adminAccess?.require()) return;
+      const entered = window.prompt(`Pega la URL HTTPS del logo para «${item.label}»:`, customUrl || '');
+      if (entered === null) return;
+      const trimmed = entered.trim();
+      if (!trimmed || !isValidImageUrl(trimmed)) {
+        const status = document.getElementById('categoryLogoAdminStatus');
+        if (status) status.textContent = 'Ingresa una URL HTTPS válida (https://...).';
+        return;
+      }
+      try {
+        const nextMap = { ...(window.AppState.categoryLogos || {}), [item.key]: trimmed };
+        await persistCategoryLogos(nextMap, `Logo actualizado para «${item.label}».`);
+      } catch (error) {
+        const status = document.getElementById('categoryLogoAdminStatus');
+        if (status) status.textContent = `No se pudo guardar: ${error?.message || 'error inesperado'}`;
+      }
+    });
+
+    actions.append(fileInput, uploadBtn, urlBtn);
+
+    if (customUrl) {
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'cris-cat-admin-btn is-reset';
+      resetBtn.textContent = 'Usar automático';
+      resetBtn.addEventListener('click', async () => {
+        if (!window.adminAccess?.require()) return;
+        const nextMap = { ...(window.AppState.categoryLogos || {}) };
+        delete nextMap[item.key];
+        try {
+          await persistCategoryLogos(nextMap, `«${item.label}» volvió al logo automático.`);
+        } catch (error) {
+          const status = document.getElementById('categoryLogoAdminStatus');
+          if (status) status.textContent = `No se pudo restablecer: ${error?.message || 'error inesperado'}`;
+        }
+      });
+      actions.appendChild(resetBtn);
+    }
+
+    card.append(top, actions);
+    return card;
+  }));
+}
+window.renderCategoryLogosAdmin = renderCategoryLogosAdmin;
