@@ -1,5 +1,5 @@
 import { getCatalogImageUrls, suppressSharedProductPhotos } from "./catalog-images.js";
-import { normalizeBrandKey, matchesProductSearch, escapeHtml, getDefaultSubfamilies } from "./catalog-shared.js";
+import { normalizeBrandKey, matchesProductSearch, escapeHtml, getDefaultSubfamilies, getCategoryAutoLogoUri } from "./catalog-shared.js";
 import { isValidImageUrl, isValidCloudinaryImageUrl, optimizeCloudinaryImageUrl, optimizeBrandLogoUrl, cloudinarySizedUrl, cloudinarySrcset } from "./cloudinary-image-storage.js";
 import { buildWhatsAppUrl as buildConfiguredWhatsAppUrl, sanitizePublicWebUrl, STORE_WHATSAPP_PHONE } from "./store-contact.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -900,8 +900,11 @@ function renderHomeCategories(){
     img.loading='lazy';img.decoding='async';img.draggable=false;
     const key = normalizeBrandKey(p.family) + '|' + normalizeBrandKey(label);
     const customCategoryLogo = window.AppState.categoryLogos?.[key] || '';
-    const categoryImage = isValidImageUrl(customCategoryLogo) ? customCategoryLogo : (getProductImages(p)[0] || DEFAULT_PRODUCT_IMAGE);
-    applyResponsivePhoto(img, categoryImage, 'icon');
+    if (isValidImageUrl(customCategoryLogo)) {
+      applyResponsivePhoto(img, customCategoryLogo, 'icon');
+    } else {
+      img.src = getCategoryAutoLogoUri(label, p.family);
+    }
     img.alt='';
     circle.append(img);
     const title=document.createElement('span');

@@ -1,6 +1,6 @@
 import { initializeAdminAccess } from "./admin-access.js";
 import { canonicalImageKey, getCatalogImageUrls } from "./catalog-images.js";
-import { normalizeSearchValue, matchesProductSearch, escapeHtml, getDefaultSubfamilies } from "./catalog-shared.js";
+import { normalizeSearchValue, matchesProductSearch, escapeHtml, getDefaultSubfamilies, getCategoryAutoLogoUri } from "./catalog-shared.js";
 import { createImageUploader, getCloudinaryPublicId, isValidCloudinaryImageUrl, isValidImageUrl, optimizeCloudinaryImageUrl } from "./cloudinary-image-storage.js";
 import { CLOUDINARY_DELETE_WORKER_URL } from "./cloudinary-config.js";
 import { migrateLegacyCatalogImages } from "./legacy-image-migration.js";
@@ -4370,7 +4370,7 @@ function renderCategoryLogosAdmin() {
   }
   grid.replaceChildren(...categories.map(item => {
     const customUrl = isValidImageUrl(customMap[item.key]) ? customMap[item.key] : '';
-    const displayUrl = customUrl || item.autoLogo || '';
+    const autoLogoUri = getCategoryAutoLogoUri(item.label, item.family);
     const card = document.createElement('div');
     card.className = 'cris-cat-admin-card';
 
@@ -4378,17 +4378,11 @@ function renderCategoryLogosAdmin() {
     top.className = 'cris-cat-admin-top';
     const circle = document.createElement('div');
     circle.className = 'cris-cat-admin-circle';
-    if (displayUrl) {
-      const img = document.createElement('img');
-      img.src = optimizeCloudinaryImageUrl(displayUrl);
-      img.alt = item.label;
-      img.loading = 'lazy';
-      circle.appendChild(img);
-    } else {
-      const span = document.createElement('span');
-      span.textContent = item.label.slice(0, 2).toUpperCase();
-      circle.appendChild(span);
-    }
+    const img = document.createElement('img');
+    img.src = customUrl ? optimizeCloudinaryImageUrl(customUrl) : autoLogoUri;
+    img.alt = item.label;
+    img.loading = 'lazy';
+    circle.appendChild(img);
     const meta = document.createElement('div');
     meta.className = 'min-w-0 flex-1';
     const title = document.createElement('strong');
@@ -4399,7 +4393,7 @@ function renderCategoryLogosAdmin() {
     sub.textContent = item.family;
     const badge = document.createElement('span');
     badge.className = customUrl ? 'cris-cat-admin-badge is-custom' : 'cris-cat-admin-badge';
-    badge.textContent = customUrl ? 'Logo personalizado' : (item.autoLogo ? 'Automático (producto)' : 'Sin foto aún');
+    badge.textContent = customUrl ? 'Logo personalizado' : 'Automático (generado)';
     meta.append(title, sub, badge);
     top.append(circle, meta);
 

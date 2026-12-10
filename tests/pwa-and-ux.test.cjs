@@ -124,5 +124,7 @@ test('Admin incluye apartado Logos de categorías y la tienda combina automátic
   assert.match(adminJs, /categoryLogos: nextMap/);
   assert.match(storefront, /window\.AppState\.categoryLogos = data\.categoryLogos/);
   assert.match(storefront, /const customCategoryLogo = window\.AppState\.categoryLogos\?\.\[key\] \|\| ''/);
+  assert.match(storefront, /getCategoryAutoLogoUri\(label, p\.family\)/);
+  assert.match(adminJs, /getCategoryAutoLogoUri\(item\.label, item\.family\)/);
   assert.match(storage, /'category-logos'/);
 });
