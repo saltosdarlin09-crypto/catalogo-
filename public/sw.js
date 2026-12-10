@@ -1,7 +1,7 @@
 // Service Worker ligero para la tienda pública (100% compatible con Firebase Spark).
 // - Estrategia red-primero para activos estáticos propios del mismo origen.
 // - Nunca intercepta /admin, /__/auth, Firestore, Google Auth, Cloudinary ni Cloudflare Workers.
-const CACHE_NAME = 'cris-store-shell-v3';
+const CACHE_NAME = 'cris-store-shell-v4';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -11,6 +11,7 @@ const SHELL_ASSETS = [
   '/favicon.ico',
   '/favicon.png',
   '/favicon-48.png',
+  '/apple-touch-icon.png',
   '/icon-192.png',
   '/manifest.webmanifest',
   '/product-placeholder.svg'

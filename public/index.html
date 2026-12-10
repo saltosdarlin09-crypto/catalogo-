@@ -116,8 +116,13 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261210">
   <link rel="icon" id="storeFavicon" type="image/png" sizes="512x512" href="/favicon.png?v=20261210">
   <link rel="shortcut icon" type="image/png" href="/favicon.png?v=20261210">
-  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=20261210">
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Cris Cosmétics">
   <meta name="theme-color" content="#db2777">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://res.cloudinary.com">
@@ -557,5 +562,47 @@
     <button type="button" data-mobile-action="cart"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>Carrito</button>
   </nav>
   <div id="crisStoreToast" class="cris-store-toast" role="status" aria-live="polite" hidden></div>
+  <div id="iosInstallBanner" class="ios-install-banner" role="region" aria-label="Agregar aplicación a pantalla de inicio" hidden>
+    <img src="/apple-touch-icon.png" alt="" width="40" height="40" class="ios-install-banner-icon">
+    <div class="ios-install-banner-copy">
+      <strong>Instalar Cris Cosmétics</strong>
+      <span>Agrégala a tu pantalla de inicio en iPhone o iPad</span>
+    </div>
+    <button type="button" id="iosInstallBannerOpen" class="ios-install-banner-cta">Cómo agregar</button>
+    <button type="button" id="iosInstallBannerClose" class="ios-install-banner-close" aria-label="Cerrar aviso">&times;</button>
+  </div>
+  <div id="iosInstallModal" class="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="iosInstallModalTitle" hidden>
+    <div class="ios-install-sheet">
+      <div class="ios-install-sheet-head">
+        <img src="/apple-touch-icon.png" alt="" width="48" height="48" class="ios-install-banner-icon">
+        <div>
+          <h3 id="iosInstallModalTitle">Agregar a pantalla de inicio</h3>
+          <p>Accede a la tienda como una app desde tu iPhone o iPad</p>
+        </div>
+        <button type="button" id="iosInstallModalClose" class="ios-install-sheet-close" aria-label="Cerrar instrucciones">&times;</button>
+      </div>
+      <div id="iosInAppWarning" class="ios-inapp-warning" hidden>
+        <strong>Estás abriendo esto desde una app (Instagram, WhatsApp o TikTok).</strong>
+        <span>Primero toca el menú <strong>⋯</strong> o el ícono de brújula y elige <strong>«Abrir en Safari»</strong> para que Apple te muestre la opción de instalar.</span>
+      </div>
+      <ol class="ios-install-steps">
+        <li>
+          <span class="ios-step-num">1</span>
+          <span>Toca el botón <strong>Compartir</strong>
+            <svg class="ios-share-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+            en la barra inferior de Safari.</span>
+        </li>
+        <li>
+          <span class="ios-step-num">2</span>
+          <span>Desliza hacia abajo y selecciona <strong>«Agregar a inicio»</strong> (Add to Home Screen).</span>
+        </li>
+        <li>
+          <span class="ios-step-num">3</span>
+          <span>Pulsa <strong>«Agregar»</strong> arriba a la derecha y listo.</span>
+        </li>
+      </ol>
+      <button type="button" id="iosInstallModalDone" class="ios-install-done-btn">Entendido</button>
+    </div>
+  </div>
 </body>
 </html>

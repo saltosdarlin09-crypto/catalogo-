@@ -206,3 +206,23 @@ test('Editor de productos y variantes en Admin incluye barra inteligente, creaci
   assert.match(editorUx, /updateTabBadges/);
   assert.match(adminCss, /admin-variant-toggle-card/);
 });
+
+test('PWA incluye soporte completo para Apple iOS (apple-touch-icon 180x180, meta tags y guía de instalación)', () => {
+  const indexHtml = read('index.html');
+  const adminHtml = read('admin.html');
+  const storefront = read('storefront-app.js');
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+  const appleIcon = fs.readFileSync(path.join(publicDir, 'apple-touch-icon.png'));
+  assert.equal(appleIcon.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.match(indexHtml, /<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png">/);
+  assert.match(indexHtml, /<meta name="apple-mobile-web-app-capable" content="yes">/);
+  assert.match(indexHtml, /<meta name="apple-mobile-web-app-title" content="Cris Cosmétics">/);
+  assert.match(indexHtml, /id="iosInstallModal"/);
+  assert.match(indexHtml, /id="iosInstallBanner"/);
+  assert.match(adminHtml, /<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png">/);
+  assert.match(adminHtml, /<meta name="apple-mobile-web-app-capable" content="yes">/);
+  assert.equal(manifest.id, '/');
+  assert.ok(manifest.icons.some(icon => icon.sizes === '180x180' && icon.src === '/apple-touch-icon.png'));
+  assert.match(storefront, /function isAppleMobileDevice\(\)/);
+  assert.match(storefront, /function openIosInstallModal\(\)/);
+});

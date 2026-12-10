@@ -1923,6 +1923,30 @@ if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || wi
 }
 
 let deferredInstallPrompt = null;
+function isAppleMobileDevice() {
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints || 0) > 1);
+}
+function isStandalonePwa() {
+  return Boolean(window.navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches);
+}
+function isIosInAppBrowser() {
+  const ua = navigator.userAgent || '';
+  return /Instagram|FBAN|FBAV|WhatsApp|BytedanceWebview|musical_ly|TikTok|Line\//i.test(ua);
+}
+function openIosInstallModal() {
+  const modal = document.getElementById('iosInstallModal');
+  if (!modal) return;
+  const inAppWarning = document.getElementById('iosInAppWarning');
+  if (inAppWarning) inAppWarning.hidden = !isIosInAppBrowser();
+  modal.hidden = false;
+  document.getElementById('iosInstallModalDone')?.focus();
+}
+function closeIosInstallModal() {
+  const modal = document.getElementById('iosInstallModal');
+  if (modal) modal.hidden = true;
+}
+
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredInstallPrompt = event;
@@ -1933,13 +1957,51 @@ window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
   const installBtn = document.getElementById('installAppBtn');
   if (installBtn) installBtn.hidden = true;
+  const banner = document.getElementById('iosInstallBanner');
+  if (banner) banner.hidden = true;
   showStoreToast('Aplicación instalada en tu dispositivo.', 'success');
 });
-document.getElementById('installAppBtn')?.addEventListener('click', async () => {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  try { await deferredInstallPrompt.userChoice; } catch (_) {}
-  deferredInstallPrompt = null;
+
+// En iPhone/iPad Safari no dispara beforeinstallprompt: mostramos el botón y guía visual para «Agregar a inicio».
+if (isAppleMobileDevice() && !isStandalonePwa()) {
   const installBtn = document.getElementById('installAppBtn');
-  if (installBtn) installBtn.hidden = true;
+  if (installBtn) {
+    installBtn.hidden = false;
+    installBtn.textContent = 'Agregar a inicio (iPhone / iPad)';
+  }
+  const banner = document.getElementById('iosInstallBanner');
+  const dismissedAt = Number(localStorage.getItem('cris_ios_install_dismissed_at') || 0);
+  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+  if (banner && (!dismissedAt || Date.now() - dismissedAt > sevenDaysMs)) {
+    banner.hidden = false;
+  }
+}
+
+document.getElementById('iosInstallBannerOpen')?.addEventListener('click', openIosInstallModal);
+document.getElementById('iosInstallBannerClose')?.addEventListener('click', () => {
+  const banner = document.getElementById('iosInstallBanner');
+  if (banner) banner.hidden = true;
+  try { localStorage.setItem('cris_ios_install_dismissed_at', String(Date.now())); } catch (_) {}
+});
+document.getElementById('iosInstallModalClose')?.addEventListener('click', closeIosInstallModal);
+document.getElementById('iosInstallModalDone')?.addEventListener('click', closeIosInstallModal);
+document.getElementById('iosInstallModal')?.addEventListener('click', event => {
+  if (event.target === event.currentTarget) closeIosInstallModal();
+});
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeIosInstallModal();
+});
+
+document.getElementById('installAppBtn')?.addEventListener('click', async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (_) {}
+    deferredInstallPrompt = null;
+    const installBtn = document.getElementById('installAppBtn');
+    if (installBtn) installBtn.hidden = true;
+    return;
+  }
+  if (isAppleMobileDevice() && !isStandalonePwa()) {
+    openIosInstallModal();
+  }
 });
