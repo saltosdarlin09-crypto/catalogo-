@@ -94,3 +94,13 @@ test('si varios tonos comparten una misma muestra genérica, cada círculo usa l
   assert.match(storefront, /swatchRepeatedAcrossTones/);
   assert.match(variantsJs, /repeatedSwatch/);
 });
+
+test('Explora por categoría muestra tarjetas blancas uniformes con miniatura circular y título', () => {
+  const storefront = read('storefront-app.js');
+  const css = read('home-enhancements.css');
+  assert.match(storefront, /b\.className='cris-cat-card'/);
+  assert.match(storefront, /circle\.className='cris-cat-circle'/);
+  assert.match(storefront, /title\.className='cris-cat-title'/);
+  assert.match(css, /#homeCategories \.cris-cat-circle \{[^}]*border-radius: 9999px/);
+  assert.match(css, /#homeCategories \.cris-category-list button\.cris-cat-card \{[^}]*background: #ffffff/);
+});
