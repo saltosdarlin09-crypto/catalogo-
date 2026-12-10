@@ -66,48 +66,48 @@ function getCategoryAutoLogoUri(label, family = '') {
   let hash = 0;
   for (let i = 0; i < key.length; i++) hash = ((hash << 5) - hash + key.charCodeAt(i)) | 0;
   const [bg1, bg2, stroke, soft] = palettes[Math.abs(hash) % palettes.length];
-  const s = `fill="none" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`;
+  const line = (w = 2.6) => `fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 
   let art = '';
   if (/lapiz|lapices|delinead|perfilad/.test(key)) {
     // Delineador / lápiz labial fino minimalista
-    art = `<g transform="rotate(-35 60 60)"><rect x="52" y="24" width="16" height="54" rx="3" fill="${soft}" fill-opacity=".35" stroke="${stroke}" stroke-width="2.5"/><path d="M52 78l8 18 8-18" ${s}/><path d="M56.5 88h7L60 96Z" fill="${stroke}"/><line x1="52" y1="36" x2="68" y2="36" ${s}/></g>`;
+    art = `<g transform="rotate(-35 60 60)"><rect x="52" y="24" width="16" height="54" rx="3" fill="${soft}" fill-opacity=".35" stroke="${stroke}" stroke-width="2.5"/><path d="M52 78l8 18 8-18" ${line(2.5)}/><path d="M56.5 88h7L60 96Z" fill="${stroke}"/><line x1="52" y1="36" x2="68" y2="36" ${line(2.5)}/></g>`;
   } else if (/labial|gloss|lip|tinta|balsamo/.test(key)) {
     // Labial estilizado de líneas finas
     art = `<rect x="46" y="64" width="28" height="30" rx="5" fill="${soft}" fill-opacity=".38" stroke="${stroke}" stroke-width="2.5"/><rect x="50" y="52" width="20" height="12" rx="2" fill="#fff" stroke="${stroke}" stroke-width="2.5"/><path d="M52 52V35c0-6 16-12 16-4v21" fill="${stroke}" fill-opacity=".85" stroke="${stroke}" stroke-width="2.2"/><path d="M56 36c3-2 6-2 8-1" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
   } else if (/pestana|pestanina|rimel|mascara/.test(key)) {
     // Pestaña elegante curva minimalista
-    art = `<path d="M26 67c18-18 50-18 68 0" ${s} stroke-width="3.2"/><path d="M35 60l-6-13M47 55l-3-15M60 53v-16M73 55l3-15M85 60l6-13" ${s} stroke-width="2.6"/><path d="M38 74c14 6 30 6 44 0" stroke="${soft}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
+    art = `<path d="M26 67c18-18 50-18 68 0" ${line(3.2)}/><path d="M35 60l-6-13M47 55l-3-15M60 53v-16M73 55l3-15M85 60l6-13" ${line(2.6)}/><path d="M38 74c14 6 30 6 44 0" stroke="${soft}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
   } else if (/ceja|brocha|pincel/.test(key)) {
     // Brocha / cepillo de cejas minimalista
-    art = `<path d="M28 48c16-12 40-12 64-2-18 3-40 4-64 2Z" fill="${stroke}" fill-opacity=".85"/><line x1="34" y1="84" x2="82" y2="62" ${s} stroke-width="3"/><path d="M74 58l14 4M78 55l12 3M82 65l10 2" ${s} stroke-width="2.2"/>`;
+    art = `<path d="M28 48c16-12 40-12 64-2-18 3-40 4-64 2Z" fill="${stroke}" fill-opacity=".85"/><line x1="34" y1="84" x2="82" y2="62" ${line(3)}/><path d="M74 58l14 4M78 55l12 3M82 65l10 2" ${line(2.2)}/>`;
   } else if (/capilar|cabello|shampoo|acondicionador|mascarilla|tratamiento/.test(key)) {
     // Frasco botánico capilar minimalista
     art = `<rect x="37" y="49" width="46" height="40" rx="10" fill="${soft}" fill-opacity=".35" stroke="${stroke}" stroke-width="2.5"/><rect x="34" y="38" width="52" height="11" rx="5.5" fill="#fff" stroke="${stroke}" stroke-width="2.5"/><path d="M60 77c-9-5-10-14 0-19 10 5 9 14 0 19Z" fill="${soft}" stroke="${stroke}" stroke-width="2.2"/><line x1="60" y1="62" x2="60" y2="77" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`;
   } else if (/facial|skincare|serum|crema|protector|limpiador|tonico/.test(key)) {
     // Gotero sérum skincare minimalista
-    art = `<rect x="44" y="52" width="32" height="40" rx="9" fill="${soft}" fill-opacity=".35" stroke="${stroke}" stroke-width="2.5"/><rect x="52" y="40" width="16" height="12" rx="3" fill="#fff" stroke="${stroke}" stroke-width="2.4"/><path d="M56 40v-9a4 4 0 0 1 8 0v9" ${s}/><path d="M60 63c5 6 7 10 7 13a7 7 0 1 1-14 0c0-3 2-7 7-13Z" fill="${stroke}" fill-opacity=".85"/>`;
+    art = `<rect x="44" y="52" width="32" height="40" rx="9" fill="${soft}" fill-opacity=".35" stroke="${stroke}" stroke-width="2.5"/><rect x="52" y="40" width="16" height="12" rx="3" fill="#fff" stroke="${stroke}" stroke-width="2.4"/><path d="M56 40v-9a4 4 0 0 1 8 0v9" ${line(2.5)}/><path d="M60 63c5 6 7 10 7 13a7 7 0 1 1-14 0c0-3 2-7 7-13Z" fill="${stroke}" fill-opacity=".85"/>`;
   } else if (/base|polvo|rubor|sombra|paleta|corrector|contorno|iluminador/.test(key)) {
     // Estuche compacto de maquillaje
     art = `<circle cx="60" cy="62" r="28" fill="${soft}" fill-opacity=".32" stroke="${stroke}" stroke-width="2.5"/><circle cx="60" cy="62" r="18" fill="#fff" stroke="${stroke}" stroke-width="2.2"/><path d="M49 56c5-5 15-6 21-1" stroke="${soft}" stroke-width="3" stroke-linecap="round" fill="none"/>`;
   } else if (/vestir|lenceria|ropa|faja|top|brasier|prenda/.test(key)) {
     // Prenda / accesorio de vestir boutique minimalista
-    art = `<path d="M38 35v18M82 35v18" ${s}/><path d="M30 62c0-11 13-15 30-5 17-10 30-6 30 5 0 14-13 23-30 18-17 5-30-4-30-18Z" fill="${soft}" fill-opacity=".42" stroke="${stroke}" stroke-width="2.5"/><circle cx="60" cy="61" r="3" fill="${stroke}"/>`;
+    art = `<path d="M38 35v18M82 35v18" ${line(2.5)}/><path d="M30 62c0-11 13-15 30-5 17-10 30-6 30 5 0 14-13 23-30 18-17 5-30-4-30-18Z" fill="${soft}" fill-opacity=".42" stroke="${stroke}" stroke-width="2.5"/><circle cx="60" cy="61" r="3" fill="${stroke}"/>`;
   } else if (/collar|arete|pulsera|anillo|joya|reloj|accesorio/.test(key)) {
     // Diamante / joya de líneas finas
-    art = `<polygon points="60,30 86,52 60,90 34,52" fill="${soft}" fill-opacity=".35" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/><polyline points="34,52 86,52" ${s}/><polyline points="48,30 46,52 60,90 74,52 72,30" ${s} stroke-width="2"/>`;
+    art = `<polygon points="60,30 86,52 60,90 34,52" fill="${soft}" fill-opacity=".35" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/><polyline points="34,52 86,52" ${line(2.4)}/><polyline points="48,30 46,52 60,90 74,52 72,30" ${line(2)}/>`;
   } else if (/cartera|bolso|mochila|billetera/.test(key)) {
     // Bolso boutique minimalista
-    art = `<path d="M46 47v-7a14 14 0 0 1 28 0v7" ${s} stroke-width="2.8"/><rect x="32" y="47" width="56" height="40" rx="10" fill="${soft}" fill-opacity=".35" stroke="${stroke}" stroke-width="2.5"/><path d="M32 61h56" ${s} stroke-width="2"/><rect x="54" y="57" width="12" height="8" rx="3" fill="#fff" stroke="${stroke}" stroke-width="2.2"/>`;
+    art = `<path d="M46 47v-7a14 14 0 0 1 28 0v7" ${line(2.8)}/><rect x="32" y="47" width="56" height="40" rx="10" fill="${soft}" fill-opacity=".35" stroke="${stroke}" stroke-width="2.5"/><path d="M32 61h56" ${line(2)}/><rect x="54" y="57" width="12" height="8" rx="3" fill="#fff" stroke="${stroke}" stroke-width="2.2"/>`;
   } else if (/perfume|fragancia|splash|colonia/.test(key)) {
     // Frasco de perfume minimalista
-    art = `<rect x="51" y="28" width="18" height="11" rx="3" fill="#fff" stroke="${stroke}" stroke-width="2.4"/><line x1="60" y1="39" x2="60" y2="47" ${s}/><rect x="37" y="47" width="46" height="42" rx="12" fill="${soft}" fill-opacity=".35" stroke="${stroke}" stroke-width="2.5"/><rect x="47" y="58" width="26" height="18" rx="4" fill="#fff" stroke="${stroke}" stroke-width="2"/>`;
+    art = `<rect x="51" y="28" width="18" height="11" rx="3" fill="#fff" stroke="${stroke}" stroke-width="2.4"/><line x1="60" y1="39" x2="60" y2="47" ${line(2.4)}/><rect x="37" y="47" width="46" height="42" rx="12" fill="${soft}" fill-opacity=".35" stroke="${stroke}" stroke-width="2.5"/><rect x="47" y="58" width="26" height="18" rx="4" fill="#fff" stroke="${stroke}" stroke-width="2"/>`;
   } else if (/una|esmalte|manicure|pedicure/.test(key)) {
     // Esmalte de uñas minimalista
     art = `<rect x="53" y="26" width="14" height="24" rx="3" fill="${stroke}" fill-opacity=".85"/><rect x="40" y="50" width="40" height="38" rx="9" fill="${soft}" fill-opacity=".42" stroke="${stroke}" stroke-width="2.5"/><line x1="49" y1="60" x2="49" y2="76" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
   } else if (/tecnolog|audifono|parlante|smartwatch|cable|cargador|funda|gadget/.test(key)) {
     // Audífonos minimalistas en tono rosa de la tienda
-    art = `<path d="M34 64v-4a26 26 0 0 1 52 0v4" ${s} stroke-width="3"/><rect x="28" y="60" width="13" height="24" rx="6.5" fill="${soft}" fill-opacity=".5" stroke="${stroke}" stroke-width="2.5"/><rect x="79" y="60" width="13" height="24" rx="6.5" fill="${soft}" fill-opacity=".5" stroke="${stroke}" stroke-width="2.5"/>`;
+    art = `<path d="M34 64v-4a26 26 0 0 1 52 0v4" ${line(3)}/><rect x="28" y="60" width="13" height="24" rx="6.5" fill="${soft}" fill-opacity=".5" stroke="${stroke}" stroke-width="2.5"/><rect x="79" y="60" width="13" height="24" rx="6.5" fill="${soft}" fill-opacity=".5" stroke="${stroke}" stroke-width="2.5"/>`;
   } else {
     // Monograma editorial elegante para cualquier categoría nueva
     const words = cleanLabel.split(/\s+/).filter(Boolean);

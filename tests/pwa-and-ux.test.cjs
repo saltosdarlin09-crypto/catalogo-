@@ -128,3 +128,29 @@ test('Admin incluye apartado Logos de categorías y la tienda combina automátic
   assert.match(adminJs, /getCategoryAutoLogoUri\(item\.label, item\.family\)/);
   assert.match(storage, /'category-logos'/);
 });
+
+test('todos los logos SVG generados por categoría son XML válidos sin atributos duplicados', async () => {
+  const { getCategoryAutoLogoUri } = await import('../public/catalog-shared.js');
+  const samples = [
+    ['Pestañas', 'Cosméticos'], ['Lápices labiales', 'Cosméticos'], ['Labiales', 'Cosméticos'],
+    ['Cejas', 'Cosméticos'], ['Cuidado capilar', 'Cosméticos'], ['Skincare', 'Cosméticos'],
+    ['Bases', 'Cosméticos'], ['Accesorios de vestir', 'Accesorios'], ['Collares', 'Accesorios'],
+    ['Carteras', 'Accesorios'], ['Perfumes', 'Cosméticos'], ['Uñas', 'Cosméticos'],
+    ['Audífonos', 'Tecnología'], ['Novedades especiales', 'Otros']
+  ];
+  for (const [label, family] of samples) {
+    const uri = getCategoryAutoLogoUri(label, family);
+    assert.ok(uri.startsWith('data:image/svg+xml;charset=utf-8,'), label);
+    const svg = decodeURIComponent(uri.slice('data:image/svg+xml;charset=utf-8,'.length));
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]*>[\s\S]*<\/svg>$/, label);
+    // Verificar que ninguna etiqueta tenga atributos repetidos (error fatal en XML/SVG).
+    for (const tagMatch of svg.matchAll(/<([a-zA-Z][\w:-]*)(\s[^>]*?)?\/?>/g)) {
+      const attrText = tagMatch[2] || '';
+      const seen = new Set();
+      for (const attr of attrText.matchAll(/\s([a-zA-Z_:][\w:.-]*)=/g)) {
+        assert.equal(seen.has(attr[1]), false, `${label}: atributo duplicado ${attr[1]} en <${tagMatch[1]}>`);
+        seen.add(attr[1]);
+      }
+    }
+  }
+});
