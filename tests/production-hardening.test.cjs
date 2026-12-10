@@ -47,7 +47,7 @@ test('manifest.webmanifest es válido, usa ícono local y está enlazado en pág
   for (const page of ['index.html', 'contacto.html', 'nosotros.html', 'politicas.html', 'locales.html', '404.html']) {
     const html = readPublic(page);
     assert.match(html, /rel="manifest" href="(?:\.\/)?manifest\.webmanifest"/, page);
-    assert.match(html, /rel="apple-touch-icon" href="(?:\.\/)?favicon\.png"/, page);
+    assert.match(html, /rel="apple-touch-icon"[^>]*href="(?:\.|\/)?(?:icon-192|favicon)\.png/, page);
   }
 });
 
@@ -56,7 +56,7 @@ test('páginas informativas incluyen metadatos Open Graph para compartir enlaces
     const html = readPublic(page);
     assert.match(html, /<meta property="og:title" content="[^"]+">/, page);
     assert.match(html, /<meta property="og:description" content="[^"]+">/, page);
-    assert.match(html, /<meta property="og:image" content="https:\/\/res\.cloudinary\.com\/[^"]+">/, page);
+    assert.match(html, /<meta property="og:image" content="https:\/\/cris-cosmeticos-accesorios\.web\.app\/favicon\.png">/, page);
   }
 });
 

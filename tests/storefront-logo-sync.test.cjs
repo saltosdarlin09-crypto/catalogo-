@@ -64,13 +64,14 @@ test('La configuración del logo de Firestore actualiza el encabezado y el pie',
   assert.equal(nodes.brandLogoImg.src, expected);
   assert.equal(nodes.footerLogoImg.src, expected);
   assert.equal(nodes.brandLogoImg.getAttribute('data-logo-pending'), null);
-  assert.equal(nodes.storeFavicon.getAttribute('href'), expected);
-  assert.equal(metas['meta[property="og:image"]'].content, expected);
-  assert.equal(JSON.parse(nodes.storeStructuredData.textContent).logo, expected);
+  // El favicon cuadrado oficial (CC) y los metadatos de Google Search no se sobrescriben con el logo horizontal del encabezado.
+  assert.equal(nodes.storeFavicon.getAttribute('href'), 'favicon.png');
+  assert.equal(metas['meta[property="og:image"]'].content, 'https://static/logo.png');
+  assert.equal(JSON.parse(nodes.storeStructuredData.textContent).logo, 'https://static/logo.png');
 });
 
-test('Conserva favicon.png como icono provisional y evita bucles si falla Cloudinary', () => {
-  assert.match(html, /<link rel="icon" id="storeFavicon" type="image\/png" href="favicon\.png">/);
+test('Conserva favicon.png como icono oficial y evita bucles si falla Cloudinary', () => {
+  assert.match(html, /<link rel="icon" id="storeFavicon" type="image\/png" sizes="512x512" href="\/favicon\.png/);
   assert.match(html, /<img id="loaderLogoImg" src="\.\/favicon\.png"/);
   assert.ok(fs.existsSync(path.join(publicDir, 'favicon.png')));
 
