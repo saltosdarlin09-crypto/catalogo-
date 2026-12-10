@@ -95,12 +95,17 @@ test('si varios tonos comparten una misma muestra genérica, cada círculo usa l
   assert.match(variantsJs, /repeatedSwatch/);
 });
 
-test('Explora por categoría muestra tarjetas blancas uniformes con miniatura circular y título', () => {
+test('Explora por categoría muestra tarjetas compactas en una línea con auto-desplazamiento y control manual', () => {
   const storefront = read('storefront-app.js');
+  const html = read('index.html');
   const css = read('home-enhancements.css');
+  assert.match(html, /id="homeCategoriesPrev"/);
+  assert.match(html, /id="homeCategoriesNext"/);
   assert.match(storefront, /b\.className='cris-cat-card'/);
   assert.match(storefront, /circle\.className='cris-cat-circle'/);
   assert.match(storefront, /title\.className='cris-cat-title'/);
+  assert.match(storefront, /homeCategoryRaf = requestAnimationFrame\(tick\)/);
+  assert.match(css, /#homeCategories \.cris-category-list \{[^}]*display: flex;[^}]*flex-wrap: nowrap/);
   assert.match(css, /#homeCategories \.cris-cat-circle \{[^}]*border-radius: 9999px/);
   assert.match(css, /#homeCategories \.cris-category-list button\.cris-cat-card \{[^}]*background: #ffffff/);
 });
