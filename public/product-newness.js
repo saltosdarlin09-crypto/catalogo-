@@ -1,9 +1,9 @@
-/* Producto nuevo: visible durante 30 días desde su ingreso real al catálogo o reabastecimiento.
+/* Producto nuevo: visible durante 15 días desde su ingreso real al catálogo o reabastecimiento.
  * Formatos admitidos: ISO, Date, Firestore Timestamp serializado/objeto.
  * No inventar fecha para productos antiguos que no tengan registro. */
 (function (root) {
   'use strict';
-  const DAYS_30_MS = 30 * 24 * 60 * 60 * 1000;
+  const DAYS_15_MS = 15 * 24 * 60 * 60 * 1000;
   function parseProductDate(value) {
     if (!value) return 0;
     let timestamp = NaN;
@@ -21,11 +21,11 @@
   }
   function isProductNew(product, now = Date.now()) {
     const date = productNewnessDate(product);
-    return date > 0 && date <= now && now - date < DAYS_30_MS;
+    return date > 0 && date <= now && now - date < DAYS_15_MS;
   }
   root.productNewnessDate = productNewnessDate;
   root.isProductNew = isProductNew;
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { parseProductDate, productNewnessDate, isProductNew, DAYS_30_MS };
+    module.exports = { parseProductDate, productNewnessDate, isProductNew, DAYS_15_MS };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

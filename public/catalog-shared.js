@@ -119,11 +119,236 @@ function getCategoryAutoLogoUri(label, family = '') {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+// ---------- Ordenamiento estratégico del catálogo (100% en memoria, 0 lecturas extra a Firestore) ----------
+function parseProductPriority(product) {
+  const raw = product?.prioridad ?? product?.priority;
+  if (raw === '' || raw === null || raw === undefined) return null;
+  const num = Number(raw);
+  return Number.isFinite(num) && num >= 0 ? num : null;
+}
+
+function isProductFeatured(product) {
+  return Boolean(product?.destacado === true || product?.featured === true);
+}
+
+function isValidHttpDisplayUrl(value) {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.startsWith('data:image/svg+xml')) return false;
+  if (/product-placeholder\.svg/i.test(trimmed)) return false;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+function hasValidDisplayPhoto(product, brokenImageIds) {
+  if (!product || typeof product !== 'object') return false;
+  const id = String(product.id || '');
+  if (id && brokenImageIds && typeof brokenImageIds.has === 'function' && brokenImageIds.has(id)) {
+    return false;
+  }
+  const images = Array.isArray(product.images) ? product.images : [];
+  if (images.some(item => isValidHttpDisplayUrl(typeof item === 'string' ? item : item?.url))) {
+    return true;
+  }
+  return isValidHttpDisplayUrl(product.image);
+}
+
+function defaultProductTimestamp(product) {
+  const candidates = [product?.createdAt, product?.newAt, product?.lastRestockedAt];
+  let best = 0;
+  for (const val of candidates) {
+    if (!val) continue;
+    let ms = NaN;
+    if (typeof val === 'number') ms = val > 1e11 ? val : val * 1000;
+    else if (val instanceof Date) ms = val.getTime();
+    else if (typeof val === 'string') ms = Date.parse(val);
+    else if (typeof val.toDate === 'function') ms = val.toDate().getTime();
+    else if (typeof val.seconds === 'number') ms = val.seconds * 1000;
+    else if (typeof val._seconds === 'number') ms = val._seconds * 1000;
+    if (Number.isFinite(ms) && ms > best) best = ms;
+  }
+  return best;
+}
+
+// Intercala suavemente por familia Y por subfamilia dentro de cada familia
+// para que la vitrina se vea variada desde la primera fila sin juntar bloques repetidos.
+function interleaveCatalogProducts(items) {
+  if (!Array.isArray(items) || items.length <= 2) return Array.isArray(items) ? [...items] : [];
+
+  // 1) Agrupar por familia -> subfamilia conservando el orden interno (más recientes primero).
+  const familyMap = new Map();
+  for (const product of items) {
+    const familyKey = normalizeBrandKey(product?.family || 'general') || 'general';
+    const subKey = normalizeBrandKey(product?.subfamily || 'general') || 'general';
+    if (!familyMap.has(familyKey)) familyMap.set(familyKey, new Map());
+    const subMap = familyMap.get(familyKey);
+    if (!subMap.has(subKey)) subMap.set(subKey, []);
+    subMap.get(subKey).push(product);
+  }
+
+  // 2) Dentro de cada familia, repartir proporcionalmente por subfamilias
+  //    para evitar que la subfamilia más numerosa se amontone al final.
+  const familyQueues = [];
+  for (const [familyKey, subMap] of familyMap.entries()) {
+    const subQueues = [...subMap.entries()].map(([subKey, arr]) => ({
+      subKey,
+      items: arr,
+      total: arr.length,
+      picked: 0
+    }));
+    const familyTotal = subQueues.reduce((sum, q) => sum + q.total, 0);
+    const mergedFamily = [];
+    let lastSubKey = '';
+    while (mergedFamily.length < familyTotal) {
+      let bestSub = null;
+      let bestScore = Number.POSITIVE_INFINITY;
+      for (const q of subQueues) {
+        if (q.picked >= q.total) continue;
+        let score = q.picked / q.total;
+        if (q.subKey === lastSubKey) score += 0.0001;
+        if (score < bestScore) {
+          bestScore = score;
+          bestSub = q;
+        }
+      }
+      if (!bestSub) break;
+      mergedFamily.push(bestSub.items[bestSub.picked]);
+      bestSub.picked++;
+      lastSubKey = bestSub.subKey;
+    }
+    familyQueues.push({
+      familyKey,
+      items: mergedFamily,
+      total: mergedFamily.length,
+      picked: 0
+    });
+  }
+
+  if (familyQueues.length <= 1) return familyQueues[0]?.items || [];
+
+  // 3) Repartir proporcionalmente entre familias desde la posición 0:
+  //    cada familia aparece pronto en las primeras filas y sus productos se espacian uniformemente
+  //    (nunca todos los de una familia al principio y el resto al final).
+  const result = [];
+  const totalCount = items.length;
+  let lastFamilyKey = '';
+  while (result.length < totalCount) {
+    let bestQueue = null;
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (const q of familyQueues) {
+      if (q.picked >= q.total) continue;
+      // Progreso normalizado (picked / total): la familia menos avanzada en su proporción va primero.
+      // Penalización leve si coincide con la familia inmediatamente anterior para evitar adyacentes.
+      let score = q.picked / q.total;
+      if (q.familyKey === lastFamilyKey) score += 0.0001;
+      if (score < bestScore) {
+        bestScore = score;
+        bestQueue = q;
+      }
+    }
+    if (!bestQueue) break;
+    result.push(bestQueue.items[bestQueue.picked]);
+    bestQueue.picked++;
+    lastFamilyKey = bestQueue.familyKey;
+  }
+  return result;
+}
+
+function sortCatalogProductsStrategically(products, options = {}) {
+  const list = Array.isArray(products) ? products : [];
+  if (list.length <= 1) return [...list];
+
+  const {
+    brokenImageIds = null,
+    isNewFn = null,
+    getDateFn = defaultProductTimestamp,
+    interleave = true,
+    now = Date.now()
+  } = options;
+
+  const FIFTEEN_DAYS_MS = 15 * 24 * 60 * 60 * 1000;
+  const checkIsNew = product => {
+    if (typeof isNewFn === 'function') return Boolean(isNewFn(product, now));
+    const ts = getDateFn(product);
+    return ts > 0 && ts <= now && now - ts < FIFTEEN_DAYS_MS;
+  };
+  const compareFreshness = (a, b) => {
+    const stockA = Number(a?.stock || 0) > 0 ? 1 : 0;
+    const stockB = Number(b?.stock || 0) > 0 ? 1 : 0;
+    if (stockA !== stockB) return stockB - stockA;
+    const dateDiff = (getDateFn(b) || 0) - (getDateFn(a) || 0);
+    if (dateDiff !== 0) return dateDiff;
+    return String(a?.name || '').localeCompare(String(b?.name || ''), 'es');
+  };
+
+  const withPhoto = [];
+  const withoutPhoto = [];
+  for (const product of list) {
+    if (hasValidDisplayPhoto(product, brokenImageIds)) withPhoto.push(product);
+    else withoutPhoto.push(product);
+  }
+
+  // Jerarquía dentro de productos con foto válida:
+  // 1) Destacados con prioridad numérica fija (orden estricto 1, 2, 3...)
+  // 2) Destacados sin prioridad fija (intercalados para mantener variedad)
+  // 3) Ingresos nuevos (< 15 días), ordenados recientes primero e intercalados
+  // 4) Resto del catálogo con foto, disponibles primero, recientes primero e intercalados
+  const pinnedFeatured = [];
+  const flexFeatured = [];
+  const recentNew = [];
+  const regular = [];
+
+  for (const product of withPhoto) {
+    const featured = isProductFeatured(product);
+    const priority = parseProductPriority(product);
+    if (featured && priority !== null) pinnedFeatured.push(product);
+    else if (featured) flexFeatured.push(product);
+    else if (checkIsNew(product)) recentNew.push(product);
+    else regular.push(product);
+  }
+
+  pinnedFeatured.sort((a, b) => {
+    const prioDiff = parseProductPriority(a) - parseProductPriority(b);
+    if (prioDiff !== 0) return prioDiff;
+    return compareFreshness(a, b);
+  });
+
+  flexFeatured.sort(compareFreshness);
+  recentNew.sort(compareFreshness);
+  regular.sort(compareFreshness);
+  withoutPhoto.sort((a, b) => {
+    const featDiff = (isProductFeatured(b) ? 1 : 0) - (isProductFeatured(a) ? 1 : 0);
+    if (featDiff !== 0) return featDiff;
+    return compareFreshness(a, b);
+  });
+
+  const orderedFlexFeatured = interleave ? interleaveCatalogProducts(flexFeatured) : flexFeatured;
+  const orderedRecentNew = interleave ? interleaveCatalogProducts(recentNew) : recentNew;
+  const orderedRegular = interleave ? interleaveCatalogProducts(regular) : regular;
+
+  return [
+    ...pinnedFeatured,
+    ...orderedFlexFeatured,
+    ...orderedRecentNew,
+    ...orderedRegular,
+    ...withoutPhoto
+  ];
+}
+
 export {
   normalizeBrandKey,
   normalizeSearchValue,
   matchesProductSearch,
   escapeHtml,
   getDefaultSubfamilies,
-  getCategoryAutoLogoUri
+  getCategoryAutoLogoUri,
+  hasValidDisplayPhoto,
+  parseProductPriority,
+  isProductFeatured,
+  interleaveCatalogProducts,
+  sortCatalogProductsStrategically
 };

@@ -1,5 +1,5 @@
 import { getCatalogImageUrls, suppressSharedProductPhotos } from "./catalog-images.js";
-import { normalizeBrandKey, matchesProductSearch, escapeHtml, getDefaultSubfamilies, getCategoryAutoLogoUri } from "./catalog-shared.js";
+import { normalizeBrandKey, matchesProductSearch, escapeHtml, getDefaultSubfamilies, getCategoryAutoLogoUri, sortCatalogProductsStrategically, parseProductPriority, isProductFeatured } from "./catalog-shared.js";
 import { isValidImageUrl, isValidCloudinaryImageUrl, optimizeCloudinaryImageUrl, optimizeBrandLogoUrl, cloudinarySizedUrl, cloudinarySrcset } from "./cloudinary-image-storage.js";
 import { buildWhatsAppUrl as buildConfiguredWhatsAppUrl, sanitizePublicWebUrl, STORE_WHATSAPP_PHONE } from "./store-contact.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -86,6 +86,9 @@ function normalizeProduct(raw) {
     sizes: window.normalizeProductSizes?.(raw.sizes || raw.tallas || []) || [],
     image: primaryImage,
     images: normalizedImages,
+    destacado: isProductFeatured(raw),
+    featured: isProductFeatured(raw),
+    prioridad: parseProductPriority(raw),
     price: Number.isFinite(Number(raw.price)) && Number(raw.price) >= 0 ? Number(raw.price) : 0,
     stock: Number.isSafeInteger(Number(raw.stock)) && Number(raw.stock) >= 0 ? Number(raw.stock) : 0
   };
@@ -659,9 +662,18 @@ function renderCatalog() {
     const modeMatch = window.AppState.catalogMode === 'new' ? Number(p.stock)>0 && window.isProductNew(p) && window.isPubliclyEligibleRelatedProduct(p) : window.AppState.catalogMode === 'offers'
       ? (Number(p.discount || p.discountPercent || 0) > 0 || p.onSale === true)
       : window.AppState.catalogMode === 'popular'
-        ? (p.isPopular === true || p.featured === true || Number(p.salesCount || 0) > 0)
+        ? (p.isPopular === true || p.destacado === true || p.featured === true || Number(p.salesCount || 0) > 0)
         : true;
     return familyMatch && subfamilyMatch && brandMatch && modeMatch;
+  });
+  // Ordenamiento estratégico 100% en memoria (0 lecturas extra):
+  // foto válida primero -> destacados/prioridad -> nuevos (<15 días) -> intercalado variado por familia y categoría.
+  const shouldInterleave = !isGlobalSearch && window.AppState.currentSubfamily === 'all' && window.AppState.currentBrand === 'all';
+  filtered = sortCatalogProductsStrategically(filtered, {
+    brokenImageIds: window.__crisBrokenProductImages,
+    isNewFn: window.isProductNew,
+    getDateFn: window.productNewnessDate,
+    interleave: shouldInterleave
   });
   const filterKey = JSON.stringify([searchTerm, window.AppState.currentFamily, window.AppState.currentSubfamily, window.AppState.currentBrand, window.AppState.catalogMode]);
   if (filterKey !== catalogFilterKey) { catalogFilterKey = filterKey; catalogPageSize = 24; }
@@ -682,7 +694,10 @@ function renderCatalog() {
       <div data-product-card-slider class="premium-product-card group bg-white rounded-2xl border border-gray-100 p-3 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between h-full">
         <div class="space-y-2 flex-1 min-w-0">
           <div class="cris-product-media w-full h-64 overflow-hidden relative flex items-center justify-center rounded-xl bg-white">
-            ${window.isProductNew(p) ? '<span class="premium-new-badge">Nuevo</span>' : ''}
+            <div class="cris-card-badges">
+              ${p.destacado ? '<span class="premium-featured-badge">Destacado</span>' : ''}
+              ${window.isProductNew(p) ? '<span class="premium-new-badge">Nuevo</span>' : ''}
+            </div>
             <button type="button" data-favorite-product="${escapeHtml(p.id)}" aria-label="Guardar ${escapeHtml(p.name)} en favoritos" class="absolute right-2 top-2 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-lg shadow"><i class="fa-regular text-gray-500 fa-heart"></i></button>
             <img ${responsivePhotoAttributes(primaryImage, 'card')} alt="${escapeHtml(p.name)}" width="640" height="640" loading="${index < 4 ? 'eager' : 'lazy'}" ${index < 2 ? 'fetchpriority="high"' : ''} decoding="async" class="cris-product-photo w-full h-full object-contain" onerror="window.handleProductImageError(this)" data-open-product="${escapeHtml(p.id)}">
           </div>
@@ -760,6 +775,14 @@ function clearCrisBannerAutoplay() {
   if (crisBannerAutoplay !== null) window.clearInterval(crisBannerAutoplay);
   crisBannerAutoplay = null;
 }
+// Si alguna fotografía falla al cargarse desde Cloudinary, relegamos esa tarjeta al final en memoria.
+let brokenImageReorderTimer = 0;
+window.addEventListener('cris:product-image-failed', () => {
+  if (!window.AppState.inventoryLoaded) return;
+  window.clearTimeout(brokenImageReorderTimer);
+  brokenImageReorderTimer = window.setTimeout(() => renderCatalog(), 300);
+});
+
 window.addEventListener('pagehide', clearCrisBannerAutoplay);
 window.addEventListener('pagehide', stopBrandMarqueeMotion);
 async function renderFeaturedProductsCarousel() {

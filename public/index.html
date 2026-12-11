@@ -87,6 +87,14 @@
       if (!imageElement.dataset.imageFailed) {
         imageElement.dataset.imageFailed = 'true';
         console.warn('[CATALOGO] Fotografía no disponible; revisar URL del producto:', failedUrl);
+        const failedProductId = imageElement.dataset.openProduct || '';
+        if (failedProductId) {
+          window.__crisBrokenProductImages = window.__crisBrokenProductImages || new Set();
+          if (!window.__crisBrokenProductImages.has(failedProductId)) {
+            window.__crisBrokenProductImages.add(failedProductId);
+            window.dispatchEvent(new CustomEvent('cris:product-image-failed', { detail: { productId: failedProductId } }));
+          }
+        }
       }
       imageElement.onerror = null;
       imageElement.removeAttribute('srcset');

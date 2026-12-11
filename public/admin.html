@@ -338,6 +338,17 @@
                 <div><label class="block font-semibold text-gray-700 mb-1.5">Stock disponible</label><input type="number" id="formProdStock" required class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-slate-50"></div>
               </div>
 
+              <div class="admin-form-row grid grid-cols-1 sm:grid-cols-2 gap-3 items-center rounded-2xl border border-pink-100 bg-pink-50/40 p-3">
+                <label for="formProdFeatured" class="flex items-center gap-2.5 font-semibold text-gray-800 cursor-pointer">
+                  <input type="checkbox" id="formProdFeatured" class="h-4 w-4 accent-brand-600">
+                  <span><strong class="block text-xs text-gray-900">Destacar en primeras filas</strong><small class="text-[11px] font-normal text-slate-500">Fija este producto estrella al inicio de la tienda</small></span>
+                </label>
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1" for="formProdPriority">Prioridad en vitrina (opcional)</label>
+                  <input type="number" min="1" step="1" id="formProdPriority" placeholder="Ej.: 1 (primero), 2, 3..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none bg-white">
+                </div>
+              </div>
+
               <div class="admin-form-field--full">
                 <label class="block font-semibold text-gray-700 mb-1.5">Imágenes del producto</label>
                 <div class="space-y-3">
@@ -395,6 +406,7 @@
                   <option value="out">Agotados</option>
                   <option value="low">Pocas unidades (1 a 5)</option>
                   <option value="variants">Con variantes o tonos</option>
+                  <option value="featured">Destacados en vitrina</option>
                   <option value="review">Datos por revisar</option>
                 </select>
                 <select id="inventoryFamilyFilter" onchange="renderInventoryTable()" aria-label="Familia" class="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white text-gray-800 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:outline-none">
@@ -436,12 +448,17 @@
                   <option value="price-pct">Ajustar precio (%)</option>
                   <option value="price-delta">Ajustar precio ($)</option>
                   <option value="stock-set">Fijar stock</option>
+                  <option value="featured">Destacado en vitrina</option>
                   <option value="visibility">Visibilidad en tienda</option>
                 </select>
                 <select id="inventoryBulkFamily" aria-label="Familia destino"></select>
                 <select id="inventoryBulkSubfamily" aria-label="Subfamilia destino"></select>
                 <input id="inventoryBulkText" type="text" placeholder="Ej.: Maybelline" aria-label="Marca destino" hidden>
                 <input id="inventoryBulkNumber" type="number" step="0.01" placeholder="Valor" aria-label="Valor numérico" hidden>
+                <select id="inventoryBulkFeatured" aria-label="Destacado destino" hidden>
+                  <option value="yes">Marcar como destacado</option>
+                  <option value="no">Quitar de destacados</option>
+                </select>
                 <select id="inventoryBulkVisibility" aria-label="Visibilidad destino" hidden>
                   <option value="show">Mostrar en tienda</option>
                   <option value="hide">Ocultar de tienda</option>

@@ -2263,3 +2263,29 @@
   .variant-header-controls { width: 100%; justify-content: flex-end; }
   .variant-delete-label { display: none; }
 }
+.inventory-star-btn {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.inventory-star-btn:hover {
+  border-color: #f9a8d4;
+  background: #fdf2f8;
+  color: #db2777;
+}
+.inventory-star-btn.is-featured {
+  border-color: #f472b6;
+  background: #fdf2f8;
+  color: #db2777;
+}

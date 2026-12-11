@@ -3,13 +3,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { isProductNew, productNewnessDate, parseProductDate, DAYS_30_MS } = require('../public/product-newness.js');
+const { isProductNew, productNewnessDate, parseProductDate, DAYS_15_MS } = require('../public/product-newness.js');
 const html = readStorefrontSource();
 const admin = readAdminSource();
 const now = Date.parse('2026-11-10T12:00:00Z');
-test('nuevo durante 30 días y nunca permanentemente', () => {
-  assert.equal(isProductNew({createdAt: new Date(now - 29*86400000).toISOString()},now),true);
-  assert.equal(isProductNew({createdAt: new Date(now - DAYS_30_MS).toISOString()},now),false);
+test('nuevo durante 15 días y nunca permanentemente', () => {
+  assert.equal(isProductNew({createdAt: new Date(now - 14*86400000).toISOString()},now),true);
+  assert.equal(isProductNew({createdAt: new Date(now - DAYS_15_MS).toISOString()},now),false);
+  assert.equal(isProductNew({createdAt: new Date(now - 20*86400000).toISOString()},now),false);
   assert.equal(isProductNew({createdAt: new Date(now + 3600000).toISOString()},now),false);
   assert.equal(isProductNew({createdAt:'n/a'},now),false);
   assert.equal(isProductNew({},now),false);

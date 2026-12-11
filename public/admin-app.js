@@ -882,6 +882,10 @@ window.handleProductSubmit = async function(e) {
           : ''
       };
     });
+    const destacado = Boolean(document.getElementById('formProdFeatured')?.checked);
+    const rawPriority = (document.getElementById('formProdPriority')?.value ?? '').trim();
+    const parsedPriority = rawPriority === '' ? null : Math.trunc(Number(rawPriority));
+    const prioridad = parsedPriority !== null && Number.isFinite(parsedPriority) && parsedPriority >= 1 ? parsedPriority : null;
     // Si no se elige ninguna imagen, mantener la lista vacía en lugar de
     // grabar una foto de respaldo que parecería pertenecer al producto.
     const productData = {
@@ -895,6 +899,9 @@ window.handleProductSubmit = async function(e) {
       sizes,
       price,
       stock,
+      destacado,
+      featured: destacado,
+      prioridad,
       image: images[0] || '',
       images,
       imageAssets,
@@ -2681,6 +2688,7 @@ function matchesInventoryStatus(p, status, codeCounts) {
     case 'out': return stock <= 0;
     case 'low': return stock > 0 && stock <= 5;
     case 'variants': return Array.isArray(p.variants) && p.variants.length > 0;
+    case 'featured': return p.destacado === true || p.featured === true;
     case 'review': return productReviewIssues(p, codeCounts).length > 0;
     default: return true;
   }
@@ -2783,6 +2791,7 @@ function syncInventoryBulkControls() {
   const textInput = document.getElementById('inventoryBulkText');
   const numInput = document.getElementById('inventoryBulkNumber');
   const visSel = document.getElementById('inventoryBulkVisibility');
+  const featSel = document.getElementById('inventoryBulkFeatured');
   if (!famSel || !subSel || !textInput || !numInput || !visSel) return;
 
   const familiesMap = window.AppState.subfamilies && typeof window.AppState.subfamilies === 'object' ? window.AppState.subfamilies : getDefaultSubfamilies();
@@ -2800,6 +2809,7 @@ function syncInventoryBulkControls() {
   subSel.hidden = action !== 'category';
   textInput.hidden = action !== 'brand';
   numInput.hidden = !['price-set', 'price-pct', 'price-delta', 'stock-set'].includes(action);
+  if (featSel) featSel.hidden = action !== 'featured';
   visSel.hidden = action !== 'visibility';
 
   if (action === 'price-set') { numInput.step = '0.01'; numInput.min = '0'; numInput.placeholder = 'Nuevo precio ($)'; }
@@ -2861,6 +2871,10 @@ async function applyInventoryBulkAction() {
       data: { stock, ...(stock > Number(p.stock || 0) ? { lastRestockedAt: nowIso } : {}) }
     }));
     summaryLabel = `stock fijado en ${stock}`;
+  } else if (action === 'featured') {
+    const destacado = document.getElementById('inventoryBulkFeatured')?.value !== 'no';
+    products.forEach(p => updates.push({ id: p.id, data: { destacado, featured: destacado } }));
+    summaryLabel = destacado ? 'marcados como destacados en vitrina' : 'quitados de destacados';
   } else if (action === 'visibility') {
     const hidden = document.getElementById('inventoryBulkVisibility')?.value === 'hide';
     products.forEach(p => updates.push({ id: p.id, data: { hidden } }));
@@ -3045,12 +3059,14 @@ window.renderInventoryTable = function() {
   tbody.innerHTML = pageProducts.map(p => {
     const encodedId = escapeHtml(encodeURIComponent(p.id));
     const variants = Array.isArray(p.variants) ? p.variants : [];
+    const isFeatured = p.destacado === true || p.featured === true;
+    const prioVal = p.prioridad !== null && p.prioridad !== undefined && p.prioridad !== '' && Number.isFinite(Number(p.prioridad)) ? Number(p.prioridad) : null;
     return `
     <tr class="hover:bg-gray-50">
       <td data-label="Seleccionar" class="px-3 py-3"><input type="checkbox" data-select-product="${encodedId}" ${inventoryView.selected.has(String(p.id)) ? 'checked' : ''} aria-label="Seleccionar ${escapeHtml(p.name)}"></td>
       <td data-label="Foto" class="px-3 py-3"><div class="inventory-product-thumbnail">${productHasPhoto(p) ? `<img src="${escapeHtml(resolveProductImage(p.image))}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover rounded-lg">` : '<span class="inventory-no-photo" aria-label="Sin fotografía"><i class="fa-regular fa-image" aria-hidden="true"></i></span>'}</div></td>
       <td data-label="Código" class="px-3 py-3 font-mono text-xs text-slate-700">${escapeHtml(p.code || 'Sin código')}</td>
-      <td data-label="Producto" class="px-3 py-3"><p class="font-bold text-gray-900">${escapeHtml(p.name)}</p></td>
+      <td data-label="Producto" class="px-3 py-3"><div class="flex items-start gap-2"><button type="button" data-toggle-featured="${encodedId}" class="inventory-star-btn ${isFeatured ? 'is-featured' : ''}" aria-pressed="${isFeatured}" title="${isFeatured ? 'Quitar de destacados en vitrina' : 'Destacar en primeras filas de la vitrina'}">${isFeatured ? '★' : '☆'}</button><div class="min-w-0"><p class="font-bold text-gray-900">${escapeHtml(p.name)}</p>${isFeatured ? `<span class="inline-flex items-center gap-1 rounded-full bg-pink-50 border border-pink-200 px-2 py-0.5 text-[10px] font-extrabold text-pink-700 mt-0.5">Destacado${prioVal !== null ? ` · #${prioVal}` : ''}</span>` : ''}</div></div></td>
       <td data-label="Marca" class="px-3 py-3 text-xs font-semibold text-gray-600">${escapeHtml(p.brand || 'Sin marca')}</td>
       <td data-label="Categoría" class="px-3 py-3 text-xs text-gray-600"><span class="font-semibold">${escapeHtml(normalizeSubfamilyValue(p.family || ''))}</span><br><span class="inline-flex items-center rounded-full bg-brand-50 text-brand-700 px-2 py-0.5 font-semibold">${escapeHtml(normalizeSubfamilyValue(p.subfamily || 'General'))}</span></td>
       <td data-label="Precio" class="px-3 py-3 font-bold text-gray-800"><button type="button" data-inline-price="${encodedId}" class="inventory-inline-btn" title="Clic para editar precio rápidamente">$${Number(p.price || 0).toFixed(2)}</button></td>
@@ -3088,6 +3104,9 @@ window.renderInventoryTable = function() {
   }));
   tbody.querySelectorAll('[data-inline-stock]').forEach(button => button.addEventListener('click', () => {
     window.quickInlineEditField(decodeURIComponent(button.dataset.inlineStock), 'stock', button);
+  }));
+  tbody.querySelectorAll('[data-toggle-featured]').forEach(button => button.addEventListener('click', () => {
+    window.toggleProductFeatured(decodeURIComponent(button.dataset.toggleFeatured));
   }));
   tbody.querySelectorAll('[data-duplicate-product]').forEach(button => button.addEventListener('click', () => {
     window.duplicateProduct(decodeURIComponent(button.dataset.duplicateProduct));
@@ -3290,6 +3309,10 @@ window.editProduct = function(id) {
   document.getElementById('formProdPrice').value = p.price ?? '';
   document.getElementById('formProdStock').value = p.stock ?? '';
   document.getElementById('formProdDescription').value = p.description ?? p.comment ?? '';
+  const featuredCheckbox = document.getElementById('formProdFeatured');
+  if (featuredCheckbox) featuredCheckbox.checked = Boolean(p.destacado === true || p.featured === true);
+  const priorityInput = document.getElementById('formProdPriority');
+  if (priorityInput) priorityInput.value = (p.prioridad !== null && p.prioridad !== undefined && p.prioridad !== '') ? String(p.prioridad) : '';
   window.productVariantEditor?.set(p.variants || p.colors || p.tones || []);
   document.getElementById('formProdSizes').value = (window.normalizeProductSizes?.(p.sizes || p.tallas || []) || []).join(', ');
   const images = (Array.isArray(p.images) ? p.images : [])
@@ -3324,7 +3347,26 @@ window.resetProductForm = function() {
   document.getElementById('cancelEditBtn').classList.add('hidden');
   const imageFiles = document.getElementById('formProdImageFiles');
   if (imageFiles) imageFiles.value = '';
+  const featuredCheckbox = document.getElementById('formProdFeatured');
+  if (featuredCheckbox) featuredCheckbox.checked = false;
+  const priorityInput = document.getElementById('formProdPriority');
+  if (priorityInput) priorityInput.value = '';
   updateFormSubfamilies();
+};
+
+window.toggleProductFeatured = async function(id) {
+  if (!window.adminAccess?.require()) return;
+  const p = (window.AppState.products || []).find(item => String(item.id) === String(id));
+  if (!p) return;
+  const nextFeatured = !(p.destacado === true || p.featured === true);
+  try {
+    await updateDoc(doc(db, 'products', id), { destacado: nextFeatured, featured: nextFeatured });
+    await loadProducts();
+    showAdminToast(nextFeatured ? `«${p.name}» fijado como destacado en vitrina.` : `«${p.name}» quitado de destacados.`, 'success');
+  } catch (error) {
+    console.error('No se pudo actualizar estado destacado:', error);
+    showAdminToast('No se pudo actualizar el estado destacado.', 'error');
+  }
 };
 
 

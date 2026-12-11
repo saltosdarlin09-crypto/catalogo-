@@ -12,7 +12,7 @@
 
   const DRAFT_PREFIX = 'cris_admin_draft_v1:';
   const DRAFT_MAX_AGE = 14 * 24 * 60 * 60 * 1000;
-  const FIELDS = ['formProdName', 'formProdCode', 'formProdFamily', 'formProdSubfamily', 'formProdBrand', 'formProdDescription', 'formProdPrice', 'formProdStock', 'formProdSizes'];
+  const FIELDS = ['formProdName', 'formProdCode', 'formProdFamily', 'formProdSubfamily', 'formProdBrand', 'formProdDescription', 'formProdPrice', 'formProdStock', 'formProdPriority', 'formProdSizes'];
   const TABS = [
     ['general', 'General', 'fa-tag'],
     ['pricing', 'Precio e inventario', 'fa-dollar-sign'],
@@ -26,7 +26,7 @@
   // ---------- Pestañas (agrupan los campos existentes sin moverlos del formulario) ----------
   const wrapperOf = id => byId(id)?.closest('.admin-form-field--full, .admin-form-row');
   const panels = {
-    general: [wrapperOf('formProdName'), wrapperOf('formProdCode'), wrapperOf('formProdSubfamily'), wrapperOf('formProdDescription')],
+    general: [wrapperOf('formProdName'), wrapperOf('formProdCode'), wrapperOf('formProdSubfamily'), wrapperOf('formProdDescription'), wrapperOf('formProdFeatured')],
     pricing: [wrapperOf('formProdPrice')],
     variants: [wrapperOf('formProdVariantsEnabled'), wrapperOf('formProdSizes')],
     photos: [wrapperOf('formProdImageFiles')]
@@ -158,6 +158,10 @@
     add('span', Number.isFinite(price) && price > 0 ? `$${price.toFixed(2)}` : 'Precio pendiente', 'admin-preview-price');
     const stock = Number(values.formProdStock);
     add('span', Number.isFinite(stock) && stock > 0 ? `${stock} disponibles` : 'Agotado', stock > 0 ? 'admin-badge admin-badge-ok' : 'admin-badge admin-badge-danger');
+    if (byId('formProdFeatured')?.checked) {
+      const prio = values.formProdPriority ? ` · Prioridad #${values.formProdPriority}` : '';
+      add('span', `★ Destacado en vitrina${prio}`, 'admin-preview-note');
+    }
     const variantRows = form.querySelectorAll('[data-editor-panel="variants"] .variant-editor-row').length;
     if (byId('formProdVariantsEnabled')?.checked) add('span', variantRows ? `${variantRows} tonos: el cliente debe elegir uno` : 'Tonos habilitados', 'admin-preview-note');
     const sizes = window.normalizeProductSizes?.(values.formProdSizes) || [];
