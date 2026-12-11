@@ -1971,7 +1971,7 @@ img, svg, video, canvas, iframe { max-width: 100%; }
 .cris-store-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 80;
   max-width: min(92vw, 420px);
   padding: 0.75rem 1.1rem;
@@ -2028,7 +2028,7 @@ img, svg, video, canvas, iframe { max-width: 100%; }
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: 74px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   z-index: 65;
   display: flex;
   align-items: center;

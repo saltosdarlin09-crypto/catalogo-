@@ -225,4 +225,6 @@ test('PWA incluye soporte completo para Apple iOS (apple-touch-icon 180x180, met
   assert.ok(manifest.icons.some(icon => icon.sizes === '180x180' && icon.src === '/apple-touch-icon.png'));
   assert.match(storefront, /function isAppleMobileDevice\(\)/);
   assert.match(storefront, /function openIosInstallModal\(\)/);
+  assert.doesNotMatch(indexHtml, /crisMobileBottomNav|data-mobile-action/);
+  assert.doesNotMatch(read('home-enhancements.css'), /crisMobileBottomNav/);
 });

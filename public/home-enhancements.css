@@ -37,17 +37,10 @@
 /* Tarjetas y accesos rápidos; sin cambiar el encabezado ni las galerías. */
 .cris-card-brand { display:block; font-size:.7rem; color:#6b5362; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cris-quick-tone { display:block; width:100%; min-width:0; max-width:100%; min-height:36px; border:1px solid #ead5e1; border-radius:9px; background:#fff; color:#65314d; font-size:.75rem; padding:5px; }
-.cris-quick-tone:focus-visible,#crisMobileBottomNav button:focus-visible { outline:2px solid #be185d; outline-offset:2px; }
+.cris-quick-tone:focus-visible { outline:2px solid #be185d; outline-offset:2px; }
 #mainProductsGrid .premium-product-card .store-add-to-cart { min-height:40px; }
-#crisMobileBottomNav { display:none; }
 @media(max-width:767px) {
-  #crisMobileBottomNav { position:fixed; bottom:0; left:0; right:0; z-index:29; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); background:#fff; border-top:1px solid #f1dce7; padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px)); box-shadow:0 -3px 16px #32102712; }
-  #crisMobileBottomNav button { min-width:0; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#9d174d; font-size:clamp(.58rem,2.6vw,.72rem); }
-  #crisMobileBottomNav i { font-size:1.1rem; }
-  body { padding-bottom:calc(66px + env(safe-area-inset-bottom,0px)); }
-}
-@media(max-width:767px) {
-  #floatingWhatsappLink { bottom:calc(80px + env(safe-area-inset-bottom,0px)) !important; z-index:28; }
+  #floatingWhatsappLink { bottom:calc(18px + env(safe-area-inset-bottom,0px)) !important; z-index:28; }
 }
 
 /* Ficha adaptable: medios sin deformación y selección explícita de tono. */

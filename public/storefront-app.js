@@ -1685,14 +1685,6 @@ function toggleFavorite(id){
 document.addEventListener('DOMContentLoaded', () => {
   renderFooter();
   renderMobileCategoryMenu();
-  document.getElementById('crisMobileBottomNav')?.addEventListener('click', event => {
-    const action = event.target.closest('[data-mobile-action]')?.dataset.mobileAction;
-    if (action === 'home') window.scrollTo({top:0, behavior:'auto'});
-    else if (action === 'search') document.getElementById('searchInput')?.focus();
-    else if (action === 'categories') document.getElementById('hamburgerMenuBtn')?.click();
-    else if (action === 'favorites') document.getElementById('favoritesBtn')?.click();
-    else if (action === 'cart') document.getElementById('cartBtn')?.click();
-  });
   document.getElementById('homeViewAllNew')?.addEventListener('click',()=>{window.AppState.currentFamily='all';window.AppState.currentSubfamily='all';window.AppState.currentBrand='all';window.AppState.catalogMode='new';window.AppState.searchQuery='';const search=document.getElementById('searchInput');if(search)search.value='';renderCatalog();renderFamilyNavigation();document.getElementById('catalogSection').scrollIntoView({block:'start'});});
   document.getElementById('homeViewAllOffers')?.addEventListener('click',()=>{window.AppState.currentFamily='all';window.AppState.currentSubfamily='all';window.AppState.currentBrand='all';window.AppState.catalogMode='offers';window.AppState.searchQuery='';const search=document.getElementById('searchInput');if(search)search.value='';renderCatalog();renderFamilyNavigation();document.getElementById('catalogSection').scrollIntoView({block:'start'});});
   document.getElementById('hamburgerMenuBtn')?.addEventListener('click', () => window.toggleHamburgerMenu());

@@ -11,5 +11,5 @@ assert.equal(select.options.length,3);assert.equal(select.options[2].disabled,tr
 select.value='0';select.change();assert.equal(action.dataset.quickTone,'Rojo');assert.equal(price.textContent,'$6.00');assert.equal(img.src,'https://example.com/red.png');
 select.value='';select.change();assert.equal(action.dataset.quickTone,'');assert.equal(price.textContent,'$5.00');assert.equal(img.src,'base');
 assert(html.includes('button.dataset.quickTone || null'));assert(html.includes('action.dataset.quickTone || null'));
-for(const key of ['home','categories','search','favorites','cart'])assert(html.includes('data-mobile-action="'+key+'"'));
+assert(!html.includes('crisMobileBottomNav') && !html.includes('data-mobile-action'));
 console.log('Selección de tonos: 15 comprobaciones superadas');
