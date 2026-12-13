@@ -1942,6 +1942,14 @@ function isAppleMobileDevice() {
   const ua = navigator.userAgent || '';
   return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints || 0) > 1);
 }
+function isAndroidMobileDevice() {
+  return /\bAndroid\b/i.test(navigator.userAgent || '');
+}
+function detectMobileInstallPlatform() {
+  if (isAppleMobileDevice()) return 'ios';
+  if (isAndroidMobileDevice()) return 'android';
+  return 'other';
+}
 function isStandalonePwa() {
   return Boolean(window.navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches);
 }
@@ -1949,11 +1957,30 @@ function isIosInAppBrowser() {
   const ua = navigator.userAgent || '';
   return /Instagram|FBAN|FBAV|WhatsApp|BytedanceWebview|musical_ly|TikTok|Line\//i.test(ua);
 }
-function openIosInstallModal() {
+function openIosInstallModal(forcedPlatform) {
   const modal = document.getElementById('iosInstallModal');
   if (!modal) return;
+  const platform = forcedPlatform || detectMobileInstallPlatform();
+  const isAndroid = platform === 'android';
+  const subtitle = document.getElementById('installModalSubtitle');
+  if (subtitle) {
+    subtitle.textContent = isAndroid
+      ? 'Accede a la tienda como una app desde tu celular Android'
+      : 'Accede a la tienda como una app desde tu iPhone o iPad';
+  }
+  const iosSteps = document.getElementById('iosInstallSteps');
+  const androidSteps = document.getElementById('androidInstallSteps');
+  if (iosSteps) iosSteps.hidden = isAndroid;
+  if (androidSteps) androidSteps.hidden = !isAndroid;
+
   const inAppWarning = document.getElementById('iosInAppWarning');
+  const inAppText = document.getElementById('installInAppText');
   if (inAppWarning) inAppWarning.hidden = !isIosInAppBrowser();
+  if (inAppText) {
+    inAppText.innerHTML = isAndroid
+      ? 'Primero toca el menú <strong>⋮</strong> arriba a la derecha y elige <strong>«Abrir en Chrome»</strong> para instalar la app fácilmente.'
+      : 'Primero toca el menú <strong>⋯</strong> o el ícono de brújula y elige <strong>«Abrir en Safari»</strong> para que Apple te muestre la opción de instalar.';
+  }
   modal.hidden = false;
   document.getElementById('iosInstallModalDone')?.focus();
 }
@@ -1962,11 +1989,66 @@ function closeIosInstallModal() {
   if (modal) modal.hidden = true;
 }
 
+function syncMobileInstallUi() {
+  if (isStandalonePwa()) return;
+  const platform = detectMobileInstallPlatform();
+  const installBtn = document.getElementById('installAppBtn');
+  const banner = document.getElementById('iosInstallBanner');
+  const bannerSub = document.getElementById('installBannerSubtitle');
+  const bannerCta = document.getElementById('iosInstallBannerOpen');
+  const dismissedAt = Number(localStorage.getItem('cris_mobile_install_dismissed_at') || localStorage.getItem('cris_ios_install_dismissed_at') || 0);
+  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+  const canShowBanner = !dismissedAt || Date.now() - dismissedAt > sevenDaysMs;
+
+  if (platform === 'ios') {
+    if (installBtn) {
+      installBtn.hidden = false;
+      installBtn.textContent = 'Agregar a inicio (iPhone / iPad)';
+    }
+    if (bannerSub) bannerSub.textContent = 'Agrégala a tu pantalla de inicio en iPhone o iPad';
+    if (bannerCta) bannerCta.textContent = 'Cómo agregar';
+    if (banner && canShowBanner) banner.hidden = false;
+  } else if (platform === 'android') {
+    if (installBtn) {
+      installBtn.hidden = false;
+      installBtn.textContent = deferredInstallPrompt ? 'Instalar app (Android)' : 'Agregar a inicio (Android)';
+    }
+    if (bannerSub) bannerSub.textContent = 'Agrégala a tu pantalla de inicio en Android';
+    if (bannerCta) bannerCta.textContent = deferredInstallPrompt ? 'Instalar ahora' : 'Cómo agregar';
+    if (banner && canShowBanner) banner.hidden = false;
+  } else if (deferredInstallPrompt && installBtn) {
+    installBtn.hidden = false;
+  }
+}
+
+async function handleInstallTrigger() {
+  if (deferredInstallPrompt) {
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice?.outcome === 'accepted') {
+        const installBtn = document.getElementById('installAppBtn');
+        const banner = document.getElementById('iosInstallBanner');
+        if (installBtn) installBtn.hidden = true;
+        if (banner) banner.hidden = true;
+        return;
+      }
+    } catch (_) {}
+    syncMobileInstallUi();
+    return;
+  }
+  const platform = detectMobileInstallPlatform();
+  if ((platform === 'ios' || platform === 'android') && !isStandalonePwa()) {
+    openIosInstallModal(platform);
+  }
+}
+
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredInstallPrompt = event;
-  const installBtn = document.getElementById('installAppBtn');
-  if (installBtn) installBtn.hidden = false;
+  syncMobileInstallUi();
 });
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
@@ -1977,26 +2059,18 @@ window.addEventListener('appinstalled', () => {
   showStoreToast('Aplicación instalada en tu dispositivo.', 'success');
 });
 
-// En iPhone/iPad Safari no dispara beforeinstallprompt: mostramos el botón y guía visual para «Agregar a inicio».
-if (isAppleMobileDevice() && !isStandalonePwa()) {
-  const installBtn = document.getElementById('installAppBtn');
-  if (installBtn) {
-    installBtn.hidden = false;
-    installBtn.textContent = 'Agregar a inicio (iPhone / iPad)';
-  }
-  const banner = document.getElementById('iosInstallBanner');
-  const dismissedAt = Number(localStorage.getItem('cris_ios_install_dismissed_at') || 0);
-  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-  if (banner && (!dismissedAt || Date.now() - dismissedAt > sevenDaysMs)) {
-    banner.hidden = false;
-  }
-}
+// Detecta automáticamente iPhone/iPad o Android y muestra la notificación correspondiente.
+syncMobileInstallUi();
 
-document.getElementById('iosInstallBannerOpen')?.addEventListener('click', openIosInstallModal);
+document.getElementById('iosInstallBannerOpen')?.addEventListener('click', handleInstallTrigger);
 document.getElementById('iosInstallBannerClose')?.addEventListener('click', () => {
   const banner = document.getElementById('iosInstallBanner');
   if (banner) banner.hidden = true;
-  try { localStorage.setItem('cris_ios_install_dismissed_at', String(Date.now())); } catch (_) {}
+  try {
+    const now = String(Date.now());
+    localStorage.setItem('cris_mobile_install_dismissed_at', now);
+    localStorage.setItem('cris_ios_install_dismissed_at', now);
+  } catch (_) {}
 });
 document.getElementById('iosInstallModalClose')?.addEventListener('click', closeIosInstallModal);
 document.getElementById('iosInstallModalDone')?.addEventListener('click', closeIosInstallModal);
@@ -2007,16 +2081,4 @@ window.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeIosInstallModal();
 });
 
-document.getElementById('installAppBtn')?.addEventListener('click', async () => {
-  if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
-    try { await deferredInstallPrompt.userChoice; } catch (_) {}
-    deferredInstallPrompt = null;
-    const installBtn = document.getElementById('installAppBtn');
-    if (installBtn) installBtn.hidden = true;
-    return;
-  }
-  if (isAppleMobileDevice() && !isStandalonePwa()) {
-    openIosInstallModal();
-  }
-});
+document.getElementById('installAppBtn')?.addEventListener('click', handleInstallTrigger);
