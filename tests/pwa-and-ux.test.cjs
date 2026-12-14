@@ -231,6 +231,11 @@ test('PWA incluye soporte completo para Apple iOS (apple-touch-icon 180x180, met
   assert.match(indexHtml, /id="iosInstallSteps"/);
   assert.match(indexHtml, /id="androidInstallSteps"/);
   assert.match(indexHtml, /id="installBannerSubtitle"/);
+  for (const page of ['locales.html', 'contacto.html', 'nosotros.html', 'politicas.html', '404.html']) {
+    const html = read(page);
+    assert.match(html, /<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png">/, page);
+    assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes">/, page);
+  }
   assert.doesNotMatch(indexHtml, /crisMobileBottomNav|data-mobile-action/);
   assert.doesNotMatch(read('home-enhancements.css'), /crisMobileBottomNav/);
 });
