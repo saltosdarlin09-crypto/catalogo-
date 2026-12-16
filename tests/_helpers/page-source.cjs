@@ -4,7 +4,7 @@ const path = require('node:path');
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
 
 function readPublicFile(relPath) {
-  return fs.readFileSync(path.join(PUBLIC_DIR, relPath), 'utf8');
+  return fs.readFileSync(path.join(PUBLIC_DIR, relPath), 'utf8').replace(/\r\n/g, '\n');
 }
 
 function readStorefrontSource() {
