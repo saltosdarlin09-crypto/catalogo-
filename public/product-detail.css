@@ -114,6 +114,8 @@
 #productDetailModal .modal-scroll-content {
   display: grid;
   grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  grid-auto-rows: max-content;
+  align-content: start;
   gap: clamp(18px, 2.5vw, 32px);
   padding: clamp(18px, 2.4vw, 28px);
   flex: 1 1 auto;
@@ -142,8 +144,7 @@
   grid-template-columns: 68px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
-  position: sticky;
-  top: 0;
+  position: static;
 }
 
 #productDetailModal .cris-detail-media[data-single-image="true"],
@@ -548,10 +549,9 @@
   grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
   gap: 8px 6px;
   align-items: start;
-  max-height: 248px;
-  overflow-y: auto;
+  max-height: none;
+  overflow-y: visible;
   padding: 2px;
-  scrollbar-width: thin;
 }
 
 #productDetailModal .product-variant-swatches[data-variant-layout="swatch-grid"] .product-variant-swatch.has-name {
@@ -1309,7 +1309,6 @@
 
   #productDetailModal .product-variant-swatches[data-variant-layout="swatch-grid"] {
     grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
-    max-height: 210px;
   }
 
   #productDetailModal .product-detail-actions {

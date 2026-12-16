@@ -112,3 +112,35 @@ test('estilos del modal centralizados sin conflictos en home-enhancements.css y 
   assert.match(detailCss, /@media \(max-width: 1023px\)/);
   assert.match(detailCss, /@media \(max-width: 767px\)/);
 });
+
+test('regresión de distribución y scroll: la galería no queda sticky ni se superpone con descripción o relacionados', () => {
+  // La galería NO puede usar position: sticky dentro del grid desplazable .modal-scroll-content
+  const mediaBlock = detailCss.slice(
+    detailCss.indexOf('#productDetailModal .cris-detail-media {'),
+    detailCss.indexOf('#productDetailModal .cris-detail-media[data-single-image="true"]')
+  );
+  assert.doesNotMatch(mediaBlock, /position:\s*sticky/);
+  assert.match(mediaBlock, /position:\s*static/);
+
+  // .modal-scroll-content usa un único scroll vertical y dimensiona filas según su contenido real
+  const scrollBlock = detailCss.slice(
+    detailCss.indexOf('#productDetailModal .modal-scroll-content {'),
+    detailCss.indexOf('#productDetailModal .modal-scroll-content > .cris-detail-media')
+  );
+  assert.match(scrollBlock, /grid-auto-rows:\s*max-content/);
+  assert.match(scrollBlock, /align-content:\s*start/);
+  assert.match(scrollBlock, /min-height:\s*0/);
+  assert.match(scrollBlock, /overflow-y:\s*auto/);
+
+  // Descripción y relacionados ocupan todo el ancho debajo de las dos columnas principales
+  assert.match(detailCss, /#productDetailModal \.cris-detail-description\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
+  assert.match(detailCss, /#productDetailModal #productDetailRelated\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
+
+  // El selector de muchos tonos no crea un scroll vertical anidado innecesario
+  const swatchGridBlock = detailCss.slice(
+    detailCss.indexOf('#productDetailModal .product-variant-swatches[data-variant-layout="swatch-grid"] {'),
+    detailCss.indexOf('#productDetailModal .product-variant-swatches[data-variant-layout="swatch-grid"] .product-variant-swatch.has-name {')
+  );
+  assert.doesNotMatch(swatchGridBlock, /overflow-y:\s*auto/);
+  assert.match(swatchGridBlock, /overflow-y:\s*visible/);
+});

@@ -9,7 +9,7 @@
   - `public/product-related.js`: motor de productos relacionados en memoria (sin consultas extra a Firestore).
   - `public/product-newness.js`: detección de productos nuevos (ventana de novedades).
   - `public/storefront-media-fit.js`: ajuste no destructivo de logotipos y miniaturas.
-  - `public/storefront.css`, `public/home-enhancements.css`, `public/tailwind.css`, `public/fontawesome-store.css`.
+  - `public/storefront.css`, `public/home-enhancements.css`, `public/product-detail.css`, `public/tailwind.css`, `public/fontawesome-store.css`.
 - **Panel administrativo (`public/admin.html`):** módulo independiente con Firebase Auth (`admin-app.js`, `admin-access.js`, `product-image-editor.js`).
 
 ## Identidad visual corporativa

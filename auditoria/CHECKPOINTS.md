@@ -27,3 +27,30 @@
   - `npm test` (`node --test`) -> **333 pass, 0 fail, 2 skipped**
   - Verificación visual en Chrome DevTools: no ejecutada por falta de Chrome con depuración remota activa (`DevToolsActivePort` no disponible).
 - **Despliegue en Firebase:** NO ejecutado (según instrucción explícita).
+
+## CP-03 — Pre-corrección de desplazamiento y superposición en vista detallada (`develop`)
+- **Fecha:** 2026-12-15 21:10 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **Commit base:** `e19c220` (`Redisenar vista detallada adaptable y sincronizar favoritos y carrito con Lucide Icons`)
+- **Reproducción confirmada en Chrome headless:**
+  - En `1440×900`, `1024×768` y `768×900`, al desplazarse hacia la mitad o final de `.modal-scroll-content`, `.cris-detail-media` permanece fija (`mediaTop: 124`, `mediaBottom: 682` en 1440px) por `position: sticky; top: 0;` mientras `.cris-detail-description` (`descTop: 22`) y `#productDetailRelated` (`relTop: 285`) suben e invaden el espacio de la galería (`overlapsDesc: true`, `overlapsRel: true`).
+  - Adicionalmente, `.product-variant-swatches[data-variant-layout="swatch-grid"]` mantenía un contenedor con desplazamiento vertical interno innecesario (`max-height: 248px; overflow-y: auto;`).
+- **Solución mínima planificada:**
+  1. Eliminar `position: sticky; top: 0;` de `#productDetailModal .cris-detail-media` y establecer flujo natural (`position: static;`) para que la galería se desplace junto con la fila principal en escritorio, tablet y móvil.
+  2. Declarar `grid-auto-rows: max-content; align-content: start;` en `#productDetailModal .modal-scroll-content` para asegurar que cada fila del Grid se dimensione por su contenido real sin solapamientos.
+  3. Eliminar el scroll vertical interno innecesario en `.product-variant-swatches[data-variant-layout="swatch-grid"]` (`max-height: none; overflow-y: visible;`) para mantener un único desplazamiento vertical principal dentro del modal.
+  4. Agregar pruebas de regresión de distribución/no-superposición y validar en 320, 375, 390, 768, 1024 y 1440 px en Chrome headless con capturas.
+
+## CP-04 — Corrección de desplazamiento y superposición validada en 6 viewports (`develop`)
+- **Fecha:** 2026-12-15 21:14 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **Archivos modificados:**
+  - `public/product-detail.css` (`position: static` en `.cris-detail-media`, `grid-auto-rows: max-content; align-content: start;` en `.modal-scroll-content`, eliminación de `max-height`/`overflow-y: auto` en `swatch-grid`)
+  - `public/index.html` (actualización de versión de caché `product-detail.css?v=20261215b`)
+  - `tests/product-detail-redesign.test.cjs` (prueba de regresión de distribución y no-superposición)
+  - `PROJECT_CONTEXT.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/CHECKPOINTS.md`, `auditoria/INFORME_ERRORES.md`
+- **Verificación ejecutada:**
+  - `npm run build` (`tailwindcss`) -> OK (210 ms)
+  - `npm test` (`node --test`) -> **334 pass, 0 fail, 2 skipped**
+  - Validación real en Chrome headless (`320, 375, 390, 768, 1024, 1440 px` × 6 escenarios: 1 foto, varias fotos, 16 tonos + descripción larga + 8 relacionados, tallas, sin descripción, sin relacionados): **36/36 aprobados (`OVERLAPS: 0`, `H_OVERFLOW: 0`, `NON_STATIC: 0`, `NESTED_SWATCH_SCROLL: 0`)**.
+- **Despliegue en Firebase:** NO ejecutado.

@@ -3,7 +3,8 @@
 - **Fecha:** 2026-12-15
 - **Rama activa:** `develop` (creada desde `main` en commit base `65ef170`; `main` permanece intacta)
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **333 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
+- **Estado de pruebas:** `npm test` (`node --test`) -> **334 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
+- **Validación en navegador real (Chrome headless):** 36 combinaciones (`320, 375, 390, 768, 1024, 1440 px` × 6 escenarios de producto) con desplazamiento completo `0% → 50% → 100% → 0%`: **0 superposiciones, 0 desbordamientos horizontales, 0 scrolls anidados en swatches**.
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
      - Estilo Premium Minimalista (blanco, rosa muy suave, paleta oficial CRIS, bordes redondeados discretos, sombras ligeras).
@@ -18,6 +19,10 @@
      - Botones exteriores del carrito cambian automáticamente a `"Ya está en el carrito"` (con icono Lucide `check`) cuando el producto o al menos una combinación válida está en el carrito; el segundo clic (mouse, teclado o táctil, sin `dblclick`) abre directamente `toggleCartDrawer(true)` sin duplicar unidades.
      - Al eliminar del carrito o modificar cantidades, el botón exterior y el modal abierto se restauran/sincronizan automáticamente.
      - Inicialización de `updateCartBadge()` y `syncProductCardStates()` en `DOMContentLoaded` y sincronización entre pestañas con `storage`.
+  3. **Corrección de desplazamiento y superposición en vista detallada:**
+     - Eliminado `position: sticky; top: 0;` de `.cris-detail-media` (establecido `position: static`) para que la galería fluya naturalmente con la fila principal sin quedar fijada sobre descripción ni productos relacionados.
+     - Declarado `grid-auto-rows: max-content; align-content: start;` en `.modal-scroll-content`.
+     - Eliminado el scroll vertical interno innecesario en `.product-variant-swatches[data-variant-layout="swatch-grid"]` (`max-height: none; overflow-y: visible;`) manteniendo un único desplazamiento vertical principal.
 
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`

@@ -60,3 +60,17 @@
 - **B.1–B.10:** Resueltos mediante el rediseño centralizado en `public/product-detail.css`, la eliminación del bloque conflictivo en `public/home-enhancements.css`, la actualización accesible con Lucide Icons en `public/index.html` y el motor adaptable en `public/storefront-app.js` (`analyzeProductDetail`, `modalGallerySignature`, `syncZoomButtonState`, `showProductViewerStep`, navegación con flechas en `#productDetailSizes`).
 - **C.1–C.5:** Resueltos mediante `window.syncProductCardStates()`, `handleExteriorCartButtonClick()`, iconos Lucide `heart`/`check`/`shopping-bag`, inicialización de `updateCartBadge()` en carga, sincronización por `storage` entre pestañas y eliminación del redibujado completo del catálogo al marcar/desmarcar favoritos.
 - **Verificación:** `npm run build` OK y `npm test` -> **333 pass, 0 fail, 2 skipped**.
+
+---
+
+## E. Error de desplazamiento y superposición en la vista detallada (CP-03, confirmado en Chrome)
+
+1. **Causa raíz principal (`public/product-detail.css` L140–147):**
+   - `#productDetailModal .cris-detail-media` tenía `position: sticky; top: 0;` siendo hijo directo de `#productDetailModal .modal-scroll-content` (que es simultáneamente el contenedor Grid y el contenedor de scroll `overflow-y: auto`).
+   - En CSS Grid + Positioned Layout, el bloque contenedor de un ítem `sticky` es el contenedor Grid completo, no solo la fila 1. Al hacer scroll hacia `.cris-detail-description` y `#productDetailRelated` (`grid-column: 1 / -1`), la galería permanecía fijada arriba (`mediaTop: 124`, `mediaBottom: 682` en `1440×900`) mientras descripción y productos relacionados subían superponiéndose sobre la imagen principal (`overlapsDesc: true`, `overlapsRel: true` en 768, 1024 y 1440 px).
+2. **Contenedor de desplazamiento vertical secundario innecesario (`public/product-detail.css` L551–554 y L1312):**
+   - `.product-variant-swatches[data-variant-layout="swatch-grid"]` aplicaba `max-height: 248px; overflow-y: auto;` (y `max-height: 210px` en móvil), creando un scroll vertical anidado innecesario en productos con 16+ tonos dentro del scroll principal del modal.
+3. **Resolución y verificación (CP-04, rama `develop`):**
+   - Reemplazado `position: sticky; top: 0;` por `position: static;` en `.cris-detail-media`, agregado `grid-auto-rows: max-content; align-content: start;` en `.modal-scroll-content` y eliminado el scroll vertical interno en `swatch-grid` (`max-height: none; overflow-y: visible;`).
+   - Confirmado en Chrome headless en 36 combinaciones (`320, 375, 390, 768, 1024, 1440 px` × 6 escenarios): **0 superposiciones, 0 desbordamientos horizontales**.
+   - `npm run build` OK y `npm test` -> **334 pass, 0 fail, 2 skipped**.
