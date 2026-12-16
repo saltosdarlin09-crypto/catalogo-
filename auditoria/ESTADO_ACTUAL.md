@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-15
 - **Rama activa:** `develop` (creada desde `main` en commit base `65ef170`; `main` permanece intacta)
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **343 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
+- **Estado de pruebas:** `npm test` (`node --test`) -> **344 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
 - **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito, carrusel "Descubre productos similares" y galería unificada bidireccional (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
@@ -34,6 +34,8 @@
      - `buildUnifiedProductGallery(product)` construye al abrir la ficha una colección permanente con la foto principal, generales adicionales y todas las fotos reales de cada variante (deduplicadas por URL normalizada conservando asociaciones múltiples, omitiendo swatches de solo color).
      - Eliminada la sustitución destructiva de `modalImages` al seleccionar un tono: Tono → Foto navega a la primera foto del tono (o general si no tiene propia) con scroll horizontal suave en miniaturas; Foto (miniatura/flechas/swipe/visor) → Tono activa únicamente variantes inequívocas disponibles conservando talla y sin agregar al carrito.
      - Limpieza garantizada de miniaturas al cambiar de producto (`modalGallerySignature = null` + ID de producto en firma).
+  7. **Corrección del logotipo del pie de página (`#storeFooter`):**
+     - Eliminados el fondo blanco, sombras/relieve, bordes redondeados, relleno y altura mínima de tarjeta en `#storeFooter .footer-logo-wrap` (`public/storefront.css`), integrando el PNG oficial transparente directamente sobre el fondo rosado sin filtros CSS ni alterar el archivo original ni las columnas del footer.
 
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`

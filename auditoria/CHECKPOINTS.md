@@ -137,3 +137,19 @@
   - Chrome headless (`1440×900`, `768×900`, `390×844`): los 20 escenarios obligatorios aprobados (1 foto, múltiples generales, 16 tonos + general = 17 imágenes, tono con 2 fotos, Tono→Foto sin reemplazar galería, Miniatura/Flechas/Swipe/Visor→Tono con precio y talla conservada, foto general sin borrar tono, duplicadas compartidas sin selección arbitraria, tono sin foto propia, tono agotado bloqueado, carrito validado, zoom/pantalla completa, cambio de producto con 0 miniaturas residuales, 0 errores JS).
 - **Errores pendientes:** ninguno.
 - **Despliegue en Firebase:** NO ejecutado.
+
+## CP-11 — Eliminación del recuadro blanco y relieve del logotipo en el pie de página (`develop`)
+- **Fecha:** 2026-12-15 21:55 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **SHA inicial:** `3b35258`
+- **Verificación de la imagen oficial:** `LOCAL_LOGO.png` (`1440×530`, Cloudinary) inspeccionada por píxeles en Chrome -> **PNG 100% transparente** (`82.79%` píxeles transparentes, `0%` blanco opaco). El recuadro blanco con sombra procedía exclusivamente del CSS de `#storeFooter .footer-logo-wrap` en `public/storefront.css`.
+- **Archivos modificados:**
+  - `public/storefront.css` (eliminado fondo blanco `rgba(255,255,255,.76/.96)`, `box-shadow`, `border-radius`, `padding` y `min-height` artificial en `#storeFooter .footer-logo-wrap`; conservadas proporciones adaptables de `#storeFooter .footer-logo-image` sin filtros CSS ni `mix-blend-mode` y sin alterar las columnas del footer)
+  - `tests/store-brand-colors.test.cjs` (prueba de regresión para el logotipo del pie sin tarjeta blanca, sombras ni filtros)
+  - `auditoria/CHECKPOINTS.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/INFORME_ERRORES.md`
+- **Verificación ejecutada:**
+  - `npm run build` (`tailwindcss`) -> OK (124 ms)
+  - `npm test` (`node --test`) -> **344 pass, 0 fail, 2 skipped**
+  - Comparación visual antes/después en Chrome headless (`1440×900`, `768×900`, `390×844`): logotipo integrado directamente sobre el fondo rosado del pie, sin recuadro, relieve ni sombra, columnas Tecnología/Accesorios/Cosméticos/Ayuda/Contacto intactas, 0 desbordamiento horizontal y 0 errores JS.
+- **Errores pendientes:** ninguno.
+- **Despliegue en Firebase:** NO ejecutado.

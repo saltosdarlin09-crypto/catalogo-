@@ -97,3 +97,13 @@
 3. **Resolución y verificación (CP-10, rama `develop`):**
    - Implementada galería unificada permanente (`buildUnifiedProductGallery`), sincronización bidireccional segura (`Tone → Photo` y `Photo → Tone` solo para variantes inequívocas disponibles), carrusel horizontal de miniaturas y reinicio seguro de `modalGallerySignature = null` con ID de producto en la firma.
    - `npm run build` OK, `npm test` -> **343 pass, 0 fail, 2 skipped** y 20/20 escenarios validados en Chrome headless (`1440×900`, `768×900`, `390×844`) con 0 errores JS.
+
+---
+
+## H. Recuadro blanco con relieve detrás del logotipo del pie de página (CP-11)
+1. **Causa raíz confirmada (`public/storefront.css` L87–97, L206, L1395–1401, L1477):**
+   - La imagen oficial (`LOCAL_LOGO.png`, `1440×530`) ya posee fondo 100% transparente (`0%` blanco opaco).
+   - El contenedor `#storeFooter .footer-logo-wrap` aplicaba `background: rgba(255,255,255,.76)` (y `.96` en el bloque base), `box-shadow: 0 9px 22px rgba(136,22,79,.09)`, `border-radius: 24px`, `padding: 9px 14px` y `min-height: 105px` (`92px` en tablet), generando un recuadro blanco con efecto tarjeta/relieve.
+2. **Resolución y verificación (CP-11, rama `develop`):**
+   - Eliminados fondo, sombras, bordes, `border-radius`, `padding` y `min-height` artificial en `#storeFooter .footer-logo-wrap`, manteniendo `#storeFooter .footer-logo-image` proporcional (`height: auto; max-height: 84px; object-fit: contain`) sin filtros CSS ni `mix-blend-mode`.
+   - `npm run build` OK, `npm test` -> **344 pass, 0 fail, 2 skipped** y comparación visual antes/después en Chrome headless (`1440×900`, `768×900`, `390×844`) sin errores JS.
