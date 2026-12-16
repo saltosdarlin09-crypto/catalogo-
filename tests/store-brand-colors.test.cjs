@@ -1,8 +1,11 @@
 const { readStorefrontSource } = require('./_helpers/page-source.cjs');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 
 const indexHtml = readStorefrontSource();
+const homeEnhancementsCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'home-enhancements.css'), 'utf8');
 
 test('store header and footer retain their brand colors without Tailwind utilities', () => {
   assert.doesNotMatch(indexHtml, /#storeTopbar|id="storeTopbar"/i);
@@ -24,4 +27,10 @@ test('footer logo integrates cleanly on pink background without white card, shad
   for (const block of imgBlocks) {
     assert.doesNotMatch(block, /mix-blend-mode|filter\s*:/i, 'no destructive CSS filters or blend modes on footer logo');
   }
+});
+
+test('barra de familias no tiene fondo blanco ni borde superior y conserva sus botones intactos', () => {
+  assert.match(homeEnhancementsCss, /\.cris-family-shell\{background:transparent;/);
+  assert.match(homeEnhancementsCss, /\.cris-family-shell #desktopFamilyNav\{[^}]*background:transparent;border-top:0\}/);
+  assert.match(indexHtml, /#desktopFamilyNav \.family-nav-button\.is-active/);
 });

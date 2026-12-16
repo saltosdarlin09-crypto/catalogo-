@@ -171,3 +171,17 @@
   - Chrome headless con instrumentación de red: validados productos de **2, 8, 16 y 24 tonos** (máx. 3 imágenes grandes al abrir, sin descargar las 24 simultáneamente), conexión lenta + condición de carrera desordenada (Tono 05 lento no sobrescribe a Tono 12 rápido), caché caliente (`0` peticiones extra e inmediato sin spinner), 10 clics rápidos seguidos sincronizados en Tono 15, y error HTTP 500 recuperado sin bucles ni bloqueo ni foto obsoleta (`0` errores JS).
 - **Errores pendientes:** ninguno.
 - **Despliegue en Firebase:** NO ejecutado.
+
+## CP-13 — Eliminación del fondo blanco en la barra de familias (`develop`)
+- **Fecha:** 2026-12-15 22:08 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **SHA inicial:** `1f43594`
+- **Archivos modificados:**
+  - `public/home-enhancements.css` (`.cris-family-shell` cambiado de `background:#fff` a `background:transparent` y `.cris-family-shell #desktopFamilyNav` con `background:transparent;border-top:0`, sin tocar los botones `.family-nav-button`)
+  - `tests/store-brand-colors.test.cjs` (prueba de regresión para la barra de familias transparente con botones intactos)
+  - `auditoria/CHECKPOINTS.md`, `auditoria/ESTADO_ACTUAL.md`
+- **Verificación ejecutada:**
+  - `npm test` (`node --test`) -> **346 pass, 0 fail, 2 skipped**
+  - Comparación visual antes/después en Chrome headless (`1440×900`, `390×844`): fondo blanco y línea superior eliminados (`shellBg: rgba(0, 0, 0, 0)`, `navBorderTop: 0px`), botones de familias intactos, 0 errores JS.
+- **Errores pendientes:** ninguno.
+- **Despliegue en Firebase:** NO ejecutado.

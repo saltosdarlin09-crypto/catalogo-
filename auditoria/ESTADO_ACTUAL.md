@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-15
 - **Rama activa:** `develop` (creada desde `main` en commit base `65ef170`; `main` permanece intacta)
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **345 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
+- **Estado de pruebas:** `npm test` (`node --test`) -> **346 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
 - **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito, carrusel "Descubre productos similares" y galería unificada bidireccional (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
@@ -37,6 +37,8 @@
      - Carga bajo demanda versionada (`modalMainImageRequestId`), caché LRU decodificada (`modalDecodedImageCache`), precarga limitada a anterior y siguiente (`preloadAdjacentModalImages`), ocultación de imagen previa con indicador discreto `#productDetailImageLoader` y recuperación ante errores sin bucles ni condiciones de carrera (validado en 2, 8, 16 y 24 tonos).
   7. **Corrección del logotipo del pie de página (`#storeFooter`):**
      - Eliminados el fondo blanco, sombras/relieve, bordes redondeados, relleno y altura mínima de tarjeta en `#storeFooter .footer-logo-wrap` (`public/storefront.css`), integrando el PNG oficial transparente directamente sobre el fondo rosado sin filtros CSS ni alterar el archivo original ni las columnas del footer.
+  8. **Eliminación del fondo blanco en la barra de familias (`.cris-family-shell`):**
+     - Cambiado `.cris-family-shell` a `background: transparent` y `.cris-family-shell #desktopFamilyNav` a `background: transparent; border-top: 0` en `public/home-enhancements.css`, manteniendo intactos todos los botones `.family-nav-button`.
 
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`
