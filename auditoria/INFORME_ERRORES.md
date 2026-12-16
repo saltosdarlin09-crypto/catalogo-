@@ -74,3 +74,14 @@
    - Reemplazado `position: sticky; top: 0;` por `position: static;` en `.cris-detail-media`, agregado `grid-auto-rows: max-content; align-content: start;` en `.modal-scroll-content` y eliminado el scroll vertical interno en `swatch-grid` (`max-height: none; overflow-y: visible;`).
    - Confirmado en Chrome headless en 36 combinaciones (`320, 375, 390, 768, 1024, 1440 px` × 6 escenarios): **0 superposiciones, 0 desbordamientos horizontales**.
    - `npm run build` OK y `npm test` -> **334 pass, 0 fail, 2 skipped**.
+
+---
+
+## F. Hallazgos previos al rediseño Premium de productos relacionados (CP-07)
+1. **Presentación en cuadrícula fija sin controles de carrusel:** En escritorio/tablet `#productDetailRelatedGrid` usaba cuadrícula vertical en lugar de carrusel horizontal con flechas prev/next e indicador de progreso adaptable.
+2. **Disponibilidad visual en tarjetas relacionadas:** `renderRelatedProducts()` renderizaba `.related-product-stock` (`"${stock} disp."`); debe omitirse visualmente conservando intactas las reglas de stock y bloqueo de agotados.
+3. **Tope rígido de 8 relacionados en `public/product-related.js`:** `Math.min(8, Number(limit) || 8)` impedía solicitar más de 10 artículos en el carrusel; se conserva `limit = 8` por defecto y se permite hasta `16` al pasar un límite explícito.
+4. **Estado de botón en tarjetas relacionadas:** debe mostrar `"En el carrito"` con Lucide `shopping-cart` (sin `check`) en lugar de `"Ya está en el carrito"` con `check`.
+5. **Resolución y verificación (CP-08, rama `develop`):**
+   - Implementado carrusel horizontal nativo `"Descubre productos similares"` con Lucide `sparkles`, flechas, progreso, tarjetas uniformes sin disponibilidad visual, `"En el carrito"` con `shopping-cart` y soporte para >10 artículos.
+   - `npm run build` OK, `npm test` -> **339 pass, 0 fail, 2 skipped** y validación completa en Chrome headless en `320, 375, 390, 768, 1024, 1440 px` sin errores JS ni superposiciones.

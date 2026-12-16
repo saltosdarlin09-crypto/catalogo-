@@ -150,6 +150,7 @@ function showStoreToast(message, tone = 'info') {
 const LUCIDE_ICON_PATHS = {
   heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
   'shopping-bag': '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  'shopping-cart': '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   'zoom-in': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>',
   'zoom-out': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/>',
@@ -239,10 +240,13 @@ function syncProductCardStates(targetProductId = null, options = {}) {
 
     button.disabled = false;
     if (summary.inCart) {
+      const isRelatedAction = button.classList.contains('related-product-action');
       button.dataset.inCart = 'true';
       button.classList.add('is-in-cart');
-      button.innerHTML = `${lucideIconMarkup('check')}<span>Ya está en el carrito</span>`;
-      button.setAttribute('aria-label', `${name} ya está en el carrito. Abrir carrito`);
+      button.innerHTML = isRelatedAction
+        ? `${lucideIconMarkup('shopping-cart')}<span>En el carrito</span>`
+        : `${lucideIconMarkup('check')}<span>Ya está en el carrito</span>`;
+      button.setAttribute('aria-label', isRelatedAction ? `${name} en el carrito. Abrir carrito` : `${name} ya está en el carrito. Abrir carrito`);
       button.title = 'Abrir carrito';
       if (options.animateCart && (!wasInCart || filterId === id)) {
         triggerTransientClass(button, 'is-cart-pop', 300);
@@ -1290,15 +1294,106 @@ const showModalImage = index => {
   syncProductImageViewerUi();
 };
 // Reutiliza el catálogo ya cargado: no consulta ni modifica Firestore.
+let relatedCarouselWired = false;
+let relatedCarouselObserver = null;
+
+function syncRelatedCarouselUi() {
+  const grid = document.getElementById('productDetailRelatedGrid');
+  const controls = document.getElementById('productDetailRelatedControls');
+  const prevBtn = document.getElementById('productDetailRelatedPrev');
+  const nextBtn = document.getElementById('productDetailRelatedNext');
+  const progressWrap = document.getElementById('productDetailRelatedProgressWrap');
+  const progressBar = document.getElementById('productDetailRelatedProgressBar');
+  const positionLabel = document.getElementById('productDetailRelatedPosition');
+  if (!grid) return;
+
+  const totalCards = grid.children.length;
+  const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
+  const canScroll = totalCards > 1 && maxScroll > 4;
+
+  if (controls) controls.hidden = !canScroll;
+  if (progressWrap) progressWrap.hidden = !canScroll;
+  if (!canScroll) {
+    if (prevBtn) prevBtn.disabled = true;
+    if (nextBtn) nextBtn.disabled = true;
+    return;
+  }
+
+  const currentScroll = Math.max(0, Math.min(grid.scrollLeft, maxScroll));
+  if (prevBtn) prevBtn.disabled = currentScroll <= 2;
+  if (nextBtn) nextBtn.disabled = currentScroll >= maxScroll - 2;
+
+  const progress = maxScroll > 0 ? currentScroll / maxScroll : 0;
+  if (progressBar) {
+    const thumbWidth = Math.max(18, Math.min(100, (grid.clientWidth / Math.max(1, grid.scrollWidth)) * 100));
+    const offsetLeft = progress * (100 - thumbWidth);
+    progressBar.style.width = `${thumbWidth.toFixed(2)}%`;
+    progressBar.style.transform = `translateX(${(offsetLeft / thumbWidth) * 100}%)`;
+  }
+  if (positionLabel) {
+    const firstCard = grid.firstElementChild;
+    const cardW = firstCard ? firstCard.getBoundingClientRect().width + 12 : 210;
+    const visibleCount = Math.max(1, Math.min(totalCards, Math.round(grid.clientWidth / Math.max(1, cardW))));
+    const firstVisible = Math.min(totalCards, Math.max(1, Math.round(currentScroll / Math.max(1, cardW)) + 1));
+    const lastVisible = Math.min(totalCards, firstVisible + visibleCount - 1);
+    positionLabel.textContent = `${lastVisible} de ${totalCards}`;
+  }
+}
+
+function wireRelatedCarouselOnce() {
+  if (relatedCarouselWired) return;
+  const grid = document.getElementById('productDetailRelatedGrid');
+  const prevBtn = document.getElementById('productDetailRelatedPrev');
+  const nextBtn = document.getElementById('productDetailRelatedNext');
+  if (!grid) return;
+  relatedCarouselWired = true;
+
+  const stepBy = direction => {
+    const firstCard = grid.firstElementChild;
+    const cardStep = firstCard ? Math.round(firstCard.getBoundingClientRect().width) + 12 : 220;
+    const distance = Math.max(cardStep, Math.floor(grid.clientWidth * 0.8));
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    grid.scrollBy({ left: direction * distance, behavior: reduced ? 'auto' : 'smooth' });
+  };
+
+  prevBtn?.addEventListener('click', () => stepBy(-1));
+  nextBtn?.addEventListener('click', () => stepBy(1));
+
+  let scrollRaf = 0;
+  grid.addEventListener('scroll', () => {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      syncRelatedCarouselUi();
+    });
+  }, { passive: true });
+
+  grid.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight') { event.preventDefault(); stepBy(1); }
+    else if (event.key === 'ArrowLeft') { event.preventDefault(); stepBy(-1); }
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    relatedCarouselObserver = new ResizeObserver(() => syncRelatedCarouselUi());
+    relatedCarouselObserver.observe(grid);
+  } else {
+    window.addEventListener('resize', syncRelatedCarouselUi, { passive: true });
+  }
+}
+
 function renderRelatedProducts(product) {
   const section = document.getElementById('productDetailRelated');
   const grid = document.getElementById('productDetailRelatedGrid');
   if (!section || !grid) return;
+  wireRelatedCarouselOnce();
   grid.replaceChildren();
   section.hidden = true;
-  const related = window.getRelatedProducts?.(product, window.AppState.products, 8) || [];
-  if (!related.length) return;
-  for (const relatedProduct of related) {
+  const related = window.getRelatedProducts?.(product, window.AppState.products, 12) || [];
+  if (!related.length) {
+    syncRelatedCarouselUi();
+    return;
+  }
+  related.forEach((relatedProduct, index) => {
     const name = String(relatedProduct.name || 'Producto');
     const hasVariants = Array.isArray(relatedProduct.variants) && relatedProduct.variants.length > 0;
     const hasSizes = Array.isArray(relatedProduct.sizes) && relatedProduct.sizes.length > 0;
@@ -1306,6 +1401,7 @@ function renderRelatedProducts(product) {
     const price = Number(relatedProduct.price);
     const card = document.createElement('article');
     card.className = 'related-product-card';
+
     const fav = document.createElement('button');
     fav.type = 'button';
     fav.className = 'related-product-fav';
@@ -1314,32 +1410,41 @@ function renderRelatedProducts(product) {
     fav.setAttribute('aria-pressed', String(isProductFavorite(relatedProduct.id)));
     fav.setAttribute('aria-label', `Guardar ${name} en favoritos`);
     fav.innerHTML = lucideIconMarkup('heart');
-    fav.addEventListener('click', () => toggleFavorite(relatedProduct.id));
+    fav.addEventListener('click', event => {
+      event.stopPropagation();
+      toggleFavorite(relatedProduct.id);
+    });
+
     const open = document.createElement('button');
     open.type = 'button';
     open.className = 'related-product-open';
     open.setAttribute('aria-label', `Ver ${name}`);
     open.addEventListener('click', () => window.openProductModal(relatedProduct.id));
+
+    const media = document.createElement('span');
+    media.className = 'related-product-media';
     const image = document.createElement('img');
     const images = getProductImages(relatedProduct);
     image.loading = 'lazy';
+    if (index < 3) image.loading = 'eager';
     image.decoding = 'async';
     applyResponsivePhoto(image, images[0] || DEFAULT_PRODUCT_IMAGE, 'related');
     image.alt = name;
     image.width = 240;
     image.height = 240;
     image.addEventListener('error', () => window.handleProductImageError(image), { once: true });
+    media.append(image);
+
     const label = document.createElement('span');
     label.className = 'related-product-name';
     label.textContent = name;
-    open.append(image, label);
+    label.title = name;
+    open.append(media, label);
+
     const amount = document.createElement('span');
     amount.className = 'related-product-price';
     amount.textContent = `$${(Number.isFinite(price) && price >= 0 ? price : 0).toFixed(2)}`;
-    const stock = document.createElement('span');
-    stock.className = 'related-product-stock';
-    stock.textContent = available ? `${relatedProduct.stock} disp.` : 'Agotado';
-    if (!available) stock.setAttribute('data-sold-out', '');
+
     const action = document.createElement('button');
     action.type = 'button';
     action.className = 'related-product-action';
@@ -1349,7 +1454,8 @@ function renderRelatedProducts(product) {
     action.textContent = available ? (hasSizes && !hasVariants ? 'Elegir talla' : baseActionLabel) : 'Agotado';
     action.setAttribute('aria-label', `${action.textContent}: ${name}`);
     action.disabled = !available;
-    action.addEventListener('click', () => {
+    action.addEventListener('click', event => {
+      event.stopPropagation();
       if (!available) return;
       if (getProductCartSummary(relatedProduct.id).inCart) {
         window.toggleCartDrawer(true);
@@ -1359,12 +1465,14 @@ function renderRelatedProducts(product) {
       else if (hasSizes) window.openProductModal(relatedProduct.id);
       else window.addToCart(relatedProduct.id, null, action);
     });
-    card.append(fav, open, amount, stock, action);
+
+    card.append(fav, open, amount, action);
     grid.append(card);
-  }
+  });
   section.hidden = false;
   grid.scrollLeft = 0;
   syncProductCardStates();
+  requestAnimationFrame(syncRelatedCarouselUi);
 }
 window.openProductModal = function(productId) {
   const product = window.AppState.products.find(p => p.id === productId);
@@ -1649,6 +1757,7 @@ window.openProductModal = function(productId) {
   renderRelatedProducts(product);
   modal.querySelector('.modal-scroll-content')?.scrollTo(0, 0);
   modal.classList.remove('hidden');modal.classList.add('flex');
+  requestAnimationFrame(syncRelatedCarouselUi);
   document.getElementById('productDetailCloseBtn')?.focus({ preventScroll: true });
 };
 window.closeProductModal = function() {

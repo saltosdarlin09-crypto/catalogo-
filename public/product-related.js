@@ -78,7 +78,7 @@
       ranked.push({ product, score, index });
     }
 
-    const maximum = Math.max(0, Math.min(8, Number(limit) || 8));
+    const maximum = Math.max(0, Math.min(16, Number(limit) || 8));
     return ranked.sort((left, right) => right.score - left.score || left.index - right.index)
       .slice(0, maximum)
       .map(item => item.product);

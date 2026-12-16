@@ -335,7 +335,7 @@ test('excluye explícitamente productos inactivos, ocultos, archivados, fusionad
 });
 
 test('las tarjetas relacionadas respetan variantes, placeholder y carrusel responsive', () => {
-  assert.match(index, /window\.getRelatedProducts\?\.\(product, window\.AppState\.products, 8\)/);
+  assert.match(index, /window\.getRelatedProducts\?\.\(product, window\.AppState\.products, (?:8|12)\)/);
   assert.match(index, /applyResponsivePhoto\(image, images\[0\] \|\| DEFAULT_PRODUCT_IMAGE, 'related'\)/);
   assert.match(index, /image\.loading = 'lazy';/);
   assert.match(index, /hasVariants \? 'Elegir tono' : 'Agregar al carrito'/);

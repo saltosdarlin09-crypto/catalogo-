@@ -1,0 +1,19 @@
+# DECISIONES TÉCNICAS — CRIS COSMÉTICS (RAMA `develop`)
+
+## 1. Iconografía Lucide Icons sin dependencias pesadas
+- Se utilizan SVG inline ligeros con las rutas oficiales de Lucide (`sparkles`, `heart`, `shopping-bag`, `shopping-cart`, `chevron-left`, `chevron-right`, `zoom-in`, `zoom-out`, `maximize-2`, `share-2`, `link-2`, `x`, `minus`, `plus`, `check`).
+- Evita peticiones CDN externas, preserva 100% compatibilidad offline/PWA y mantiene `fontawesome-store.css` intacto para componentes heredados.
+
+## 2. Centralización de estilos de la vista detallada (`public/product-detail.css`)
+- Se aisló la capa visual de `#productDetailModal`, `#productDetailRelated` y estados de tarjetas en `public/product-detail.css` para eliminar conflictos de especificidad con `public/home-enhancements.css` y `public/storefront.css`.
+- La galería `.cris-detail-media` usa `position: static` dentro de `.modal-scroll-content` (`grid-auto-rows: max-content; align-content: start;`) garantizando un único desplazamiento vertical sin superposición.
+
+## 3. Sincronización de favoritos y carrito basada en estado real
+- `window.syncProductCardStates()` calcula estados directamente desde `AppState.favorites` (`aura_favorites`) y `AppState.cart` (`aura_cart`) sin claves nuevas ni redibujado completo del catálogo.
+- En tarjetas exteriores del catálogo/portada: `"Ya está en el carrito"` → segundo clic abre `toggleCartDrawer(true)` sin duplicar unidades.
+- En tarjetas de productos relacionados (`#productDetailRelatedGrid`): `"En el carrito"` con Lucide `shopping-cart` (sin icono `check`) → clic posterior abre `toggleCartDrawer(true)` sin duplicar unidades.
+
+## 4. Carrusel horizontal nativo para productos relacionados
+- Implementado con CSS Grid horizontal (`grid-auto-flow: column`, `scroll-snap-type: x mandatory`, `overflow-x: auto`, `overscroll-behavior-x: contain`) y JavaScript nativo sin librerías externas ni temporizadores de autoplay.
+- `getRelatedProducts()` conserva `limit = 8` por defecto y admite hasta `16` artículos (la vista detallada solicita hasta `12` cuando hay inventario suficiente) sin consultas adicionales a Firestore.
+- La eliminación de cantidades de stock en tarjetas relacionadas es estrictamente visual; toda validación de disponibilidad y agotados permanece intacta.

@@ -3,8 +3,8 @@
 - **Fecha:** 2026-12-15
 - **Rama activa:** `develop` (creada desde `main` en commit base `65ef170`; `main` permanece intacta)
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **335 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
-- **Validación en navegador real (Chrome headless):** 36 combinaciones (`320, 375, 390, 768, 1024, 1440 px` × 6 escenarios de producto) con desplazamiento completo `0% → 50% → 100% → 0%`: **0 superposiciones, 0 desbordamientos horizontales, 0 scrolls anidados en swatches**.
+- **Estado de pruebas:** `npm test` (`node --test`) -> **339 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
+- **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito y carrusel "Descubre productos similares" (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
      - Estilo Premium Minimalista (blanco, rosa muy suave, paleta oficial CRIS, bordes redondeados discretos, sombras ligeras).
@@ -26,7 +26,12 @@
   4. **Cierre del carrito lateral al pulsar fuera (`#cartDrawer`):**
      - Único listener `click` sobre `#cartDrawer` que invoca `toggleCartDrawer(false)` exclusivamente cuando `event.target === event.currentTarget` (fondo oscuro exterior), manteniendo el panel abierto al interactuar dentro.
      - Botón `X` conservado con `type="button"` y `aria-label="Cerrar carrito"`, soporte de cierre con `Escape` respetando diálogos superiores abiertos (`#iosInstallModal`, `#productImageViewer`), bloqueo/desbloqueo de `overflow` sin alterar `scrollY` y restauración de foco con `{ preventScroll: true }`.
+  5. **Rediseño Premium de productos relacionados ("Descubre productos similares"):**
+     - Encabezado con Lucide `sparkles`, título `"Descubre productos similares"`, subtítulo `"Otros artículos que también pueden interesarte"`, flechas prev/next e indicador de progreso adaptable.
+     - Carrusel horizontal nativo (CSS Grid + `scroll-snap-type: x mandatory`, hasta 12 artículos sin consultas extra a Firestore ni autoplay), ocultando controles cuando todos caben.
+     - Tarjetas uniformes sin disponibilidad visual (conservando validación real de stock y estado `"Agotado"`), corazones Lucide sincronizados y botón `"Agregar al carrito"` (`shopping-bag`) → `"En el carrito"` (`shopping-cart`, sin `check`, segundo clic abre carrito sin duplicar).
 
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`
 - `tests/favorites-cart-sync.test.cjs`
+- `tests/related-products-carousel.test.cjs`

@@ -152,7 +152,7 @@
 
   <link rel="stylesheet" href="./storefront.css">
   <link rel="stylesheet" href="./home-enhancements.css?v=20261205">
-  <link rel="stylesheet" href="./product-detail.css?v=20261215b"><script src="./home-enhancements.js?v=20261205"></script><script src="./store-logo.js?v=8" defer></script>
+  <link rel="stylesheet" href="./product-detail.css?v=20261215c"><script src="./home-enhancements.js?v=20261205"></script><script src="./store-logo.js?v=8" defer></script>
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col font-sans">
   <div id="orderSuccessOverlay" class="hidden" aria-live="polite" aria-label="Pedido enviado con éxito">
@@ -539,9 +539,31 @@
         <section class="cris-detail-description"><h5>Descripción</h5><p id="productDetailDescription" class="text-sm text-gray-600"></p></section>
         <section id="productDetailRelated" class="mt-6 border-t border-gray-100 pt-4" aria-labelledby="productDetailRelatedTitle" hidden>
           <div class="cris-related-header">
-            <h5 id="productDetailRelatedTitle" class="text-sm font-bold text-gray-900">Productos relacionados</h5>
+            <div class="cris-related-heading">
+              <span class="cris-related-icon" aria-hidden="true">
+                <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>
+              </span>
+              <div class="cris-related-titles">
+                <h5 id="productDetailRelatedTitle" class="text-sm font-bold text-gray-900">Descubre productos similares</h5>
+                <p class="cris-related-subtitle">Otros artículos que también pueden interesarte</p>
+              </div>
+            </div>
+            <div id="productDetailRelatedControls" class="cris-related-controls" hidden>
+              <button type="button" id="productDetailRelatedPrev" class="cris-related-nav-btn" aria-label="Productos similares anteriores" disabled>
+                <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" id="productDetailRelatedNext" class="cris-related-nav-btn" aria-label="Productos similares siguientes">
+                <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
           </div>
-          <div id="productDetailRelatedGrid" class="related-product-grid"></div>
+          <div id="productDetailRelatedGrid" class="related-product-grid" role="region" aria-roledescription="carrusel" aria-label="Descubre productos similares" tabindex="0"></div>
+          <div id="productDetailRelatedProgressWrap" class="cris-related-progress-wrap" hidden>
+            <div class="cris-related-progress-track" aria-hidden="true">
+              <span id="productDetailRelatedProgressBar" class="cris-related-progress-bar"></span>
+            </div>
+            <span id="productDetailRelatedPosition" class="cris-related-position" aria-live="polite"></span>
+          </div>
         </section>
       </div>
     </div>

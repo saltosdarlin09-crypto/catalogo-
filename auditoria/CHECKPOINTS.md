@@ -79,3 +79,32 @@
   - `npm test` (`node --test`) -> **335 pass, 0 fail, 2 skipped**
   - Verificación en Chrome headless (`1440×900`, `768×900`, `390×844`): clic en fondo oscuro cierra, clic en `X` cierra, `Escape` cierra, clic dentro del panel blanco / `+` / `Eliminar` / políticas mantiene abierto, productos y posición del catálogo conservados, foco restaurado.
 - **Despliegue en Firebase:** NO ejecutado.
+
+## CP-07 — Pre-rediseño Premium de productos relacionados (`develop`)
+- **Fecha:** 2026-12-15 21:29 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **Commit base:** `d74d641` (`Activar cierre del carrito lateral al pulsar fuera y con tecla Escape`)
+- **Hallazgos previos:**
+  - La sección `#productDetailRelated` muestra una cuadrícula estática en escritorio/tablet sin flechas ni indicador de progreso, con título `"Productos relacionados"` sin subtítulo ni icono `sparkles`.
+  - Las tarjetas muestran texto visual de stock (`.related-product-stock`, p. ej. `"12 disp."`) que debe eliminarse visualmente preservando la validación real de inventario.
+  - `public/product-related.js` limita el máximo a `8` (`Math.min(8, ...)`); se ampliará el tope permitido (hasta `16` manteniendo default `8`) para soportar carruseles de más de 10 artículos.
+  - El estado agregado en tarjetas relacionadas usa actualmente `"Ya está en el carrito"` con `check`; se ajustará exclusivamente en tarjetas relacionadas a `"En el carrito"` con Lucide `shopping-cart` (sin icono `check`).
+
+## CP-08 — Rediseño Premium de productos relacionados validado (`develop`)
+- **Fecha:** 2026-12-15 21:35 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **SHA inicial:** `d74d641`
+- **Archivos modificados/creados:**
+  - `public/index.html` (encabezado `"Descubre productos similares"` con `sparkles`, subtítulo, flechas prev/next e indicador de progreso)
+  - `public/product-detail.css` (carrusel horizontal adaptable escritorio/tablet/móvil y tarjetas Premium Minimalista sin disponibilidad visual)
+  - `public/product-related.js` (tope ampliado a `16` manteniendo default `8`)
+  - `public/storefront-app.js` (hasta 12 relacionados, eliminación visual de stock, Lucide `shopping-cart` + `"En el carrito"`, controles/progreso nativos con `ResizeObserver` único y teclado `ArrowLeft`/`ArrowRight`)
+  - `tests/related-products-carousel.test.cjs` (nuevo) y `tests/product-variant-swatches.test.cjs` (regex límite `8|12`)
+  - `auditoria/DECISIONES_TECNICAS.md` (nuevo), `auditoria/ESTADO_ACTUAL.md`, `auditoria/CHECKPOINTS.md`, `auditoria/INFORME_ERRORES.md`
+- **Verificación ejecutada:**
+  - `node --check public/storefront-app.js` y `public/product-related.js` -> OK
+  - `npm run build` (`tailwindcss`) -> OK (131 ms)
+  - `npm test` (`node --test`) -> **339 pass, 0 fail, 2 skipped**
+  - Chrome headless (`320, 375, 390, 768, 1024, 1440 px`): 0 relacionados (oculto), 1 relacionado (sin flechas), 12 relacionados (flechas, progreso, alturas uniformes, sin texto de stock, `"En el carrito"` con `shopping-cart` sin `check`, 2º clic abre carrito sin duplicar, tonos/tallas abren ficha, agotados bloqueados, favoritos sincronizados, 0 superposiciones, 0 desbordamiento, 0 errores JS).
+- **Errores pendientes:** ninguno.
+- **Despliegue en Firebase:** NO ejecutado.

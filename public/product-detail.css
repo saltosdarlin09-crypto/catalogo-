@@ -907,8 +907,8 @@
 #productDetailModal #productDetailRelated {
   grid-column: 1 / -1;
   min-width: 0;
-  margin-top: 4px;
-  padding-top: 16px;
+  margin-top: 6px;
+  padding-top: 20px;
   border-top: 1px solid var(--cris-pd-border);
 }
 
@@ -916,108 +916,300 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+#productDetailModal .cris-related-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+#productDetailModal .cris-related-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 12px;
+  background: var(--cris-pd-surface-strong);
+  border: 1px solid var(--cris-pd-border);
+  color: var(--cris-pd-rose);
+}
+
+#productDetailModal .cris-related-icon .cris-lucide {
+  width: 19px;
+  height: 19px;
+}
+
+#productDetailModal .cris-related-titles {
+  min-width: 0;
 }
 
 #productDetailModal #productDetailRelatedTitle {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: clamp(0.98rem, 1.35vw, 1.12rem);
   font-weight: 800;
+  letter-spacing: -0.015em;
   color: var(--cris-pd-ink);
+  line-height: 1.2;
 }
 
+#productDetailModal .cris-related-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--cris-pd-muted);
+  line-height: 1.35;
+}
+
+#productDetailModal .cris-related-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+#productDetailModal .cris-related-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--cris-pd-border);
+  background: #ffffff;
+  color: var(--cris-pd-ink);
+  box-shadow: 0 2px 8px rgba(36, 20, 40, 0.05);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+
+#productDetailModal .cris-related-nav-btn:hover:not(:disabled) {
+  background: var(--cris-pd-surface-strong);
+  border-color: var(--cris-pd-border-strong);
+  color: var(--cris-pd-rose-deep);
+}
+
+#productDetailModal .cris-related-nav-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+#productDetailModal .cris-related-nav-btn:focus-visible {
+  outline: 2px solid var(--cris-pd-rose);
+  outline-offset: 2px;
+}
+
+/* Carrusel horizontal inteligente en todas las resoluciones */
 #productDetailModal .related-product-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-flow: row;
-  grid-auto-columns: auto;
-  gap: 10px;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(210px, calc((100% - 36px) / 4), 255px);
+  gap: 12px;
   min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+  padding: 4px 2px 10px;
+  align-items: stretch;
+}
+
+#productDetailModal .related-product-grid::-webkit-scrollbar {
+  display: none;
+}
+
+#productDetailModal .related-product-grid:focus-visible {
+  outline: 2px solid var(--cris-pd-rose);
+  outline-offset: 3px;
+  border-radius: 14px;
 }
 
 #productDetailModal .related-product-card {
   position: relative;
   min-width: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 9px;
-  border: 1px solid var(--cris-pd-border);
-  border-radius: 14px;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #f4dce8;
+  border-radius: 16px;
   background: #ffffff;
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  box-shadow: 0 4px 14px rgba(36, 20, 40, 0.045);
+  scroll-snap-align: start;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 #productDetailModal .related-product-card:hover {
   border-color: var(--cris-pd-border-strong);
-  box-shadow: 0 8px 20px rgba(190, 24, 93, 0.08);
+  box-shadow: 0 10px 24px rgba(190, 24, 93, 0.09);
   transform: translateY(-2px);
 }
 
 #productDetailModal .related-product-fav {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 14px;
+  right: 14px;
   z-index: 4;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border-radius: 9999px;
-  border: 1px solid var(--cris-pd-border);
+  border: 1px solid rgba(243, 228, 236, 0.95);
   background: rgba(255, 255, 255, 0.94);
-  color: #64748b;
+  color: #7c6f82;
+  box-shadow: 0 3px 10px rgba(36, 20, 40, 0.08);
   cursor: pointer;
   transition: transform 160ms ease, color 160ms ease, border-color 160ms ease, background-color 160ms ease;
 }
 
 #productDetailModal .related-product-fav .cris-lucide {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
+}
+
+#productDetailModal .related-product-open {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+#productDetailModal .related-product-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 156px;
+  padding: 8px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff7fa 100%);
+  border: 1px solid rgba(244, 220, 232, 0.55);
+  overflow: hidden;
 }
 
 #productDetailModal .related-product-open img {
-  height: 98px;
-  border-radius: 10px;
-  background: var(--cris-pd-surface);
-  padding: 4px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: transparent;
+  border-radius: 8px;
+  padding: 0;
 }
 
 #productDetailModal .related-product-name {
-  font-size: 0.76rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-height: 2.65em;
+  margin: 0;
+  font-size: 0.82rem;
   font-weight: 700;
+  line-height: 1.32;
   color: var(--cris-pd-ink);
 }
 
 #productDetailModal .related-product-price {
-  font-size: 0.88rem;
+  margin-top: auto;
+  font-size: 0.98rem;
   font-weight: 800;
-  color: var(--cris-pd-rose-deep);
+  letter-spacing: -0.015em;
+  color: var(--cris-pd-rose);
 }
 
 #productDetailModal .related-product-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 6px 8px;
-  border-radius: 10px;
-  border: 1px solid transparent;
+  gap: 6px;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 2px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--cris-pd-rose);
   background: var(--cris-pd-rose);
   color: #ffffff;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 700;
+  line-height: 1.15;
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+#productDetailModal .related-product-action:hover:not(:disabled):not(.is-in-cart) {
+  background: var(--cris-pd-rose-deep);
+  border-color: var(--cris-pd-rose-deep);
+}
+
+#productDetailModal .related-product-action:disabled {
+  background: #e2e8f0;
+  border-color: #e2e8f0;
+  color: #64748b;
+  cursor: not-allowed;
 }
 
 #productDetailModal .related-product-action .cris-lucide {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
+}
+
+/* Indicador discreto de progreso y posición del carrusel */
+#productDetailModal .cris-related-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+#productDetailModal .cris-related-progress-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 4px;
+  border-radius: 9999px;
+  background: #f6e4ee;
+  overflow: hidden;
+}
+
+#productDetailModal .cris-related-progress-bar {
+  display: block;
+  height: 100%;
+  width: 35%;
+  border-radius: 9999px;
+  background: var(--cris-pd-rose);
+  transition: transform 160ms ease, width 160ms ease;
+}
+
+#productDetailModal .cris-related-position {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cris-pd-muted);
 }
 
 /* ==========================================================================
@@ -1236,7 +1428,7 @@
   }
 
   #productDetailModal .related-product-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-columns: clamp(190px, calc((100% - 24px) / 3), 232px);
   }
 }
 
@@ -1325,23 +1517,47 @@
   }
 
   /* Relacionados en móvil: carrusel horizontal fluido */
+  #productDetailModal .cris-related-header {
+    align-items: flex-start;
+  }
+
+  #productDetailModal .cris-related-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  #productDetailModal .cris-related-nav-btn {
+    width: 34px;
+    height: 34px;
+  }
+
   #productDetailModal .related-product-grid {
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: clamp(142px, 44vw, 176px);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    padding: 2px 2px 10px;
+    grid-auto-columns: clamp(164px, 46%, 200px);
+    gap: 10px;
+    padding: 4px 2px 10px;
   }
 
-  #productDetailModal .related-product-card {
-    scroll-snap-align: start;
+  #productDetailModal .related-product-media {
+    height: 132px;
+  }
+
+  #productDetailModal .related-product-action {
+    min-height: 40px;
+    font-size: 0.76rem;
   }
 
   #productImageViewer .cris-viewer-nav {
     width: 40px;
     height: 40px;
+  }
+}
+
+@media (max-width: 419px) {
+  #productDetailModal .related-product-grid {
+    grid-auto-columns: clamp(152px, 68%, 195px);
   }
 }
 
@@ -1368,6 +1584,8 @@
   #productDetailModal #productDetailAddBtn,
   #productDetailModal .product-detail-secondary-actions > button,
   #productDetailModal .related-product-card,
+  #productDetailModal .cris-related-nav-btn,
+  #productDetailModal .cris-related-progress-bar,
   [data-favorite-product],
   [data-favorite-product] .cris-lucide,
   .cris-home-card .home-action,
