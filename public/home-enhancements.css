@@ -43,47 +43,7 @@
   #floatingWhatsappLink { bottom:calc(18px + env(safe-area-inset-bottom,0px)) !important; z-index:28; }
 }
 
-/* Ficha adaptable: medios sin deformación y selección explícita de tono. */
-#productDetailModal {padding:clamp(6px,2vw,24px);}
-#productDetailModal > div {width:100%;max-width:1240px;max-height:calc(100dvh - clamp(12px,4vw,48px));height:auto;min-width:0;border-radius:clamp(12px,2vw,22px);}
-#productDetailModal .modal-scroll-content {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(10px,2vw,24px);padding:clamp(10px,2vw,24px);max-height:none;min-height:0;overflow-y:auto;overflow-x:hidden;align-items:start;}
-#productDetailModal .modal-scroll-content > div {padding:0!important;border:0!important;min-width:0;}
-#productDetailModal .cris-detail-media {display:grid;grid-template-columns:clamp(44px,6vw,78px) minmax(0,1fr);gap:10px;align-items:start;}
-#productDetailModal .modal-scroll-content .cris-detail-media > .cris-detail-stage {grid-column:2;grid-row:1;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:1;position:relative;background:#fff5f8;}
-#productDetailModal #productDetailGallery {grid-column:1;grid-row:1;display:flex;flex-direction:column;max-height:clamp(180px,42vw,560px);overflow-y:auto;overflow-x:hidden;margin:0;gap:8px;}
-#productDetailModal .product-detail-thumbnail {width:100%;height:auto;aspect-ratio:1;flex:none;}
-#productDetailModal #productDetailMainImage {object-fit:contain!important;padding:clamp(4px,1vw,12px);}
-#productDetailModal #productZoomToggle,.cris-detail-expand {position:absolute;top:8px;bottom:auto;right:8px;z-index:12;background:white;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;padding:0;box-shadow:0 2px 8px #32102722;}
-#productDetailModal #productZoomToggle {right:52px;}
-#productDetailModal .cris-detail-brand {font-weight:800;font-size:clamp(14px,1.7vw,21px);color:#292029;overflow-wrap:anywhere;}
-#productDetailModal #productDetailName {font-size:clamp(19px,2.4vw,30px);overflow-wrap:anywhere;}
-#productDetailModal #productDetailPrice {color:#be185d;font-size:clamp(25px,3vw,36px);}
-#productDetailModal #productDetailVariantWrap {border:1px solid #f2cddd;background:#fff5f8;border-radius:14px;padding:12px;}
-#productDetailModal .product-variant-swatches {gap:6px;flex-wrap:wrap;}
-#productDetailModal .product-variant-swatch {width:44px;height:44px;flex-basis:44px;}
-#productDetailModal .product-variant-swatch-face {width:34px;height:34px;border:2px solid white;box-shadow:0 0 0 1px #d8b8c8;}
-#productDetailModal #productDetailVariantMessage {font-weight:600;color:#be185d;}
-#productDetailModal #productDetailAddBtn:disabled {background:#aaa!important;color:white!important;cursor:not-allowed;opacity:1;}
-#productDetailModal .cris-detail-quantity {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px;font-weight:600;}
-#productDetailModal .cris-detail-quantity button {width:40px;height:40px;border:1px solid #e9dce3;border-radius:8px;font-size:20px;}
-#productDetailModal .cris-detail-quantity button:disabled {opacity:.4;cursor:not-allowed;}
-#productDetailQuantity {min-width:26px;text-align:center;}
-#productDetailModal .cris-detail-favorite {border:1px solid #be185d;border-radius:12px;color:#be185d;font-weight:700;padding:12px;background:#fff7fa;}
-#productDetailModal .cris-detail-description,#productDetailModal #productDetailRelated {grid-column:1/-1;min-width:0;overflow-wrap:anywhere;}
-#productDetailModal .cris-detail-description h5 {font-weight:700;color:#be185d;border-bottom:1px solid #f1dce7;padding-bottom:8px;margin-bottom:8px;}
-@media(max-width:767px){
- #productDetailModal .modal-scroll-content {grid-template-columns:minmax(0,1fr);gap:12px;}
- #productDetailModal .cris-detail-media {grid-template-columns:minmax(0,1fr);}
- #productDetailModal .modal-scroll-content .cris-detail-media > .cris-detail-stage {grid-column:1;grid-row:1;max-height: min(52dvh,440px);aspect-ratio:1;}
- #productDetailModal #productDetailGallery {grid-column:1;grid-row:2;flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;}
- #productDetailModal .product-detail-thumbnail {width:clamp(44px,13vw,64px);}
- #productDetailModal .product-variant-swatch {width:40px;height:40px;flex-basis:40px;}
- #productDetailModal .related-product-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
-}
-#productDetailModal .cris-detail-media:has(#productDetailGallery[hidden]) {grid-template-columns:minmax(0,1fr);}
-#productDetailModal .cris-detail-media:has(#productDetailGallery[hidden]) > .cris-detail-stage {grid-column:1;}
-#productDetailModal .cris-detail-info > .flex.items-center {flex-wrap:wrap;}
-#productDetailModal .related-product-grid {grid-auto-flow:row;grid-auto-columns:auto;}
+/* Los estilos del modal de detalle viven centralizados en public/product-detail.css para evitar conflictos en cascada. */
 
 /* Explora por categoría: tarjetas blancas compactas en una sola línea, auto-desplazables y movibles */
 #homeCategories.cris-home-section {

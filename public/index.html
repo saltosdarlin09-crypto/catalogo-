@@ -151,7 +151,8 @@
   <link rel="stylesheet" href="./fontawesome-store.css"><link rel="preload" href="./fonts/fa-store-solid.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="./storefront.css">
-  <link rel="stylesheet" href="./home-enhancements.css?v=20261205"><script src="./home-enhancements.js?v=20261205"></script><script src="./store-logo.js?v=8" defer></script>
+  <link rel="stylesheet" href="./home-enhancements.css?v=20261205">
+  <link rel="stylesheet" href="./product-detail.css?v=20261215"><script src="./home-enhancements.js?v=20261205"></script><script src="./store-logo.js?v=8" defer></script>
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col font-sans">
   <div id="orderSuccessOverlay" class="hidden" aria-live="polite" aria-label="Pedido enviado con éxito">
@@ -473,41 +474,46 @@
 
   <!-- MODAL DETALLE DE PRODUCTO (oculto por defecto) -->
   <div id="productDetailModal" role="dialog" aria-modal="true" aria-labelledby="productDetailName" class="fixed inset-0 bg-black/60 z-50 hidden p-4 flex items-center justify-center">
-    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
-      <div class="flex justify-between items-center border-b px-5 py-3 bg-gray-50">
-        <h3 class="text-lg font-extrabold text-gray-900">Vista detallada del producto</h3>
-        <button type="button" id="productDetailCloseBtn" onclick="closeProductModal()" aria-label="Cerrar detalle del producto" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+    <div class="cris-detail-dialog bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+      <div class="cris-detail-header flex justify-between items-center border-b px-5 py-3 bg-gray-50">
+        <h3 class="cris-detail-header-title text-lg font-extrabold text-gray-900">Detalle del producto</h3>
+        <button type="button" id="productDetailCloseBtn" onclick="closeProductModal()" aria-label="Cerrar detalle del producto" class="text-gray-400 hover:text-gray-600 text-2xl font-bold"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <div class="modal-scroll-content grid md:grid-cols-2 flex-1 min-h-0">
         <div class="cris-detail-media p-5">
           <div class="cris-detail-stage relative overflow-hidden rounded-2xl bg-gray-100 aspect-square">
-            <button type="button" id="productDetailPrevBtn" aria-label="Imagen anterior" class="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/85 p-2 text-gray-700 shadow-md hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed">
-              <i class="fa-solid fa-chevron-left"></i>
+            <button type="button" id="productDetailPrevBtn" aria-label="Imagen anterior" class="cris-gallery-nav-btn absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/85 p-2 text-gray-700 shadow-md hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </button>
-            <img id="productDetailMainImage" src="" alt="Producto" class="w-full h-full object-contain product-detail-main-image cursor-zoom-in transition-transform duration-300 bg-white" role="button" tabindex="0" aria-label="Ampliar imagen del producto" onclick="openProductImageViewer()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProductImageViewer(); }">
-            <button id="productDetailNextBtn" aria-label="Imagen siguiente" class="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/85 p-2 text-gray-700 shadow-md hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed">
-              <i class="fa-solid fa-chevron-right"></i>
+            <img id="productDetailMainImage" src="" alt="Producto" fetchpriority="high" decoding="async" class="w-full h-full object-contain product-detail-main-image cursor-zoom-in transition-transform duration-300 bg-white" role="button" tabindex="0" aria-label="Ampliar imagen del producto" onclick="openProductImageViewer()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProductImageViewer(); }">
+            <button type="button" id="productDetailNextBtn" aria-label="Imagen siguiente" class="cris-gallery-nav-btn absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/85 p-2 text-gray-700 shadow-md hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
             <span id="productDetailImageCounter" class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-white/75 px-2 py-0.5 text-xs text-gray-600" aria-live="polite"></span>
-            <button id="productZoomToggle" onclick="toggleProductZoom()" class="absolute bottom-3 right-3 bg-white/90 hover:bg-white text-gray-700 rounded-full px-3 py-1.5 text-xs font-bold shadow-md">
-              <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i><span class="sr-only">Zoom</span>
-            </button>
-            <button type="button" class="cris-detail-expand" onclick="openProductImageViewer()" aria-label="Ver pantalla completa"><i class="fa-solid fa-expand"></i></button>
+            <div class="cris-stage-tools">
+              <button type="button" id="productZoomToggle" onclick="toggleProductZoom()" aria-pressed="false" aria-label="Acercar imagen" class="bg-white/90 hover:bg-white text-gray-700 rounded-full px-3 py-1.5 text-xs font-bold shadow-md">
+                <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg><span class="sr-only">Zoom</span>
+              </button>
+              <button type="button" class="cris-detail-expand" onclick="openProductImageViewer()" aria-label="Ver pantalla completa"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg></button>
+            </div>
           </div>
           <div id="productDetailGallery" class="mt-4 flex gap-2 overflow-x-auto pb-1"></div>
         </div>
         <div class="cris-detail-info p-6 flex flex-col justify-center">
-          <p id="productDetailBrand" class="cris-detail-brand" hidden></p>
-          <span id="productDetailFamily" class="text-[10px] font-bold tracking-wider text-brand-700 bg-brand-50 px-2 py-1 rounded-md inline-block w-fit"></span>
+          <div class="cris-detail-meta-row">
+            <span id="productDetailFamily" class="text-[10px] font-bold tracking-wider text-brand-700 bg-brand-50 px-2 py-1 rounded-md inline-block w-fit"></span>
+            <p id="productDetailBrand" class="cris-detail-brand" hidden></p>
+          </div>
           <h4 id="productDetailName" class="mt-3 text-2xl font-extrabold text-gray-900 leading-tight"></h4>
-          <p id="productDetailCode" class="mt-2 text-[11px] text-gray-400 hidden"></p>
-          <div class="mt-4 flex items-center gap-3">
+          <p id="productDetailCode" class="mt-2 text-[11px] text-gray-400" hidden></p>
+          <div class="cris-detail-price-row mt-4 flex items-center gap-3">
             <span id="productDetailPrice" class="text-3xl font-extrabold text-gray-900"></span>
             <span id="productDetailStock" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700"></span>
           </div>
+          <button type="button" id="productDetailCartStatus" class="cris-detail-cart-status" hidden></button>
           
           <div id="productDetailVariantWrap" class="mt-4 hidden">
-            <p class="mb-2 text-xs font-bold text-gray-700"><span>Tono:</span> <span id="productDetailSelectedTone" class="font-semibold text-gray-900" aria-live="polite">Selecciona un tono</span></p>
+            <p class="mb-2 text-xs font-bold text-gray-700"><span id="productDetailVariantLabel">Tono:</span> <span id="productDetailSelectedTone" class="font-semibold text-gray-900" aria-live="polite">Selecciona un tono</span></p>
             <div id="productDetailVariantSwatches" class="product-variant-swatches" role="radiogroup" aria-label="Tonos disponibles"></div>
             <p id="productDetailVariantPhotoCount" class="mt-1 text-xs text-gray-500" aria-live="polite" hidden></p>
             <p id="productDetailVariantMessage" class="mt-2 text-xs text-red-600">Debes seleccionar un tono para continuar.</p>
@@ -517,28 +523,36 @@
             <div id="productDetailSizes" class="product-size-options" role="radiogroup" aria-label="Tallas disponibles"></div>
             <p id="productDetailSizeMessage" class="mt-2 text-xs text-red-600 hidden">Debes seleccionar una talla para continuar.</p>
           </div>
-          <div class="cris-detail-quantity"><label for="productDetailQuantity">Cantidad:</label><button type="button" id="productDetailMinus" aria-label="Reducir cantidad">−</button><output id="productDetailQuantity" aria-live="polite">1</output><button type="button" id="productDetailPlus" aria-label="Aumentar cantidad">+</button></div>
+          <div class="cris-detail-quantity"><label for="productDetailQuantity">Cantidad</label><div class="cris-qty-stepper"><button type="button" id="productDetailMinus" aria-label="Reducir cantidad"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output id="productDetailQuantity" aria-live="polite">1</output><button type="button" id="productDetailPlus" aria-label="Aumentar cantidad"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button></div></div>
+          <p id="productDetailStockHint" class="cris-detail-stock-hint" aria-live="polite" hidden></p>
           <div class="product-detail-actions">
             <button id="productDetailAddBtn" type="button" disabled class="mt-6 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-lg transition">
-              <i class="fa-solid fa-bag-shopping mr-2"></i>Agregar al carrito
+              <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Agregar al carrito</span>
             </button>
-            <button id="productDetailFavoriteBtn" type="button" aria-pressed="false" class="cris-detail-favorite"></button>
-            <button id="productDetailShareBtn" type="button" class="mt-2 w-full rounded-xl border border-green-200 bg-green-50 py-3 text-sm font-bold text-green-700 hover:bg-green-100"><i class="fa-brands fa-whatsapp mr-2"></i>Compartir producto</button>
-            <button id="productDetailCopyLinkBtn" type="button" class="mt-2 w-full rounded-xl border border-pink-200 bg-pink-50 py-2.5 text-sm font-bold text-pink-800 hover:bg-pink-100">Copiar enlace del producto</button>
+            <div class="product-detail-secondary-actions">
+              <button id="productDetailFavoriteBtn" type="button" aria-pressed="false" class="cris-detail-favorite"></button>
+              <button id="productDetailShareBtn" type="button" class="rounded-xl border border-green-200 bg-green-50 text-green-700 hover:bg-green-100"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg><span>Compartir</span></button>
+              <button id="productDetailCopyLinkBtn" type="button" class="rounded-xl border border-pink-200 bg-pink-50 text-pink-800 hover:bg-pink-100"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Copiar enlace</span></button>
+            </div>
           </div>
         </div>
         <section class="cris-detail-description"><h5>Descripción</h5><p id="productDetailDescription" class="text-sm text-gray-600"></p></section>
         <section id="productDetailRelated" class="mt-6 border-t border-gray-100 pt-4" aria-labelledby="productDetailRelatedTitle" hidden>
-            <h5 id="productDetailRelatedTitle" class="text-sm font-bold text-gray-900 mb-2">Productos relacionados</h5>
-            <div id="productDetailRelatedGrid" class="related-product-grid"></div>
-          </section>
+          <div class="cris-related-header">
+            <h5 id="productDetailRelatedTitle" class="text-sm font-bold text-gray-900">Productos relacionados</h5>
+          </div>
+          <div id="productDetailRelatedGrid" class="related-product-grid"></div>
+        </section>
       </div>
     </div>
   </div>
 
   <div id="productImageViewer" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/95 p-4" role="dialog" aria-modal="true" aria-label="Imagen ampliada del producto" onclick="closeProductImageViewer()">
-    <button type="button" id="productImageViewerCloseBtn" class="absolute right-4 top-4 z-10 rounded-full bg-white/15 px-4 py-2 text-3xl font-bold text-white hover:bg-white/25" aria-label="Cerrar imagen ampliada" onclick="event.stopPropagation(); closeProductImageViewer()">&times;</button>
+    <button type="button" id="productImageViewerCloseBtn" class="absolute right-4 top-4 z-10 rounded-full bg-white/15 px-4 py-2 text-3xl font-bold text-white hover:bg-white/25" aria-label="Cerrar imagen ampliada" onclick="event.stopPropagation(); closeProductImageViewer()"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    <button type="button" id="productImageViewerPrevBtn" class="cris-viewer-nav" aria-label="Imagen anterior" onclick="event.stopPropagation(); showProductViewerStep(-1)" hidden><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
     <img id="productImageViewerImage" alt="" onerror="window.handleProductImageError(this)" class="w-full h-full object-contain max-h-full max-w-full cursor-zoom-out" onclick="event.stopPropagation(); closeProductImageViewer()">
+    <button type="button" id="productImageViewerNextBtn" class="cris-viewer-nav" aria-label="Imagen siguiente" onclick="event.stopPropagation(); showProductViewerStep(1)" hidden><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    <span id="productImageViewerCounter" aria-live="polite" hidden></span>
   </div>
 
   <script>

@@ -1,0 +1,62 @@
+# INFORME DE ERRORES Y CONFLICTOS DETECTADOS — AUDITORÍA
+
+**Fecha:** 2026-12-15  
+**Rama:** `develop` (base `65ef170`)  
+**Archivos auditados:** `public/index.html`, `public/storefront.css`, `public/home-enhancements.css`, `public/fontawesome-store.css`, `public/storefront-app.js`, `public/product-variants.js`, `public/product-related.js`, `public/product-image-editor.js`, `public/storefront-media-fit.js`.
+
+---
+
+## A. Hallazgos de preparación del repositorio
+1. **Rama `develop` inexistente al inicio:** El repositorio local y remoto (`origin`) únicamente contenían `main`. Se creó `develop` desde `65ef170` sin alterar `main`.
+2. **Documentación de auditoría ausente:** No existían `PROJECT_CONTEXT.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/CHECKPOINTS.md` ni `auditoria/INFORME_ERRORES.md`; se crearon para formalizar el seguimiento.
+
+---
+
+## B. Errores y conflictos en la vista detallada del producto (`#productDetailModal`)
+
+1. **Conflicto CSS entre `storefront.css` y `home-enhancements.css` sobre swatches con nombre (`has-name`)**
+   - `public/storefront.css` (L1782-1797) define `.product-variant-swatch.has-name { width: 64px; height: auto; flex: 0 0 64px; }`.
+   - `public/home-enhancements.css` (cargado después, L63 y L80) sobrescribe `#productDetailModal .product-variant-swatch { width: 44px; height: 44px; flex-basis: 44px; }` (y `40px` en móvil), aplastando las etiquetas de texto y rompiendo la geometría del selector.
+2. **Conflicto CSS en layout móvil (`@media (max-width: 767px)`)**
+   - `storefront.css` (L1909-1956) usa `display: block`, `max-height: calc(100dvh - 100px ...)` y acciones `position: sticky`, mientras `home-enhancements.css` (L49, L75-86) impone `display: grid`, `max-height: none`, `padding: 0 !important` y `related-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }`, rompiendo el carrusel horizontal de relacionados en móvil y desalineando la barra inferior de acciones.
+3. **Conflicto de proporción de imagen principal y zoom**
+   - `storefront.css` (L1339) declara `transform: none !important; scale: 1 !important;` sobre `#productDetailMainImage` y luego L1622 vuelve a sobrescribir `.cris-zoomed` con `transform: scale(1.65) !important`. Además, `home-enhancements.css` (L52) cambia `aspect-ratio: 1; height: auto; max-height: none;`, generando altura excesiva en escritorios de baja altura vertical.
+4. **Reconstrucción innecesaria del DOM de miniaturas en cada cambio de foto**
+   - `showModalImage()` (`storefront-app.js` L1044-1051) ejecuta `gallery.replaceChildren()` y recrea todas las miniaturas en cada clic en lugar de actualizar solo `aria-current` cuando la galería activa no cambió.
+5. **Selector de variantes rígido e insensible al contenido real**
+   - Todos los productos con variantes se rotulan forzadamente como `"Tono:"` / `"Selecciona un tono"` con botones pequeños de 44px, independientemente de si tienen 2 variantes o 20, o de si los atributos son colores/tonos, modelos, presentaciones o acabados sin hex/foto propia.
+6. **Falta de navegación con teclado en selector de tallas (`#productDetailSizes`)**
+   - `#productDetailVariantSwatches` maneja flechas de teclado (`ArrowLeft/Right/Up/Down`), pero `#productDetailSizes` (también `role="radiogroup"`) carecía de navegación por teclado con flechas.
+7. **Visor de pantalla completa (`#productImageViewer`) sin navegación de galería y zoom sin estado accesible**
+   - Al ampliar un producto con múltiples fotografías, el visor no permitía avanzar/retroceder entre imágenes ni mostraba contador. `toggleProductZoom()` no actualizaba `aria-pressed` ni alternaba el icono de lupa (`zoom-in`/`zoom-out`).
+8. **Botones del modal sin atributo `type="button"`**
+   - En `public/index.html` (L488 y L492), `#productDetailNextBtn` y `#productZoomToggle` carecían de `type="button"`.
+9. **Productos relacionados ignoraban `sizes`**
+   - `renderRelatedProducts()` (L1064, L1097, L1102) solo evaluaba `hasVariants`, mostrando `"Agregar al carrito"` en productos relacionados que requerían elegir talla.
+10. **Consumo vertical excesivo en botones de acción del modal**
+    - Los 4 botones (Agregar al carrito, Favoritos, Compartir, Copiar enlace) estaban apilados a ancho completo, generando un bloque alto que competía con el contenido en móvil y pantallas medianas.
+
+---
+
+## C. Errores en favoritos y sincronización visual del carrito
+
+1. **BUG CRÍTICO — El corazón de favoritos nunca se rellenaba en tarjetas del catálogo**
+   - **Causa raíz:** En `public/storefront-app.js` (L701) el icono nace con `<i class="fa-regular text-gray-500 fa-heart"></i>`. Al marcar favorito (L732), solo se ejecutaba `classList.toggle('fa-solid', true)` **sin quitar `fa-regular`**. En `public/fontawesome-store.css` (L4-5), `.fa-regular { font-weight: 400 }` aparece **después** de `.fa-solid { font-weight: 900 }`, por lo que `.fa-regular` siempre ganaba en cascada y el corazón permanecía en contorno.
+   - Adicionalmente, `public/storefront.css` (L1045) pintaba todos los corazones con `color: #d71c69` estuvieran o no en favoritos, haciendo indistinguible el estado activo del inactivo.
+2. **Etiqueta accesible (`aria-label`) estática en botones de favoritos**
+   - Los botones `[data-favorite-product]` mantenían siempre `"Guardar <nombre> en favoritos"` aunque el producto ya estuviera guardado.
+3. **Redibujado completo del catálogo al cambiar favoritos y desincronización entre vistas**
+   - `toggleFavorite()` (L1700-1706) y el botón eliminar del drawer de favoritos (L1689-1698) invocaban `renderCatalog()` completo en cada clic, destruyendo y recreando toda la cuadrícula de productos (pérdida de foco/selección rápida), y no sincronizaban `#productDetailFavoriteBtn`, tarjetas de ofertas ni tarjetas de productos relacionados.
+4. **Badge del carrito sin inicialización al cargar la página**
+   - `updateCartBadge()` nunca se ejecutaba durante `DOMContentLoaded`; al recargar la página con artículos persistidos en `aura_cart`, `#cartCountBadge` mostraba `0` hasta realizar una acción nueva.
+5. **Botones exteriores del carrito sin estado visual "Ya está en el carrito" ni segundo clic para abrir carrito**
+   - Las tarjetas de `#mainProductsGrid`, `#newArrivalsTrack`, `#offersTrack` y `#productDetailRelatedGrid` nunca consultaban `window.AppState.cart`.
+   - Al agregar un producto al carrito, su botón seguía mostrando `"Agregar al carrito"` y un segundo clic añadía otra unidad en lugar de abrir el panel lateral del carrito (`toggleCartDrawer(true)`).
+   - Al eliminar productos o modificar cantidades en `renderCartDrawerItems()`, las tarjetas exteriores y la vista detallada abierta no se sincronizaban.
+
+---
+
+## D. Estado de resolución (CP-02, rama `develop`)
+- **B.1–B.10:** Resueltos mediante el rediseño centralizado en `public/product-detail.css`, la eliminación del bloque conflictivo en `public/home-enhancements.css`, la actualización accesible con Lucide Icons en `public/index.html` y el motor adaptable en `public/storefront-app.js` (`analyzeProductDetail`, `modalGallerySignature`, `syncZoomButtonState`, `showProductViewerStep`, navegación con flechas en `#productDetailSizes`).
+- **C.1–C.5:** Resueltos mediante `window.syncProductCardStates()`, `handleExteriorCartButtonClick()`, iconos Lucide `heart`/`check`/`shopping-bag`, inicialización de `updateCartBadge()` en carga, sincronización por `storage` entre pestañas y eliminación del redibujado completo del catálogo al marcar/desmarcar favoritos.
+- **Verificación:** `npm run build` OK y `npm test` -> **333 pass, 0 fail, 2 skipped**.
