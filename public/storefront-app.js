@@ -1341,19 +1341,138 @@ function syncZoomButtonState(isZoomed) {
   zoomBtn.innerHTML = `${lucideIconMarkup(isZoomed ? 'zoom-out' : 'zoom-in')}<span class="sr-only">Zoom</span>`;
 }
 
+const DETAIL_IMAGE_CACHE_LIMIT = 80;
+const modalDecodedImageCache = new Map();
+const modalInflightImageLoads = new Map();
+let modalMainImageRequestId = 0;
+let modalViewerImageRequestId = 0;
+
+function getDetailImageCacheKey(value) {
+  const src = String(value || '').trim();
+  if (!src || src === DEFAULT_PRODUCT_IMAGE) return DEFAULT_PRODUCT_IMAGE;
+  return fastPhotoUrl(src, PHOTO_SIZES.detail.widths.at(-1)) || src;
+}
+
+function rememberDecodedDetailImage(cacheKey, meta) {
+  if (!cacheKey || cacheKey === DEFAULT_PRODUCT_IMAGE) return;
+  if (modalDecodedImageCache.has(cacheKey)) modalDecodedImageCache.delete(cacheKey);
+  modalDecodedImageCache.set(cacheKey, meta);
+  while (modalDecodedImageCache.size > DETAIL_IMAGE_CACHE_LIMIT) {
+    const oldestKey = modalDecodedImageCache.keys().next().value;
+    modalDecodedImageCache.delete(oldestKey);
+  }
+}
+
+function setModalImageLoadingState(image, isLoading) {
+  if (image) {
+    image.classList.toggle('is-loading', Boolean(isLoading));
+    image.setAttribute('aria-busy', String(Boolean(isLoading)));
+  }
+  const loader = document.getElementById('productDetailImageLoader');
+  if (loader) loader.hidden = !isLoading;
+}
+
+function loadAndDecodeDetailImage(value, { priority = 'low', fallbackOriginal = '' } = {}) {
+  const src = String(value || '').trim() || DEFAULT_PRODUCT_IMAGE;
+  const cacheKey = getDetailImageCacheKey(src);
+  if (cacheKey === DEFAULT_PRODUCT_IMAGE) {
+    return Promise.resolve({ ok: true, usedOriginal: false, resolvedUrl: DEFAULT_PRODUCT_IMAGE });
+  }
+  if (modalDecodedImageCache.has(cacheKey)) {
+    const cached = modalDecodedImageCache.get(cacheKey);
+    rememberDecodedDetailImage(cacheKey, cached);
+    return Promise.resolve({ ok: true, ...cached });
+  }
+  if (modalInflightImageLoads.has(cacheKey)) {
+    return modalInflightImageLoads.get(cacheKey);
+  }
+  const promise = new Promise(resolve => {
+    const probe = new Image();
+    probe.decoding = 'async';
+    try { probe.fetchPriority = priority; } catch (_) {}
+    let triedOriginal = false;
+    const finishSuccess = () => {
+      const decodePromise = typeof probe.decode === 'function'
+        ? probe.decode().catch(() => {})
+        : Promise.resolve();
+      decodePromise.then(() => {
+        if (!probe.naturalWidth) {
+          resolve({ ok: false });
+          return;
+        }
+        const meta = {
+          usedOriginal: triedOriginal,
+          resolvedUrl: probe.currentSrc || probe.src || src
+        };
+        rememberDecodedDetailImage(cacheKey, meta);
+        resolve({ ok: true, ...meta });
+      });
+    };
+    probe.onload = finishSuccess;
+    probe.onerror = () => {
+      const original = String(fallbackOriginal || '').trim();
+      if (!triedOriginal && original && original !== probe.src && isValidImageUrl(original)) {
+        triedOriginal = true;
+        probe.removeAttribute('srcset');
+        probe.removeAttribute('sizes');
+        probe.src = original;
+        return;
+      }
+      resolve({ ok: false });
+    };
+    applyResponsivePhoto(probe, src, 'detail');
+    if (probe.complete && probe.naturalWidth > 0) {
+      probe.onload = null;
+      probe.onerror = null;
+      finishSuccess();
+    }
+  }).finally(() => {
+    modalInflightImageLoads.delete(cacheKey);
+  });
+  modalInflightImageLoads.set(cacheKey, promise);
+  return promise;
+}
+
+function preloadAdjacentModalImages(activeIndex) {
+  const total = modalImages.length;
+  if (total < 2) return;
+  const neighbors = new Set([
+    (activeIndex + 1) % total,
+    (activeIndex - 1 + total) % total
+  ]);
+  neighbors.delete(activeIndex);
+  for (const neighborIndex of neighbors) {
+    const neighborSrc = modalImages[neighborIndex];
+    if (!neighborSrc || neighborSrc === DEFAULT_PRODUCT_IMAGE) continue;
+    const cacheKey = getDetailImageCacheKey(neighborSrc);
+    if (modalDecodedImageCache.has(cacheKey) || modalInflightImageLoads.has(cacheKey)) continue;
+    const neighborEntry = modalGalleryItems[neighborIndex];
+    loadAndDecodeDetailImage(neighborSrc, {
+      priority: 'low',
+      fallbackOriginal: neighborEntry?.originalUrl || neighborSrc
+    });
+  }
+}
+
 function syncProductImageViewerUi() {
   const viewer = document.getElementById('productImageViewer');
   if (!viewer || viewer.classList.contains('hidden')) return;
+  const viewerRequestId = ++modalViewerImageRequestId;
   const image = document.getElementById('productImageViewerImage');
   const prevBtn = document.getElementById('productImageViewerPrevBtn');
   const nextBtn = document.getElementById('productImageViewerNextBtn');
   const counter = document.getElementById('productImageViewerCounter');
   const multiple = modalImages.length > 1;
   if (image) {
+    const targetSrc = modalImages[modalImageIndex] || DEFAULT_PRODUCT_IMAGE;
+    const targetAlt = `${modalProduct?.name || 'Producto'}${selectedTone ? `, tono ${selectedTone}` : ''}, fotografía ${modalImageIndex + 1} de ${modalImages.length}`;
     delete image.dataset.imageFailed;
-    image.onerror = function () { window.handleProductImageError(this); };
-    image.src = modalImages[modalImageIndex] || DEFAULT_PRODUCT_IMAGE;
-    image.alt = `${modalProduct?.name || 'Producto'}${selectedTone ? `, tono ${selectedTone}` : ''}, fotografía ${modalImageIndex + 1} de ${modalImages.length}`;
+    image.alt = targetAlt;
+    image.onerror = function () {
+      if (viewerRequestId !== modalViewerImageRequestId) return;
+      window.handleProductImageError(this);
+    };
+    image.src = targetSrc;
   }
   if (prevBtn) prevBtn.hidden = !multiple;
   if (nextBtn) nextBtn.hidden = !multiple;
@@ -1365,24 +1484,25 @@ function syncProductImageViewerUi() {
 
 const showModalImage = (index, options = {}) => {
   if (!modalImages.length) return;
+  // 1. Invalidar cualquier solicitud anterior mediante un identificador de versión creciente.
+  const requestId = ++modalMainImageRequestId;
   const shouldSyncTone = options.syncTone === true;
   modalImageIndex = (index + modalImages.length) % modalImages.length;
-  const activeEntry = modalGalleryItems[modalImageIndex] || null;
+  const activeIndex = modalImageIndex;
+  const activeEntry = modalGalleryItems[activeIndex] || null;
   if (shouldSyncTone && activeEntry) {
     activeModalSyncToneFromGallery?.(activeEntry);
   }
   const image = document.getElementById('productDetailMainImage');
-  delete image.dataset.imageFailed; delete image.dataset.crisFullTried;
-  image.onerror = () => window.handleProductImageError(image);
-  // La ficha usa 480–1280 px según la pantalla; el visor ampliado conserva la original.
-  applyResponsivePhoto(image, modalImages[modalImageIndex], 'detail');
   const activeToneLabel = selectedTone || (activeEntry && !activeEntry.hasGeneral && activeEntry.variants.length === 1 ? activeEntry.toneName : '');
-  image.alt = `${modalProduct?.name || 'Producto'}${activeToneLabel ? `, tono ${activeToneLabel}` : ''}, fotografía ${modalImageIndex + 1} de ${modalImages.length}`;
+  const activeAlt = `${modalProduct?.name || 'Producto'}${activeToneLabel ? `, tono ${activeToneLabel}` : ''}, fotografía ${activeIndex + 1} de ${modalImages.length}`;
+  const targetSrc = modalImages[activeIndex] || DEFAULT_PRODUCT_IMAGE;
+  const cacheKey = getDetailImageCacheKey(targetSrc);
   const multipleImages = modalImages.length > 1;
   const mediaWrap = image.closest('.cris-detail-media');
   if (mediaWrap) mediaWrap.dataset.singleImage = String(!multipleImages);
   const counter = document.getElementById('productDetailImageCounter');
-  counter.textContent = `${modalImageIndex + 1} de ${modalImages.length}`;
+  counter.textContent = `${activeIndex + 1} de ${modalImages.length}`;
   counter.hidden = !multipleImages;
   image.classList.remove('cris-zoomed');
   image.style.transform = '';
@@ -1408,7 +1528,7 @@ const showModalImage = (index, options = {}) => {
         btn.dataset.galleryIndex = String(i);
         btn.dataset.galleryType = entry?.type || 'general';
         if (thumbHint) btn.dataset.variantTone = thumbHint;
-        btn.setAttribute('aria-current', String(i === modalImageIndex));
+        btn.setAttribute('aria-current', String(i === activeIndex));
         const thumb = document.createElement('img');
         thumb.loading = i < 6 ? 'eager' : 'lazy';
         thumb.decoding = 'async';
@@ -1426,11 +1546,67 @@ const showModalImage = (index, options = {}) => {
   } else if (multipleImages) {
     let activeThumb = null;
     gallery.querySelectorAll('.product-detail-thumbnail').forEach((btn, i) => {
-      const current = i === modalImageIndex;
+      const current = i === activeIndex;
       btn.setAttribute('aria-current', String(current));
       if (current) activeThumb = btn;
     });
     if (activeThumb) scrollThumbnailIntoHorizontalView(gallery, activeThumb);
+  }
+
+  const commitReadyImage = (meta = null) => {
+    delete image.dataset.imageFailed;
+    delete image.dataset.crisFullTried;
+    image.onerror = () => {
+      if (requestId !== modalMainImageRequestId) return;
+      setModalImageLoadingState(image, false);
+      window.handleProductImageError(image);
+    };
+    if (meta?.usedOriginal && meta.resolvedUrl) {
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+      delete image.dataset.fullSrc;
+      image.src = meta.resolvedUrl;
+    } else {
+      // La ficha usa 480–1280 px según la pantalla; el visor ampliado conserva la original.
+      applyResponsivePhoto(image, modalImages[modalImageIndex], 'detail');
+    }
+    image.alt = activeAlt;
+    image.dataset.activeImageKey = cacheKey;
+    setModalImageLoadingState(image, false);
+    preloadAdjacentModalImages(activeIndex);
+  };
+
+  // 2 y 3. Si ya está cargada y decodificada (caché o misma imagen lista), mostrarla de inmediato.
+  const cachedMeta = modalDecodedImageCache.get(cacheKey);
+  const sameLoadedInDom = image.dataset.activeImageKey === cacheKey && image.complete && image.naturalWidth > 0 && !image.dataset.imageFailed;
+  if (cacheKey === DEFAULT_PRODUCT_IMAGE || cachedMeta || sameLoadedInDom) {
+    if (cachedMeta) rememberDecodedDetailImage(cacheKey, cachedMeta);
+    commitReadyImage(cachedMeta || null);
+  } else {
+    // 4. Ocultar la fotografía anterior y mostrar el indicador discreto mientras carga la nueva.
+    image.alt = activeAlt;
+    image.onerror = null;
+    setModalImageLoadingState(image, true);
+    loadAndDecodeDetailImage(targetSrc, {
+      priority: 'high',
+      fallbackOriginal: activeEntry?.originalUrl || targetSrc
+    }).then(result => {
+      // 5 y 6. Presentar únicamente la última selección vigente; descartar cargas antiguas.
+      if (requestId !== modalMainImageRequestId || !modalProduct) return;
+      if (result.ok) {
+        commitReadyImage(result);
+        return;
+      }
+      // 8. Error sin bloqueos, bucles ni fotografía obsoleta.
+      delete image.dataset.imageFailed;
+      delete image.dataset.fullSrc;
+      image.dataset.crisFullTried = 'true';
+      image.dataset.activeImageKey = '';
+      image.alt = activeAlt;
+      setModalImageLoadingState(image, false);
+      window.handleProductImageError(image);
+      preloadAdjacentModalImages(activeIndex);
+    });
   }
   syncProductImageViewerUi();
 };
@@ -1618,6 +1794,8 @@ function renderRelatedProducts(product) {
 window.openProductModal = function(productId) {
   const product = window.AppState.products.find(p => p.id === productId);
   if (!product) return;
+  modalMainImageRequestId++;
+  modalViewerImageRequestId++;
   modalProduct = product; selectedTone = ''; let selectedSize = '';
   modalGallerySignature = null;
   const analysis = analyzeProductDetail(product);
@@ -1922,6 +2100,9 @@ window.closeProductModal = function() {
   if (!document.getElementById('productImageViewer')?.classList.contains('hidden')) {
     window.closeProductImageViewer();
   }
+  modalMainImageRequestId++;
+  modalViewerImageRequestId++;
+  setModalImageLoadingState(document.getElementById('productDetailMainImage'), false);
   const modal=document.getElementById('productDetailModal');modal.classList.add('hidden');modal.classList.remove('flex');
   activeModalRefreshFavorite = null;
   activeModalRefreshPurchase = null;

@@ -153,3 +153,21 @@
   - Comparación visual antes/después en Chrome headless (`1440×900`, `768×900`, `390×844`): logotipo integrado directamente sobre el fondo rosado del pie, sin recuadro, relieve ni sombra, columnas Tecnología/Accesorios/Cosméticos/Ayuda/Contacto intactas, 0 desbordamiento horizontal y 0 errores JS.
 - **Errores pendientes:** ninguno.
 - **Despliegue en Firebase:** NO ejecutado.
+
+## CP-12 — Galería completa con carga versionada, caché decodificada y precarga acotada (`develop`)
+- **Fecha:** 2026-12-15 22:02 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **SHA inicial:** `23cc0f0`
+- **Archivos modificados:**
+  - `public/index.html` (indicador discreto `#productDetailImageLoader` dentro de `.cris-detail-stage` y `product-detail.css?v=20261215e`)
+  - `public/product-detail.css` (estado `.is-loading` para ocultar la imagen anterior durante la carga y spinner discreto `.cris-stage-loader`/`.cris-stage-spinner` respetando `prefers-reduced-motion`)
+  - `public/storefront-app.js` (`modalMainImageRequestId`, `modalViewerImageRequestId`, caché LRU decodificada `modalDecodedImageCache`, dedupe de descargas en curso `modalInflightImageLoads`, `loadAndDecodeDetailImage`, `preloadAdjacentModalImages` limitado a anterior/siguiente, ocultación de imagen anterior + indicador discreto, descarte de cargas obsoletas y recuperación de errores sin bucles ni bloqueos)
+  - `tests/unified-gallery-sync.test.cjs` (prueba de regresión para 2, 8, 16 y 24 tonos, control de versión, precarga limitada e indicador de carga)
+  - `auditoria/CHECKPOINTS.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/DECISIONES_TECNICAS.md`
+- **Verificación ejecutada:**
+  - `node --check public/storefront-app.js` -> OK
+  - `npm run build` (`tailwindcss`) -> OK (132 ms)
+  - `npm test` (`node --test`) -> **345 pass, 0 fail, 2 skipped**
+  - Chrome headless con instrumentación de red: validados productos de **2, 8, 16 y 24 tonos** (máx. 3 imágenes grandes al abrir, sin descargar las 24 simultáneamente), conexión lenta + condición de carrera desordenada (Tono 05 lento no sobrescribe a Tono 12 rápido), caché caliente (`0` peticiones extra e inmediato sin spinner), 10 clics rápidos seguidos sincronizados en Tono 15, y error HTTP 500 recuperado sin bucles ni bloqueo ni foto obsoleta (`0` errores JS).
+- **Errores pendientes:** ninguno.
+- **Despliegue en Firebase:** NO ejecutado.

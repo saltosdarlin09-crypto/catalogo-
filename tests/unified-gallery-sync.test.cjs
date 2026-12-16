@@ -112,3 +112,41 @@ test('openProductModal conserva la galería unificada sin sustituir modalImages 
   assert.match(detailCss, /#productDetailModal #productDetailGallery\s*\{[^}]*flex-direction:\s*row/);
   assert.match(detailCss, /#productDetailModal #productDetailGallery\s*\{[^}]*overflow-x:\s*auto/);
 });
+
+test('galería soporta 2, 8, 16 y 24 tonos con control de versión, indicador discreto y precarga limitada', () => {
+  const { buildUnifiedProductGallery, normalizeProductVariants } = loadGalleryBuilder();
+  const indexHtml = read('index.html');
+
+  for (const toneCount of [2, 8, 16, 24]) {
+    const variants = normalizeProductVariants(
+      Array.from({ length: toneCount }, (_, i) => ({
+        name: `${String(i + 1).padStart(2, '0')} Tono ${i + 1}`,
+        hex: '#D81B67',
+        images: [`https://res.cloudinary.com/demo/image/upload/v1/t-${toneCount}-${i + 1}.jpg`]
+      }))
+    );
+    const gallery = buildUnifiedProductGallery({
+      images: [`https://res.cloudinary.com/demo/image/upload/v1/main-${toneCount}.jpg`],
+      variants
+    });
+    assert.equal(gallery.entries.length, toneCount + 1, `galería completa de ${toneCount} tonos`);
+    assert.equal(gallery.variantFirstIndex.get(`01 Tono 1`), 1);
+    assert.equal(gallery.variantFirstIndex.get(`${String(toneCount).padStart(2, '0')} Tono ${toneCount}`), toneCount);
+  }
+
+  // Control de versión, caché decodificada, precarga acotada (solo anterior y siguiente) y recuperación sin bucles
+  assert.match(appJs, /const requestId = \+\+modalMainImageRequestId;/);
+  assert.match(appJs, /if \(requestId !== modalMainImageRequestId \|\| !modalProduct\) return;/);
+  assert.match(appJs, /const modalDecodedImageCache = new Map\(\);/);
+  assert.match(appJs, /function preloadAdjacentModalImages\(activeIndex\)/);
+  assert.match(appJs, /\(activeIndex \+ 1\) % total,\s*\(activeIndex - 1 \+ total\) % total/);
+  assert.match(appJs, /setModalImageLoadingState\(image, true\);/);
+  assert.match(appJs, /setModalImageLoadingState\(image, false\);/);
+  // Invalidación al abrir o cerrar modal
+  const closeBlock = appJs.slice(appJs.indexOf('window.closeProductModal = function'), appJs.indexOf('window.openProductImageViewer = function'));
+  assert.match(closeBlock, /modalMainImageRequestId\+\+;/);
+  // Indicador discreto en HTML y estado oculto/spinner respetando reduced-motion en CSS
+  assert.match(indexHtml, /id="productDetailImageLoader"/);
+  assert.match(detailCss, /#productDetailModal #productDetailMainImage\.is-loading/);
+  assert.match(detailCss, /#productDetailModal \.cris-stage-loader/);
+});

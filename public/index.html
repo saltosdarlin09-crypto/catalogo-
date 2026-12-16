@@ -152,7 +152,7 @@
 
   <link rel="stylesheet" href="./storefront.css">
   <link rel="stylesheet" href="./home-enhancements.css?v=20261205">
-  <link rel="stylesheet" href="./product-detail.css?v=20261215d"><script src="./home-enhancements.js?v=20261205"></script><script src="./store-logo.js?v=8" defer></script>
+  <link rel="stylesheet" href="./product-detail.css?v=20261215e"><script src="./home-enhancements.js?v=20261205"></script><script src="./store-logo.js?v=8" defer></script>
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col font-sans">
   <div id="orderSuccessOverlay" class="hidden" aria-live="polite" aria-label="Pedido enviado con éxito">
@@ -486,6 +486,9 @@
               <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </button>
             <img id="productDetailMainImage" src="" alt="Producto" fetchpriority="high" decoding="async" class="w-full h-full object-contain product-detail-main-image cursor-zoom-in transition-transform duration-300 bg-white" role="button" tabindex="0" aria-label="Ampliar imagen del producto" onclick="openProductImageViewer()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProductImageViewer(); }">
+            <div id="productDetailImageLoader" class="cris-stage-loader" role="status" aria-live="polite" aria-label="Cargando fotografía" hidden>
+              <span class="cris-stage-spinner" aria-hidden="true"></span>
+            </div>
             <button type="button" id="productDetailNextBtn" aria-label="Imagen siguiente" class="cris-gallery-nav-btn absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/85 p-2 text-gray-700 shadow-md hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed">
               <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
