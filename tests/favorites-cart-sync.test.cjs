@@ -8,6 +8,7 @@ const root = path.join(__dirname, '..');
 const read = rel => fs.readFileSync(path.join(root, 'public', rel), 'utf8');
 
 const appJs = read('storefront-app.js');
+const sharedJs = read('catalog-shared.js');
 const detailCss = read('product-detail.css');
 
 function createMockElement(tag, dataset = {}) {
@@ -42,8 +43,12 @@ function createMockElement(tag, dataset = {}) {
 }
 
 function createSyncHarness(products, initialFavorites = [], initialCart = []) {
+  const iconSlice = sharedJs.slice(
+    sharedJs.indexOf('const LUCIDE_ICON_PATHS = {'),
+    sharedJs.indexOf('function getFamilyLucideIconName(')
+  );
   const syncSlice = appJs.slice(
-    appJs.indexOf('const LUCIDE_ICON_PATHS = {'),
+    appJs.indexOf('function getEffectiveProductStock('),
     appJs.indexOf('function normalizeSubfamilyMap(')
   );
   const toggleSlice = appJs.slice(
@@ -96,7 +101,7 @@ function createSyncHarness(products, initialFavorites = [], initialCart = []) {
     requestAnimationFrame: fn => fn()
   };
 
-  vm.runInNewContext(`${syncSlice}\n${toggleSlice}`, ctx);
+  vm.runInNewContext(`${iconSlice}\n${syncSlice}\n${toggleSlice}`, ctx);
   return { ctx, windowObj, favButtons, cartButtons, storage, getBadgeUpdates: () => badgeUpdated, getCartDrawerOpened: () => cartDrawerOpened, addToCartCalls };
 }
 
@@ -139,7 +144,7 @@ test('favoritos: alterna corazón relleno, aria-pressed, aria-label y sincroniza
   }
 });
 
-test('carrito: primer clic agrega y cambia a "Ya está en el carrito"; segundo clic abre carrito sin duplicar unidades', () => {
+test('carrito: primer clic agrega y cambia a "En el carrito" (shopping-cart); segundo clic abre carrito sin duplicar unidades', () => {
   const products = [
     { id: 'simple', name: 'Crema Facial', price: 15, stock: 4, variants: [], sizes: [] },
     { id: 'toned', name: 'Labial Mate', price: 12, stock: 5, variants: [{ name: 'Nude', stock: 3 }], sizes: [] },
@@ -172,20 +177,22 @@ test('carrito: primer clic agrega y cambia a "Ya está en el carrito"; segundo c
   for (const btn of [simpleCatalogBtn, simpleHomeBtn]) {
     assert.equal(btn.dataset.inCart, 'true');
     assert.equal(btn.classList.contains('is-in-cart'), true);
-    assert.match(btn.innerHTML, /Ya está en el carrito/);
+    assert.match(btn.innerHTML, /En el carrito/);
+    assert.match(btn.innerHTML, /M2\.05 2\.05h2/);
+    assert.doesNotMatch(btn.innerHTML, /Ya está en el carrito/);
   }
 
-  // Segundo clic sobre "Ya está en el carrito" -> abre carrito SIN agregar otra unidad
+  // Segundo clic sobre "En el carrito" -> abre carrito SIN agregar otra unidad
   h.ctx.handleExteriorCartButtonClick('simple', simpleCatalogBtn);
   assert.equal(h.windowObj.AppState.cart.length, 1);
   assert.equal(h.windowObj.AppState.cart[0].quantity, 1);
   assert.equal(h.getCartDrawerOpened(), 1);
 
-  // Producto con variantes ya agregado (p. ej. desde vista detallada) -> tarjeta muestra "Ya está en el carrito" y clic abre carrito
+  // Producto con variantes ya agregado (p. ej. desde vista detallada) -> tarjeta muestra "En el carrito" y clic abre carrito
   h.windowObj.AppState.cart.push({ id: 'toned', name: 'Labial Mate', price: 12, quantity: 1, selectedTone: 'Nude', selectedSize: '' });
   h.ctx.syncProductCardStates('toned');
   assert.equal(tonedBtn.dataset.inCart, 'true');
-  assert.match(tonedBtn.innerHTML, /Ya está en el carrito/);
+  assert.match(tonedBtn.innerHTML, /En el carrito/);
   h.ctx.handleExteriorCartButtonClick('toned', tonedBtn);
   assert.equal(h.getCartDrawerOpened(), 2);
   assert.equal(h.windowObj.AppState.cart.filter(i => i.id === 'toned').length, 1);

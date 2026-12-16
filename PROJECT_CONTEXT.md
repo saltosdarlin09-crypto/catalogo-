@@ -4,7 +4,8 @@
 - **Hosting y base de datos:** Firebase Spark (gratuito) — Hosting estático + Cloud Firestore (sin Cloud Functions ni Firebase Storage).
 - **Imágenes:** Cloudinary Free con URLs responsivas (`c_limit,w_*,q_auto,f_auto`) y Cloudflare Worker Free para borrado autenticado.
 - **Tienda pública (`public/index.html`):**
-  - `public/storefront-app.js`: lógica principal del escaparate (catálogo, búsqueda, filtros, vista detallada del producto, favoritos, carrito local y solicitudes por WhatsApp).
+  - `public/catalog-shared.js`: utilidades compartidas entre tienda y admin (normalización, búsqueda, ordenamiento estratégico, mapa centralizado Lucide `LUCIDE_ICON_PATHS` / `lucideIconMarkup` / `getFamilyLucideIconName` y logotipos canónicos de categorías `getCategoryAutoLogoUri`).
+  - `public/storefront-app.js`: lógica principal del escaparate (catálogo, búsqueda, filtros, vista detallada con galería permanente versionada, visor pantalla completa seguro, aviso «Última unidad», favoritos, carrito local unificado y solicitudes por WhatsApp).
   - `public/product-variants.js`: normalización de variantes/tonos, tallas (`normalizeProductSizes`), formato combinado `selectedTone` (`formatSelectedOption` / `splitSelectedOption`) y editor de variantes en Admin.
   - `public/product-related.js`: motor de productos relacionados en memoria (sin consultas extra a Firestore).
   - `public/product-newness.js`: detección de productos nuevos (ventana de novedades).

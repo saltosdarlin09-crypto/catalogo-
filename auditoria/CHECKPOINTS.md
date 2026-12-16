@@ -185,3 +185,25 @@
   - Comparación visual antes/después en Chrome headless (`1440×900`, `390×844`): fondo blanco y línea superior eliminados (`shellBg: rgba(0, 0, 0, 0)`, `navBorderTop: 0px`), botones de familias intactos, 0 errores JS.
 - **Errores pendientes:** ninguno.
 - **Despliegue en Firebase:** NO ejecutado.
+
+## CP-14 — Corrección integral, unificación visual, visor seguro y «Última unidad» (`develop`)
+- **Fecha:** 2026-12-15 23:05 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **SHA inicial:** `65343a1`
+- **Errores corregidos:**
+  - Visor pantalla completa (`#productImageViewer`) sin carga versionada ni indicador discreto ni protección contra respuestas tardías (`syncProductImageViewerUi`, `openProductImageViewer`, `closeProductImageViewer`).
+  - Inconsistencia de botones añadidos al carrito (`"Ya está en el carrito"` con `check` en catálogo/portada vs `"En el carrito"` con `shopping-cart` en relacionados).
+  - Inconsistencia de símbolos entre navegación principal, menú móvil y pie de página (`Cosméticos`, `Accesorios`, `Tecnología`) y duplicación de `LUCIDE_ICON_PATHS`.
+  - Colisiones y variación de paleta por familia en `getCategoryAutoLogoUri(label, family)` (p. ej. `Calzado / sandalias` recibía diamante y `Hogar inteligente` recibía audífonos).
+- **Mejoras implementadas:**
+  - Carga versionada y segura en `#productImageViewer` compartiendo el mismo caché LRU `modalDecodedImageCache` + `modalInflightImageLoads`, loader discreto `#productImageViewerLoader`, precarga limitada a anterior/siguiente y gestos táctiles.
+  - Mapa centralizado `LUCIDE_ICON_PATHS`, `lucideIconMarkup()` y `getFamilyLucideIconName()` en `public/catalog-shared.js`, aplicado a tienda pública (encabezado, menú móvil, tarjetas, favoritos, carrito, vista detallada, pie de página) y controles clave del panel administrativo, conservando iconos de marcas externas (WhatsApp/Instagram/TikTok) y el logotipo del footer sin fondo blanco.
+  - Unificación total del carrito: `"Agregar al carrito"` (`shopping-bag`) → `"En el carrito"` (`shopping-cart`) en todas las tarjetas exteriores y favoritos; segundo clic abre el carrito sin duplicar.
+  - Identidad canónica de categorías (`resolveCanonicalCategoryConcept` + `getCategoryAutoLogoUri`) con conservación prioritaria de logotipos personalizados del admin.
+  - Aviso discreto `"Última unidad"` (rojo `#dc2626`, seminegrita, `text-shadow` sutil, sin tarjeta/fondo/borde/animación/iconos) junto al precio cuando `getEffectiveProductStock === 1`, recalculado en tiempo real al cambiar tono.
+  - Caché del Service Worker actualizada a `cris-store-shell-v6` (red-primero, sin cachear fotos originales de Cloudinary).
+- **Archivos modificados/creados:** `public/catalog-shared.js`, `public/storefront-app.js`, `public/index.html`, `public/product-detail.css`, `public/admin.html`, `public/admin-app.js`, `public/admin-settings.css`, `public/sw.js`, `tests/integral-unification-validation.test.cjs` (nuevo), `tests/favorites-cart-sync.test.cjs`, `tests/related-products-carousel.test.cjs`, `tests/unified-gallery-sync.test.cjs`, `tests/new-30-days-visual.test.cjs`, `tests/icon-subset.test.cjs`, `PROJECT_CONTEXT.md`, `auditoria/CHECKPOINTS.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/INFORME_ERRORES.md`, `auditoria/DECISIONES_TECNICAS.md`.
+- **Pruebas aprobadas:** `node --check` en los 4 JS modificados OK; `npm run build` (`tailwindcss`) OK; `npm test` -> **351 aprobadas, 0 fallidas**; Chrome headless en 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) con 0 desbordamientos, 0 superposiciones y 0 errores JS.
+- **Pruebas omitidas:** **2 omitidas** (pruebas de reglas dependientes del emulador local de Firestore no iniciado en este entorno).
+- **Riesgos / pendientes:** Ningún fallo en tienda ni pruebas unitarias; las 2 pruebas de emulador Firestore quedan registradas como omitidas (no aprobadas).
+- **Despliegue en Firebase:** NO ejecutado.

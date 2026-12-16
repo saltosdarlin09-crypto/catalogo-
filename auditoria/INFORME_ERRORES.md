@@ -107,3 +107,22 @@
 2. **Resolución y verificación (CP-11, rama `develop`):**
    - Eliminados fondo, sombras, bordes, `border-radius`, `padding` y `min-height` artificial en `#storeFooter .footer-logo-wrap`, manteniendo `#storeFooter .footer-logo-image` proporcional (`height: auto; max-height: 84px; object-fit: contain`) sin filtros CSS ni `mix-blend-mode`.
    - `npm run build` OK, `npm test` -> **344 pass, 0 fail, 2 skipped** y comparación visual antes/después en Chrome headless (`1440×900`, `768×900`, `390×844`) sin errores JS.
+
+---
+
+## I. Inconsistencias auditadas y corregidas en la fase integral (CP-14)
+1. **Visor ampliado (`#productImageViewer`) sin carga versionada ni indicador discreto:**
+   - `openProductImageViewer()` y `syncProductImageViewerUi()` asignaban `image.src` directamente sin compartir `loadAndDecodeDetailImage()` ni ocultar la foto previa mientras descargaba la nueva.
+   - **Resolución:** reutilizado `modalDecodedImageCache` + `modalInflightImageLoads` (clave `viewer::`), añadido `#productImageViewerLoader`, ocultación `.is-loading`, descarte por `modalViewerImageRequestId`, precarga limitada a anterior/siguiente y swipe táctil.
+2. **Representación duplicada del estado añadido en carrito (`syncProductCardStates`):**
+   - Tarjetas generales mostraban `"Ya está en el carrito"` con `check`, mientras relacionados mostraban `"En el carrito"` con `shopping-cart`.
+   - **Resolución:** unificadas todas las tarjetas exteriores y favoritos a `"En el carrito"` con Lucide `shopping-cart` (inicial `"Agregar al carrito"` con `shopping-bag`).
+3. **Símbolos inconsistentes entre navegación, menú móvil, pie de página y admin:**
+   - `Cosméticos` usaba `fa-wand-magic-sparkles` arriba y `fa-pump-soap` en el footer; `Tecnología` usaba `fa-bolt` arriba y `fa-laptop` en el footer; menú móvil carecía de iconos.
+   - **Resolución:** centralizado `LUCIDE_ICON_PATHS` y `getFamilyLucideIconName()` en `public/catalog-shared.js`, unificando `Cosméticos` (`sparkles`), `Accesorios` (`gem`) y `Tecnología` (`laptop`) en toda la tienda y alineando los iconos principales del administrador.
+4. **Variación de color y colisiones por familia en `getCategoryAutoLogoUri(label, family)`:**
+   - Concatenar `family` en el hash y en los regex provocaba paletas distintas para categorías equivalentes y asignaba diamante a `Calzado / sandalias` o audífonos a `Hogar inteligente`.
+   - **Resolución:** normalización canónica por concepto (`resolveCanonicalCategoryConcept`) independiente de familia/acentos/mayúsculas, manteniendo intactos los logotipos personalizados del administrador.
+5. **Ausencia de aviso discreto «Última unidad» para stock efectivo = 1:**
+   - **Resolución:** implementado `getEffectiveProductStock()` y `.cris-last-unit` junto al precio en tarjetas y vista detallada, actualizado dinámicamente al cambiar tono y omitido cuando el inventario no es válido.
+6. **Pruebas omitidas (registradas explícitamente):** 2 pruebas dependientes del emulador local de Firestore permanecieron omitidas por ausencia del emulador en el entorno; **351 aprobadas, 0 fallidas**.

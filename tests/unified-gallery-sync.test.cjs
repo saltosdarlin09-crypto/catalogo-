@@ -138,7 +138,7 @@ test('galería soporta 2, 8, 16 y 24 tonos con control de versión, indicador di
   assert.match(appJs, /const requestId = \+\+modalMainImageRequestId;/);
   assert.match(appJs, /if \(requestId !== modalMainImageRequestId \|\| !modalProduct\) return;/);
   assert.match(appJs, /const modalDecodedImageCache = new Map\(\);/);
-  assert.match(appJs, /function preloadAdjacentModalImages\(activeIndex\)/);
+  assert.match(appJs, /function preloadAdjacentModalImages\(activeIndex/);
   assert.match(appJs, /\(activeIndex \+ 1\) % total,\s*\(activeIndex - 1 \+ total\) % total/);
   assert.match(appJs, /setModalImageLoadingState\(image, true\);/);
   assert.match(appJs, /setModalImageLoadingState\(image, false\);/);

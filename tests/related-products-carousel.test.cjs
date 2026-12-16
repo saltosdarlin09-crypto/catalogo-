@@ -56,14 +56,14 @@ test('tarjetas relacionadas omiten disponibilidad visual y usan "En el carrito" 
   assert.match(renderBlock, /fav\.addEventListener\('click', event => \{\s*event\.stopPropagation\(\);/);
   assert.match(renderBlock, /action\.addEventListener\('click', event => \{\s*event\.stopPropagation\(\);/);
 
-  // En syncProductCardStates, las tarjetas relacionadas muestran exactamente "En el carrito" con shopping-cart (nunca check)
+  // En syncProductCardStates, todas las tarjetas (incluidas relacionadas) muestran "En el carrito" con shopping-cart (nunca check)
   const syncBlock = appJs.slice(
     appJs.indexOf('function syncProductCardStates('),
     appJs.indexOf('window.syncProductCardStates = syncProductCardStates;')
   );
-  assert.match(syncBlock, /const isRelatedAction = button\.classList\.contains\('related-product-action'\);/);
+  assert.doesNotMatch(syncBlock, /Ya está en el carrito/);
   assert.match(syncBlock, /lucideIconMarkup\('shopping-cart'\)\}<span>En el carrito<\/span>/);
-  assert.match(appJs, /'shopping-cart':/);
+  assert.match(read('catalog-shared.js'), /'shopping-cart':/);
 });
 
 test('carrusel horizontal nativo en todas las resoluciones sin superposición ni autoplay', () => {

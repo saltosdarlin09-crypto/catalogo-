@@ -22,7 +22,7 @@ test('reabastecer activa nuevo y reconoce fechas Firestore', () => {
   assert.equal(productNewnessDate({createdAt:'2020-01-01',newAt:new Date(now).toISOString()}),now);
 });
 test('tienda mantiene las tarjetas, marcas, imagenes y carrito', () => {
-  for(const marker of ['brandMarqueeTrack','brandMarqueePrev','brandMarqueeNext','featuredProductsTrack','premium-hero-slide','window.isProductNew(p)','Agregar al carrito','fa-bag-shopping','data-cart-product','renderNewArrivals','product-newness.js']) assert.ok(html.includes(marker),marker);
+  for(const marker of ['brandMarqueeTrack','brandMarqueePrev','brandMarqueeNext','featuredProductsTrack','premium-hero-slide','window.isProductNew(p)','Agregar al carrito','shopping-bag','data-cart-product','renderNewArrivals','product-newness.js']) assert.ok(html.includes(marker),marker);
 });
 test('administracion registra fecha al crear y al aumentar existencias', () => {
   assert.ok(admin.includes('newAt: enteredAt'));

@@ -152,7 +152,7 @@
 
   <link rel="stylesheet" href="./storefront.css">
   <link rel="stylesheet" href="./home-enhancements.css?v=20261205">
-  <link rel="stylesheet" href="./product-detail.css?v=20261215e"><script src="./home-enhancements.js?v=20261205"></script><script src="./store-logo.js?v=8" defer></script>
+  <link rel="stylesheet" href="./product-detail.css?v=20261215f"><script src="./home-enhancements.js?v=20261205"></script><script src="./store-logo.js?v=8" defer></script>
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col font-sans">
   <div id="orderSuccessOverlay" class="hidden" aria-live="polite" aria-label="Pedido enviado con éxito">
@@ -216,16 +216,16 @@
               <input type="text" id="searchInput" list="catalogSearchSuggestions" placeholder="Buscar bases, collares, audífonos, labiales..." 
                      class="w-full bg-gray-100 rounded-full pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition border border-transparent focus:border-brand-500">
               <datalist id="catalogSearchSuggestions"></datalist>
-              <i class="fa-solid fa-magnifying-glass absolute left-4 top-3 text-gray-400 text-sm"></i>
+              <svg class="cris-lucide cris-search-icon absolute left-4 top-3 text-gray-400" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             </div>
           </div>
 
           <button id="favoritesBtn" type="button" aria-label="Ver productos favoritos" class="relative flex items-center justify-center bg-red-50 hover:bg-red-100 text-red-500 h-11 w-11 rounded-full transition font-semibold text-sm">
-            <i class="fa-solid fa-heart text-lg"></i>
+            <svg class="cris-lucide cris-header-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
             <span id="favoritesCountBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
           </button>
           <button id="cartBtn" type="button" aria-label="Ver carrito de compras" class="relative flex items-center justify-center bg-brand-50 hover:bg-brand-100 text-brand-700 h-11 w-11 rounded-full transition font-semibold text-sm">
-            <i class="fa-solid fa-bag-shopping text-lg"></i>
+            <svg class="cris-lucide cris-header-cart" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
             <span id="cartCountBadge" aria-live="polite" class="absolute -top-1 -right-1 bg-brand-600 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
           </button>
         </div>
@@ -239,7 +239,7 @@
               <span class="mobile-menu-title">Menú</span>
               <p class="mobile-menu-subtitle">Explora categorías, ofertas y secciones de la tienda.</p>
             </div>
-            <button id="hamburgerMenuCloseBtn" type="button" aria-label="Cerrar menú" class="mobile-menu-close-btn"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <button id="hamburgerMenuCloseBtn" type="button" aria-label="Cerrar menú" class="mobile-menu-close-btn"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
           </div>
         </div>
         <nav id="mobileCategoryMenu" aria-label="Navegación móvil" class="flex w-full flex-col gap-2 p-4 pb-6"></nav>
@@ -283,7 +283,7 @@
       <div class="premium-featured-frame relative overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm min-h-[220px]">
         <div id="featuredProductsTrack" class="flex transition-transform duration-700 ease-in-out h-full min-h-[220px]"></div>
         <div class="premium-featured-bottomfade absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"></div>
-        <a href="./locales.html" class="cris-location-cta"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Ubicación de nuestros locales</a><button id="bannerPrevBtn" type="button" class="cris-hero-nav rounded-full bg-white p-2" aria-label="Anterior">‹</button><button id="bannerNextBtn" type="button" class="cris-hero-nav rounded-full bg-white p-2" aria-label="Siguiente">›</button><div id="featuredProductsDots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10"></div>
+        <a href="./locales.html" class="cris-location-cta"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> Ubicación de nuestros locales</a><button id="bannerPrevBtn" type="button" class="cris-hero-nav rounded-full bg-white p-2" aria-label="Anterior"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button id="bannerNextBtn" type="button" class="cris-hero-nav rounded-full bg-white p-2" aria-label="Siguiente"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div id="featuredProductsDots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10"></div>
       </div>
     </section>
 
@@ -292,19 +292,19 @@
       <!-- Selector principal de Familias -->
       <nav id="desktopFamilyNav" aria-label="Familias de productos" class="flex border-t border-gray-100 gap-2 overflow-x-auto text-sm font-medium">
         <button onclick="setMainFamily('all')" id="tab-all" class="family-nav-button is-active">
-          <span class="family-nav-icon"><i class="fa-solid fa-store" aria-hidden="true"></i></span>
+          <span class="family-nav-icon"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></span>
           <span>Todos los productos</span>
         </button>
         <button onclick="setMainFamily('Cosméticos')" id="tab-Cosméticos" class="family-nav-button">
-          <span class="family-nav-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+          <span class="family-nav-icon"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg></span>
           <span>Cosméticos</span>
         </button>
         <button onclick="setMainFamily('Accesorios')" id="tab-Accesorios" class="family-nav-button">
-          <span class="family-nav-icon"><i class="fa-solid fa-gem" aria-hidden="true"></i></span>
+          <span class="family-nav-icon"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg></span>
           <span>Accesorios</span>
         </button>
         <button onclick="setMainFamily('Tecnología')" id="tab-Tecnología" class="family-nav-button">
-          <span class="family-nav-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+          <span class="family-nav-icon"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg></span>
           <span>Tecnología</span>
         </button>
       </nav>
@@ -312,7 +312,7 @@
   <div id="subfamilyBar" class="bg-gray-50 border-y border-gray-200 py-3 px-4 " aria-label="Marcas favoritas">
     <div class="brand-showcase-shell max-w-7xl mx-auto">
       <div class="brand-showcase-intro">
-        <h2><span class="brand-accent" aria-hidden="true"></span><span>Tus marcas favoritas en un solo lugar</span><i class="fa-regular fa-heart brand-intro-heart" aria-hidden="true"></i></h2>
+        <h2><span class="brand-accent" aria-hidden="true"></span><span>Tus marcas favoritas en un solo lugar</span><svg class="cris-lucide brand-intro-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></h2>
         <p>Encuentra las mejores marcas para ti</p>
         <button type="button" id="brandSectionToggle" class="brand-mobile-toggle" aria-expanded="true" aria-controls="brandShowcaseContent">
           <span>Ocultar marcas</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
@@ -375,19 +375,19 @@
           <div id="footerSocialLinks" class="footer-social-row" aria-label="Redes sociales"></div>
         </section>
         <section class="footer-nav-panel footer-panel">
-          <h3 class="footer-title"><i class="fa-solid fa-laptop" aria-hidden="true"></i> Tecnología</h3>
+          <h3 class="footer-title"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg> Tecnología</h3>
           <nav id="footerTechnologyLinks" class="footer-link-list" aria-label="Categorías de tecnología"></nav>
         </section>
         <section class="footer-nav-panel footer-panel">
-          <h3 class="footer-title"><i class="fa-regular fa-gem" aria-hidden="true"></i> Accesorios</h3>
+          <h3 class="footer-title"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg> Accesorios</h3>
           <nav id="footerAccessoriesLinks" class="footer-link-list" aria-label="Categorías de accesorios"></nav>
         </section>
         <section class="footer-nav-panel footer-panel">
-          <h3 class="footer-title"><i class="fa-solid fa-pump-soap" aria-hidden="true"></i> Cosméticos</h3>
+          <h3 class="footer-title"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg> Cosméticos</h3>
           <nav id="footerCosmeticsLinks" class="footer-link-list" aria-label="Categorías de cosméticos"></nav>
         </section>
         <section class="footer-nav-panel footer-panel">
-          <h3 class="footer-title"><i class="fa-regular fa-circle-question" aria-hidden="true"></i> Ayuda</h3>
+          <h3 class="footer-title"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg> Ayuda</h3>
           <nav class="footer-link-list" aria-label="Enlaces de ayuda">
             <a id="footerAboutLink" href="./nosotros.html">Sobre nosotros</a>
             <a id="footerContactLink" href="./contacto.html">Contáctanos</a>
@@ -396,10 +396,10 @@
           </nav>
         </section>
         <section class="footer-contact-panel footer-panel">
-          <h3 class="footer-title"><i class="fa-solid fa-phone" aria-hidden="true"></i> Contacto</h3>
+          <h3 class="footer-title"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Contacto</h3>
           <div class="footer-contact-stack">
-            <p class="footer-contact-item"><i class="fa-solid fa-location-dot footer-contact-icon" aria-hidden="true"></i><span id="footerLocation"></span></p>
-            <p class="footer-phone-card footer-contact-item"><i class="fa-solid fa-phone footer-contact-icon" aria-hidden="true"></i><a id="footerPhone" href="#" class="font-black tracking-wide"></a></p>
+            <p class="footer-contact-item"><svg class="cris-lucide footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span id="footerLocation"></span></p>
+            <p class="footer-phone-card footer-contact-item"><svg class="cris-lucide footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><a id="footerPhone" href="#" class="font-black tracking-wide"></a></p>
             <a id="footerWhatsappLink" class="footer-whatsapp-btn"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
           </div>
         </section>
@@ -434,8 +434,8 @@
   <div id="favoritesDrawer" role="dialog" aria-modal="true" aria-label="Productos favoritos" class="fixed inset-0 bg-black/40 z-50 backdrop-blur-xs hidden justify-end">
     <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
       <div class="p-4 border-b flex items-center justify-between">
-        <h3 class="font-bold text-gray-900 flex items-center gap-2"><i class="fa-solid fa-heart text-red-500"></i> Productos que deseo</h3>
-        <button type="button" onclick="toggleFavoritesDrawer(false)" aria-label="Cerrar favoritos" class="text-gray-400 hover:text-gray-600 text-xl font-bold p-1">&times;</button>
+        <h3 class="font-bold text-gray-900 flex items-center gap-2"><svg class="cris-lucide cris-drawer-heart text-red-500" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> Productos que deseo</h3>
+        <button type="button" onclick="toggleFavoritesDrawer(false)" aria-label="Cerrar favoritos" class="text-gray-400 hover:text-gray-600 inline-flex items-center justify-center p-1"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <div id="favoritesItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
       <div class="border-t bg-gray-50 p-4 text-center text-xs text-gray-500">Guarda aquí tus productos favoritos y agrégalos al carrito cuando quieras.</div>
@@ -447,9 +447,9 @@
     <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
       <div class="p-4 border-b flex items-center justify-between">
         <h3 class="font-bold text-gray-900 flex items-center gap-2">
-          <i class="fa-solid fa-bag-shopping text-brand-600"></i> Tu Bolsa de Compras
+          <svg class="cris-lucide text-brand-600" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg> Tu Bolsa de Compras
         </h3>
-        <button type="button" onclick="toggleCartDrawer(false)" aria-label="Cerrar carrito" class="text-gray-400 hover:text-gray-600 text-xl font-bold p-1">&times;</button>
+        <button type="button" onclick="toggleCartDrawer(false)" aria-label="Cerrar carrito" class="text-gray-400 hover:text-gray-600 inline-flex items-center justify-center p-1"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
       <div class="p-5 border-t bg-gray-50 space-y-4">
@@ -511,6 +511,7 @@
           <p id="productDetailCode" class="mt-2 text-[11px] text-gray-400" hidden></p>
           <div class="cris-detail-price-row mt-4 flex items-center gap-3">
             <span id="productDetailPrice" class="text-3xl font-extrabold text-gray-900"></span>
+            <span id="productDetailLastUnit" class="cris-last-unit" hidden>Última unidad</span>
             <span id="productDetailStock" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700"></span>
           </div>
           <button type="button" id="productDetailCartStatus" class="cris-detail-cart-status" hidden></button>
@@ -576,6 +577,9 @@
     <button type="button" id="productImageViewerCloseBtn" class="absolute right-4 top-4 z-10 rounded-full bg-white/15 px-4 py-2 text-3xl font-bold text-white hover:bg-white/25" aria-label="Cerrar imagen ampliada" onclick="event.stopPropagation(); closeProductImageViewer()"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <button type="button" id="productImageViewerPrevBtn" class="cris-viewer-nav" aria-label="Imagen anterior" onclick="event.stopPropagation(); showProductViewerStep(-1)" hidden><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
     <img id="productImageViewerImage" alt="" onerror="window.handleProductImageError(this)" class="w-full h-full object-contain max-h-full max-w-full cursor-zoom-out" onclick="event.stopPropagation(); closeProductImageViewer()">
+    <div id="productImageViewerLoader" class="cris-viewer-loader" role="status" aria-live="polite" aria-label="Cargando fotografía ampliada" hidden>
+      <span class="cris-stage-spinner cris-viewer-spinner" aria-hidden="true"></span>
+    </div>
     <button type="button" id="productImageViewerNextBtn" class="cris-viewer-nav" aria-label="Imagen siguiente" onclick="event.stopPropagation(); showProductViewerStep(1)" hidden><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     <span id="productImageViewerCounter" aria-live="polite" hidden></span>
   </div>

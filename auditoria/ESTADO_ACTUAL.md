@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-15
 - **Rama activa:** `develop` (creada desde `main` en commit base `65ef170`; `main` permanece intacta)
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **346 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
+- **Estado de pruebas:** `npm test` (`node --test`) -> **351 aprobadas, 0 fallidas, 2 omitidas** (pruebas dependientes del emulador local de Firestore)
 - **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito, carrusel "Descubre productos similares" y galería unificada bidireccional (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
@@ -39,9 +39,16 @@
      - Eliminados el fondo blanco, sombras/relieve, bordes redondeados, relleno y altura mínima de tarjeta en `#storeFooter .footer-logo-wrap` (`public/storefront.css`), integrando el PNG oficial transparente directamente sobre el fondo rosado sin filtros CSS ni alterar el archivo original ni las columnas del footer.
   8. **Eliminación del fondo blanco en la barra de familias (`.cris-family-shell`):**
      - Cambiado `.cris-family-shell` a `background: transparent` y `.cris-family-shell #desktopFamilyNav` a `background: transparent; border-top: 0` en `public/home-enhancements.css`, manteniendo intactos todos los botones `.family-nav-button`.
+  9. **Corrección integral, unificación visual, visor ampliado seguro y aviso «Última unidad» (`CP-14`):**
+     - Visor pantalla completa (`#productImageViewer`) unificado con carga versionada (`modalViewerImageRequestId`), reutilización del caché LRU compartido `modalDecodedImageCache`, loader discreto `#productImageViewerLoader`, precarga acotada (anterior/siguiente) y gestos táctiles.
+     - Mapa centralizado Lucide (`LUCIDE_ICON_PATHS`, `lucideIconMarkup`, `getFamilyLucideIconName`) compartido en `public/catalog-shared.js`, coherencia total de `Cosméticos` (`sparkles`), `Accesorios` (`gem`) y `Tecnología` (`laptop`) entre encabezado, menú móvil y pie de página, y unificación del carrito (`"Agregar al carrito"` `shopping-bag` → `"En el carrito"` `shopping-cart`) en toda la tienda.
+     - Logotipos automáticos de categorías canónicos por concepto (`resolveCanonicalCategoryConcept` + `getCategoryAutoLogoUri`) preservando logotipos personalizados del administrador.
+     - Etiqueta discreta `"Última unidad"` (rojo seminegrita con `text-shadow` sutil, sin tarjeta ni animaciones) junto al precio cuando `getEffectiveProductStock === 1`, sincronizada con variantes.
+     - Service Worker actualizado a `cris-store-shell-v6`.
 
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`
 - `tests/favorites-cart-sync.test.cjs`
 - `tests/related-products-carousel.test.cjs`
 - `tests/unified-gallery-sync.test.cjs`
+- `tests/integral-unification-validation.test.cjs`

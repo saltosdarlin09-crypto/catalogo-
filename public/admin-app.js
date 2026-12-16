@@ -1,6 +1,6 @@
 import { initializeAdminAccess } from "./admin-access.js";
 import { canonicalImageKey, getCatalogImageUrls } from "./catalog-images.js";
-import { normalizeSearchValue, matchesProductSearch, escapeHtml, getDefaultSubfamilies, getCategoryAutoLogoUri } from "./catalog-shared.js";
+import { normalizeSearchValue, matchesProductSearch, escapeHtml, getDefaultSubfamilies, lucideIconMarkup, getCategoryAutoLogoUri } from "./catalog-shared.js";
 import { createImageUploader, getCloudinaryPublicId, isValidCloudinaryImageUrl, isValidImageUrl, optimizeCloudinaryImageUrl } from "./cloudinary-image-storage.js";
 import { CLOUDINARY_DELETE_WORKER_URL } from "./cloudinary-config.js";
 import { migrateLegacyCatalogImages } from "./legacy-image-migration.js";
@@ -3064,7 +3064,7 @@ window.renderInventoryTable = function() {
     return `
     <tr class="hover:bg-gray-50">
       <td data-label="Seleccionar" class="px-3 py-3"><input type="checkbox" data-select-product="${encodedId}" ${inventoryView.selected.has(String(p.id)) ? 'checked' : ''} aria-label="Seleccionar ${escapeHtml(p.name)}"></td>
-      <td data-label="Foto" class="px-3 py-3"><div class="inventory-product-thumbnail">${productHasPhoto(p) ? `<img src="${escapeHtml(resolveProductImage(p.image))}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover rounded-lg">` : '<span class="inventory-no-photo" aria-label="Sin fotografía"><i class="fa-regular fa-image" aria-hidden="true"></i></span>'}</div></td>
+      <td data-label="Foto" class="px-3 py-3"><div class="inventory-product-thumbnail">${productHasPhoto(p) ? `<img src="${escapeHtml(resolveProductImage(p.image))}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover rounded-lg">` : `<span class="inventory-no-photo" aria-label="Sin fotografía">${lucideIconMarkup('image')}</span>`}</div></td>
       <td data-label="Código" class="px-3 py-3 font-mono text-xs text-slate-700">${escapeHtml(p.code || 'Sin código')}</td>
       <td data-label="Producto" class="px-3 py-3"><div class="flex items-start gap-2"><button type="button" data-toggle-featured="${encodedId}" class="inventory-star-btn ${isFeatured ? 'is-featured' : ''}" aria-pressed="${isFeatured}" title="${isFeatured ? 'Quitar de destacados en vitrina' : 'Destacar en primeras filas de la vitrina'}">${isFeatured ? '★' : '☆'}</button><div class="min-w-0"><p class="font-bold text-gray-900">${escapeHtml(p.name)}</p>${isFeatured ? `<span class="inline-flex items-center gap-1 rounded-full bg-pink-50 border border-pink-200 px-2 py-0.5 text-[10px] font-extrabold text-pink-700 mt-0.5">Destacado${prioVal !== null ? ` · #${prioVal}` : ''}</span>` : ''}</div></div></td>
       <td data-label="Marca" class="px-3 py-3 text-xs font-semibold text-gray-600">${escapeHtml(p.brand || 'Sin marca')}</td>
@@ -3084,9 +3084,9 @@ window.renderInventoryTable = function() {
       <td data-label="Estado" class="px-3 py-3"><div class="flex flex-wrap gap-1">${statusBadges(p)}</div></td>
       <td data-label="Acciones" class="px-3 py-3 text-right">
         <div class="inventory-row-actions">
-          <button type="button" data-edit-product="${encodedId}" class="inventory-action-edit">Editar</button>
+          <button type="button" data-edit-product="${encodedId}" class="inventory-action-edit">Editar${lucideIconMarkup('pencil')}</button>
           <button type="button" data-duplicate-product="${encodedId}" class="inventory-action-duplicate">Duplicar</button>
-          <button type="button" data-delete-product="${encodedId}" class="inventory-action-delete">Eliminar</button>
+          <button type="button" data-delete-product="${encodedId}" class="inventory-action-delete">Eliminar${lucideIconMarkup('trash-2')}</button>
         </div>
       </td>
     </tr>`;
@@ -3753,7 +3753,7 @@ function renderDayBannerVisualPicker() {
       img.loading = 'lazy';
       thumb.appendChild(img);
     } else {
-      thumb.innerHTML = '<i class="fa-regular fa-image" aria-hidden="true"></i>';
+      thumb.innerHTML = lucideIconMarkup('image');
     }
     const meta = document.createElement('span');
     meta.className = 'day-banner-picker-meta';
@@ -4221,7 +4221,7 @@ function renderBrandAdminPreview() {
     checkbox.addEventListener('change', () => window.setBrandBannerVisibility(item.name, checkbox.checked, checkbox));
     const nameLabel = document.createElement('span'); nameLabel.className = 'truncate'; nameLabel.textContent = item.name;
     marker.append(checkbox, nameLabel);
-    const removeButton = document.createElement('button'); removeButton.type = 'button'; removeButton.className = 'flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-red-500 hover:bg-red-50 hover:text-red-700'; removeButton.title = `Eliminar ${item.name} del banner`; removeButton.setAttribute('aria-label', removeButton.title); removeButton.innerHTML = '<i class="fa-solid fa-trash text-[10px]"></i>';
+    const removeButton = document.createElement('button'); removeButton.type = 'button'; removeButton.className = 'flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-red-500 hover:bg-red-50 hover:text-red-700'; removeButton.title = `Eliminar ${item.name} del banner`; removeButton.setAttribute('aria-label', removeButton.title); removeButton.innerHTML = lucideIconMarkup('trash-2');
     removeButton.addEventListener('click', () => window.deleteBrandFromBanner(item.name, removeButton));
     controls.append(marker, removeButton);
     card.appendChild(controls);

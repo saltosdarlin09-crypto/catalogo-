@@ -1167,7 +1167,11 @@
 #adminView .admin-sidebar-nav button { border-radius:13px; transition:background .18s ease,color .18s ease,box-shadow .18s ease; }
 #adminView .admin-sidebar-nav button:hover { background:rgba(255,255,255,.09); border-color:rgba(250,183,215,.13); }
 #adminView .admin-sidebar-nav button.is-active { background:linear-gradient(90deg,rgba(226,40,118,.30),rgba(226,40,118,.08)); color:#fff; box-shadow:inset 3px 0 #f472b6; border-color:rgba(250,183,215,.15); }
-#adminView .admin-sidebar-nav button i { color:#fbcfe8; }
+#adminView .admin-sidebar-nav button i,
+#adminView .admin-sidebar-nav button .cris-lucide { color:#fbcfe8; width:18px; height:18px; flex:0 0 auto; }
+.cris-lucide { display:inline-block; flex:0 0 auto; width:16px; height:16px; vertical-align:middle; stroke:currentColor; stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round; fill:none; pointer-events:none; }
+.inventory-action-edit, .inventory-action-delete { display:inline-flex; flex-direction:row-reverse; align-items:center; gap:5px; }
+.inventory-action-edit .cris-lucide, .inventory-action-delete .cris-lucide { width:13px; height:13px; }
 #adminView .admin-sidebar-nav .admin-sidebar-submenu button { color:#d2c4d2; }
 #adminView .admin-sidebar-nav .admin-sidebar-submenu button:hover,#adminView .admin-sidebar-nav .admin-sidebar-submenu button.is-active { color:white; background:rgba(226,40,118,.18); }
 #adminView .premium-admin-main { background:radial-gradient(circle at 100% 0%,rgba(252,207,232,.27),transparent 30%),#f8f8fc; }

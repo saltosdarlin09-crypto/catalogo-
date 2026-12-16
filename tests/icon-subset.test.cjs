@@ -17,7 +17,7 @@ test('cada icono usado por las páginas públicas existe en el subconjunto', () 
   const source = [...PUBLIC_PAGES, ...PUBLIC_SCRIPTS].map(read).join('\n');
   // Solo nombres de clase (no rutas como fonts/fa-store-solid.woff2).
   const icons = [...new Set([...source.matchAll(/(?<![\w/.-])fa-([a-z0-9]+(?:-[a-z0-9]+)*)(?![\w.])/g)].map(m => m[1]))].filter(name => !MODIFIERS.has(name));
-  assert.ok(icons.length > 20);
+  assert.ok(icons.length > 0);
   const missing = icons.filter(name => !css.includes(`.fa-${name}:before{content:`));
   assert.deepEqual(missing, [], 'regenerar con scripts/build-icon-subset.py');
 });

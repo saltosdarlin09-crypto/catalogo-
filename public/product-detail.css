@@ -34,6 +34,113 @@
   pointer-events: none;
 }
 
+#storeHeader .cris-search-icon {
+  width: 16px;
+  height: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+#favoritesBtn .cris-header-heart,
+#favoritesDrawer .cris-drawer-heart {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+
+#cartBtn .cris-header-cart {
+  width: 19px;
+  height: 19px;
+}
+
+#desktopFamilyNav .family-nav-icon .cris-lucide {
+  width: 15px;
+  height: 15px;
+}
+
+#mobileCategoryMenu .cris-mobile-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#mobileCategoryMenu .cris-mobile-nav-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--cris-pd-rose-deep);
+}
+
+#storeFooter .footer-title .cris-lucide {
+  width: 17px;
+  height: 17px;
+  color: #d41b6e;
+}
+
+#storeFooter .footer-contact-icon.cris-lucide {
+  width: 15px;
+  height: 15px;
+  color: #d41b6e;
+  margin-top: 2px;
+}
+
+.cris-location-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cris-location-cta .cris-lucide {
+  width: 15px;
+  height: 15px;
+}
+
+#cartDrawer .cart-remove-btn .cris-lucide,
+#favoritesDrawer .favorite-primary-btn .cris-lucide,
+#favoritesDrawer .favorite-secondary-btn .cris-lucide {
+  width: 14px;
+  height: 14px;
+}
+
+#favoritesDrawer .favorite-empty-state .cris-lucide {
+  width: 28px;
+  height: 28px;
+  display: block;
+  margin: 0 auto 10px;
+  color: #fca5a5;
+}
+
+/* Aviso discreto «Última unidad» junto al precio (sin tarjeta, fondo, borde, cinta ni iconos) */
+.cris-card-price-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 7px;
+  min-width: 0;
+}
+
+.cris-last-unit {
+  display: inline-block;
+  color: #dc2626;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 2px rgba(220, 38, 38, 0.24);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.cris-last-unit[hidden] {
+  display: none;
+}
+
+#productDetailModal #productDetailStock[hidden] {
+  display: none;
+}
+
 /* ==========================================================================
    1. MODAL DE DETALLE DE PRODUCTO (Premium Minimalista y Adaptable)
    ========================================================================== */
@@ -1263,6 +1370,42 @@
    ========================================================================== */
 #productImageViewer {
   z-index: 70;
+}
+
+#productImageViewer #productImageViewerImage {
+  opacity: 1;
+  transition: opacity 160ms ease;
+}
+
+#productImageViewer #productImageViewerImage.is-loading {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#productImageViewer .cris-viewer-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+#productImageViewer .cris-viewer-loader[hidden] {
+  display: none;
+}
+
+#productImageViewer .cris-viewer-spinner {
+  border-color: rgba(255, 255, 255, 0.24);
+  border-top-color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #productImageViewer #productImageViewerImage {
+    transition: none;
+  }
 }
 
 #productImageViewer .cris-viewer-nav {
