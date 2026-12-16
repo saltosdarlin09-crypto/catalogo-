@@ -108,3 +108,32 @@
   - Chrome headless (`320, 375, 390, 768, 1024, 1440 px`): 0 relacionados (oculto), 1 relacionado (sin flechas), 12 relacionados (flechas, progreso, alturas uniformes, sin texto de stock, `"En el carrito"` con `shopping-cart` sin `check`, 2º clic abre carrito sin duplicar, tonos/tallas abren ficha, agotados bloqueados, favoritos sincronizados, 0 superposiciones, 0 desbordamiento, 0 errores JS).
 - **Errores pendientes:** ninguno.
 - **Despliegue en Firebase:** NO ejecutado.
+
+## CP-09 — Pre-implementación de galería unificada permanente con sincronización bidireccional (`develop`)
+- **Fecha:** 2026-12-15 21:38 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **SHA inicial:** `ebb921b` (`Redisenar productos relacionados como carrusel horizontal Premium Minimalista`)
+- **Problema confirmado:** En `public/storefront-app.js` (`openProductModal`), la galería inicia solo con `getProductImages(product)` y al elegir un tono reemplaza `modalImages = variantImages.length ? variantImages : baseModalImages`, ocultando las fotografías generales y las de las demás variantes.
+- **Solución planificada:**
+  1. Crear `buildUnifiedProductGallery(product)` que unifica foto principal, fotos generales adicionales y fotos reales de todas las variantes en orden original, deduplicando por URL normalizada sin perder asociaciones con variantes y sin incluir swatches de solo color.
+  2. Eliminar la sustitución de `modalImages` al seleccionar un tono; en su lugar navegar a la primera foto del tono (o foto general si el tono no tiene foto propia) y desplazar suavemente el carrusel horizontal de miniaturas.
+  3. Implementar sincronización bidireccional: al pulsar una miniatura o navegar con flechas/gestos hacia una foto perteneciente inequívocamente a un tono disponible, activar ese tono (precio, stock, `aria-checked`, preservando talla y sin agregar al carrito); imágenes generales o compartidas entre varias variantes no alteran arbitrariamente la selección ni habilitan variantes agotadas.
+  4. Presentar las miniaturas en un carrusel horizontal compacto bajo la imagen principal en escritorio, tablet y celular.
+
+## CP-10 — Galería unificada permanente con sincronización bidireccional validada (`develop`)
+- **Fecha:** 2026-12-15 21:46 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **SHA inicial:** `ebb921b`
+- **Archivos modificados/creados:**
+  - `public/storefront-app.js` (`normalizeGalleryUrlKey`, `buildUnifiedProductGallery`, `scrollThumbnailIntoHorizontalView`, actualización de `showModalImage`, `openProductModal`, `closeProductModal`, `showProductViewerStep`, flechas y swipe táctil; corrección de limpieza de miniaturas residuales al cambiar de producto)
+  - `public/product-detail.css` (carrusel horizontal compacto de miniaturas bajo la imagen principal en escritorio, tablet y móvil)
+  - `public/index.html` (`product-detail.css?v=20261215d`)
+  - `tests/unified-gallery-sync.test.cjs` (nuevo)
+  - `auditoria/CHECKPOINTS.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/INFORME_ERRORES.md`, `auditoria/DECISIONES_TECNICAS.md`
+- **Verificación ejecutada:**
+  - `node --check public/storefront-app.js` -> OK
+  - `npm run build` (`tailwindcss`) -> OK (135 ms)
+  - `npm test` (`node --test`) -> **343 pass, 0 fail, 2 skipped**
+  - Chrome headless (`1440×900`, `768×900`, `390×844`): los 20 escenarios obligatorios aprobados (1 foto, múltiples generales, 16 tonos + general = 17 imágenes, tono con 2 fotos, Tono→Foto sin reemplazar galería, Miniatura/Flechas/Swipe/Visor→Tono con precio y talla conservada, foto general sin borrar tono, duplicadas compartidas sin selección arbitraria, tono sin foto propia, tono agotado bloqueado, carrito validado, zoom/pantalla completa, cambio de producto con 0 miniaturas residuales, 0 errores JS).
+- **Errores pendientes:** ninguno.
+- **Despliegue en Firebase:** NO ejecutado.

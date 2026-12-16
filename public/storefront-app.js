@@ -1169,6 +1169,8 @@ window.addEventListener('load',()=>{applyHomeDesign();setInterval(renderNewArriv
 let homeResizeTimer;window.addEventListener('resize',()=>{clearTimeout(homeResizeTimer);homeResizeTimer=setTimeout(()=>{renderBrandMarquee();},200);},{passive:true});
 
 let modalImages = [];
+let modalGalleryItems = [];
+let modalGalleryData = null;
 let modalImageIndex = 0;
 let modalGallerySignature = '';
 let modalProduct = null;
@@ -1176,6 +1178,129 @@ let selectedTone = '';
 let modalPreviousScrollState = null;
 let productModalReturnFocus = null;
 let imageViewerReturnFocus = null;
+let activeModalSyncToneFromGallery = null;
+
+function normalizeGalleryUrlKey(rawUrl) {
+  const clean = String(rawUrl || '').trim();
+  if (!clean) return '';
+  if (/^data:image\//i.test(clean)) return clean;
+  if (isValidImageUrl(clean)) return optimizeCloudinaryImageUrl(clean);
+  return clean;
+}
+
+// Galería unificada permanente: combina foto principal, generales y fotos reales de todas las variantes.
+// Elimina duplicados visuales por URL normalizada sin perder las asociaciones con sus variantes.
+function buildUnifiedProductGallery(product = {}) {
+  const entries = [];
+  const byKey = new Map();
+  const variantFirstIndex = new Map();
+  const variantPhotoCounts = new Map();
+
+  const registerImage = (rawUrl, meta) => {
+    const originalUrl = String(rawUrl || '').trim();
+    if (!originalUrl || originalUrl === DEFAULT_PRODUCT_IMAGE) return;
+    const isData = /^data:image\//i.test(originalUrl);
+    if (!isData && !isValidImageUrl(originalUrl)) return;
+    const optimizedUrl = isData ? originalUrl : optimizeCloudinaryImageUrl(originalUrl);
+    const key = normalizeGalleryUrlKey(originalUrl);
+    if (!key) return;
+
+    let entryIndex = byKey.get(key);
+    if (entryIndex === undefined) {
+      entryIndex = entries.length;
+      byKey.set(key, entryIndex);
+      entries.push({
+        originalUrl,
+        optimizedUrl,
+        type: meta.type,
+        variantId: meta.variantId || '',
+        toneName: meta.toneName || '',
+        variantPhotoIndex: meta.variantPhotoIndex ?? null,
+        hasGeneral: meta.type === 'general',
+        variants: []
+      });
+    } else if (meta.type === 'general') {
+      entries[entryIndex].hasGeneral = true;
+    }
+
+    if (meta.type === 'variant' && meta.toneName) {
+      const entry = entries[entryIndex];
+      const alreadyLinked = entry.variants.some(item => item.variantId === meta.variantId && item.toneName === meta.toneName);
+      if (!alreadyLinked) {
+        entry.variants.push({
+          variantId: meta.variantId,
+          toneName: meta.toneName,
+          variantPhotoIndex: meta.variantPhotoIndex
+        });
+      }
+      if (!entry.toneName) {
+        entry.variantId = meta.variantId;
+        entry.toneName = meta.toneName;
+        entry.variantPhotoIndex = meta.variantPhotoIndex;
+      }
+      if (!variantFirstIndex.has(meta.toneName)) {
+        variantFirstIndex.set(meta.toneName, entryIndex);
+      }
+      variantPhotoCounts.set(meta.toneName, (variantPhotoCounts.get(meta.toneName) || 0) + 1);
+    }
+  };
+
+  // 1. Fotografía principal y fotografías generales restantes en su orden original.
+  const generalImages = getProductImages(product).filter(url => url && url !== DEFAULT_PRODUCT_IMAGE);
+  generalImages.forEach(url => {
+    registerImage(url, { type: 'general', variantId: '', toneName: '', variantPhotoIndex: null });
+  });
+
+  // 2. Fotografías reales de cada tono/variante en el orden configurado (sin muestras de solo color).
+  const variants = Array.isArray(product.variants) ? product.variants : [];
+  variants.forEach((variant, variantIdx) => {
+    const toneName = String(variant?.name || '').trim();
+    if (!toneName) return;
+    const variantId = String(variant?.sku || variant?.id || `variant-${variantIdx}`).trim();
+    const variantUrls = (window.getProductVariantImageUrls?.(variant) || [])
+      .filter(src => src && (isValidImageUrl(src) || /^data:image\//i.test(src)));
+    variantUrls.forEach((url, photoIdx) => {
+      registerImage(url, {
+        type: 'variant',
+        variantId,
+        toneName,
+        variantPhotoIndex: photoIdx
+      });
+    });
+  });
+
+  if (!entries.length) {
+    entries.push({
+      originalUrl: DEFAULT_PRODUCT_IMAGE,
+      optimizedUrl: DEFAULT_PRODUCT_IMAGE,
+      type: 'general',
+      variantId: '',
+      toneName: '',
+      variantPhotoIndex: null,
+      hasGeneral: true,
+      variants: []
+    });
+  }
+
+  return { entries, variantFirstIndex, variantPhotoCounts };
+}
+
+function scrollThumbnailIntoHorizontalView(gallery, activeBtn) {
+  if (!gallery || !activeBtn || gallery.scrollWidth <= gallery.clientWidth + 2) return;
+  const targetLeft = Math.max(
+    0,
+    Math.min(
+      activeBtn.offsetLeft - (gallery.clientWidth - activeBtn.offsetWidth) / 2,
+      gallery.scrollWidth - gallery.clientWidth
+    )
+  );
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  if (typeof gallery.scrollTo === 'function') {
+    gallery.scrollTo({ left: targetLeft, behavior: reduced ? 'auto' : 'smooth' });
+  } else {
+    gallery.scrollLeft = targetLeft;
+  }
+}
 
 function analyzeProductDetail(product = {}) {
   const variants = Array.isArray(product.variants) ? product.variants : [];
@@ -1238,15 +1363,21 @@ function syncProductImageViewerUi() {
   }
 }
 
-const showModalImage = index => {
+const showModalImage = (index, options = {}) => {
   if (!modalImages.length) return;
+  const shouldSyncTone = options.syncTone === true;
   modalImageIndex = (index + modalImages.length) % modalImages.length;
+  const activeEntry = modalGalleryItems[modalImageIndex] || null;
+  if (shouldSyncTone && activeEntry) {
+    activeModalSyncToneFromGallery?.(activeEntry);
+  }
   const image = document.getElementById('productDetailMainImage');
   delete image.dataset.imageFailed; delete image.dataset.crisFullTried;
   image.onerror = () => window.handleProductImageError(image);
   // La ficha usa 480–1280 px según la pantalla; el visor ampliado conserva la original.
   applyResponsivePhoto(image, modalImages[modalImageIndex], 'detail');
-  image.alt = `${modalProduct?.name || 'Producto'}${selectedTone ? `, tono ${selectedTone}` : ''}, fotografía ${modalImageIndex + 1} de ${modalImages.length}`;
+  const activeToneLabel = selectedTone || (activeEntry && !activeEntry.hasGeneral && activeEntry.variants.length === 1 ? activeEntry.toneName : '');
+  image.alt = `${modalProduct?.name || 'Producto'}${activeToneLabel ? `, tono ${activeToneLabel}` : ''}, fotografía ${modalImageIndex + 1} de ${modalImages.length}`;
   const multipleImages = modalImages.length > 1;
   const mediaWrap = image.closest('.cris-detail-media');
   if (mediaWrap) mediaWrap.dataset.singleImage = String(!multipleImages);
@@ -1261,35 +1392,45 @@ const showModalImage = index => {
   document.getElementById('productZoomToggle').hidden = false;
   const gallery = document.getElementById('productDetailGallery');
   gallery.hidden = !multipleImages;
-  const nextSignature = multipleImages ? JSON.stringify(modalImages) : '';
+  const nextSignature = multipleImages ? `${modalProduct?.id || ''}::${JSON.stringify(modalImages)}` : '';
   if (nextSignature !== modalGallerySignature) {
     modalGallerySignature = nextSignature;
     gallery.replaceChildren();
     if (multipleImages) {
       modalImages.forEach((src, i) => {
+        const entry = modalGalleryItems[i];
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'product-detail-thumbnail h-14 w-14 shrink-0 overflow-hidden rounded-lg border';
-        btn.setAttribute('aria-label', `Mostrar fotografía ${i + 1} de ${modalImages.length}`);
+        const thumbHint = entry && !entry.hasGeneral && entry.variants.length === 1 ? entry.toneName : '';
+        btn.setAttribute('aria-label', thumbHint ? `Mostrar fotografía ${i + 1} de ${modalImages.length}: ${thumbHint}` : `Mostrar fotografía ${i + 1} de ${modalImages.length}`);
+        if (thumbHint) btn.title = thumbHint;
+        btn.dataset.galleryIndex = String(i);
+        btn.dataset.galleryType = entry?.type || 'general';
+        if (thumbHint) btn.dataset.variantTone = thumbHint;
         btn.setAttribute('aria-current', String(i === modalImageIndex));
         const thumb = document.createElement('img');
-        thumb.loading = 'lazy';
+        thumb.loading = i < 6 ? 'eager' : 'lazy';
         thumb.decoding = 'async';
         thumb.src = fastPhotoUrl(src, 160);
-        thumb.alt = 'Fotografía ' + (i + 1);
+        thumb.alt = thumbHint ? `${thumbHint} (${i + 1})` : 'Fotografía ' + (i + 1);
         thumb.className = 'h-full w-full object-contain bg-white';
         thumb.onerror = () => window.handleProductImageError(thumb);
         btn.append(thumb);
-        btn.onclick = () => showModalImage(i);
+        btn.onclick = () => showModalImage(i, { syncTone: true });
         gallery.append(btn);
       });
     }
+  } else if (!multipleImages) {
+    if (gallery.childElementCount) gallery.replaceChildren();
   } else if (multipleImages) {
+    let activeThumb = null;
     gallery.querySelectorAll('.product-detail-thumbnail').forEach((btn, i) => {
       const current = i === modalImageIndex;
       btn.setAttribute('aria-current', String(current));
-      if (current) btn.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      if (current) activeThumb = btn;
     });
+    if (activeThumb) scrollThumbnailIntoHorizontalView(gallery, activeThumb);
   }
   syncProductImageViewerUi();
 };
@@ -1478,11 +1619,12 @@ window.openProductModal = function(productId) {
   const product = window.AppState.products.find(p => p.id === productId);
   if (!product) return;
   modalProduct = product; selectedTone = ''; let selectedSize = '';
-  modalGallerySignature = '';
+  modalGallerySignature = null;
   const analysis = analyzeProductDetail(product);
-  const baseModalImages = getProductImages(product).filter(url=>url!==DEFAULT_PRODUCT_IMAGE);
-  modalImages = baseModalImages;
-  if (!modalImages.length) modalImages=[DEFAULT_PRODUCT_IMAGE];
+  modalGalleryData = buildUnifiedProductGallery(product);
+  modalGalleryItems = modalGalleryData.entries;
+  modalImages = modalGalleryItems.map(entry => entry.optimizedUrl);
+  if (!modalImages.length) modalImages = [DEFAULT_PRODUCT_IMAGE];
   const modal = document.getElementById('productDetailModal');
   if (modal.classList.contains('hidden')) {
     productModalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -1546,6 +1688,38 @@ window.openProductModal = function(productId) {
     const sw = String(item?.swatchImage || '').trim();
     if (sw && isValidImageUrl(sw)) swatchImageCounts.set(sw, (swatchImageCounts.get(sw) || 0) + 1);
   });
+  const variantButtonByName = new Map();
+  const applyVariantSelection = (variant, btn, { fromGallery = false } = {}) => {
+    const soldOut = Number(product.stock) <= 0 || (variant.stock !== undefined && variant.stock !== null && variant.stock !== '' && Number(variant.stock) <= 0);
+    if (soldOut) return false;
+    selectedTone=variant.name;
+    selectedToneLabel.textContent=variant.name;
+    swatches.querySelectorAll('button').forEach(b=>{
+      b.setAttribute('aria-checked',String(b===btn));
+      b.tabIndex = b === btn ? 0 : -1;
+    });
+    document.getElementById('productDetailVariantMessage').classList.add('hidden');
+    document.getElementById('productDetailPrice').textContent=`$${Number(variant.price??product.price).toFixed(2)}`;
+    const hasVariantStock = variant.stock !== null && variant.stock !== undefined && variant.stock !== '';
+    const availableStock=hasVariantStock
+      ? Math.min(Number(product.stock),Number(variant.stock)) : Number(product.stock);
+    stockLabel.textContent = availableStock > 0 ? `${availableStock} disponibles` : 'Sin stock';
+    stockLabel.dataset.stockScope = hasVariantStock ? 'variant' : 'global';
+    stockLabel.classList.toggle('bg-emerald-50', availableStock > 0);
+    stockLabel.classList.toggle('text-emerald-700', availableStock > 0);
+    stockLabel.classList.toggle('bg-red-50', availableStock <= 0);
+    stockLabel.classList.toggle('text-red-700', availableStock <= 0);
+    const variantPhotoTotal = modalGalleryData?.variantPhotoCounts?.get(variant.name) || 0;
+    variantPhotoCount.textContent = variantPhotoTotal > 1 ? `${variantPhotoTotal} fotografías de esta opción` : '';
+    variantPhotoCount.hidden = variantPhotoTotal <= 1;
+    quantity = 1; refreshPurchase();
+    if (!fromGallery) {
+      // Galería unificada permanente: navegar a la fotografía del tono (o general si no tiene propia) sin reemplazar la galería.
+      const targetIndex = modalGalleryData?.variantFirstIndex?.get(variant.name);
+      showModalImage(targetIndex !== undefined ? targetIndex : 0, { syncTone: false });
+    }
+    return true;
+  };
   variants.forEach(variant => {
     const btn=document.createElement('button'); btn.type='button'; btn.className='product-variant-swatch has-name';
     const soldOut = Number(product.stock) <= 0 || (variant.stock !== undefined && variant.stock !== null && variant.stock !== '' && Number(variant.stock) <= 0);
@@ -1588,38 +1762,20 @@ window.openProductModal = function(productId) {
     if (soldOut) {
       btn.classList.add('cursor-not-allowed');
     }
+    variantButtonByName.set(variant.name, { variant, btn });
     btn.addEventListener('click',()=>{
-      if (soldOut) return;
-      selectedTone=variant.name;
-      selectedToneLabel.textContent=variant.name;
-      swatches.querySelectorAll('button').forEach(b=>{
-        b.setAttribute('aria-checked',String(b===btn));
-        b.tabIndex = b === btn ? 0 : -1;
-      });
-      document.getElementById('productDetailVariantMessage').classList.add('hidden');
-      document.getElementById('productDetailPrice').textContent=`$${Number(variant.price??product.price).toFixed(2)}`;
-      const hasVariantStock = variant.stock !== null && variant.stock !== undefined && variant.stock !== '';
-      const availableStock=hasVariantStock
-        ? Math.min(Number(product.stock),Number(variant.stock)) : Number(product.stock);
-      stockLabel.textContent = availableStock > 0 ? `${availableStock} disponibles` : 'Sin stock';
-      stockLabel.dataset.stockScope = hasVariantStock ? 'variant' : 'global';
-      stockLabel.classList.toggle('bg-emerald-50', availableStock > 0);
-      stockLabel.classList.toggle('text-emerald-700', availableStock > 0);
-      stockLabel.classList.toggle('bg-red-50', availableStock <= 0);
-      stockLabel.classList.toggle('text-red-700', availableStock <= 0);
-      const variantImages=(window.getProductVariantImageUrls?.(variant) || [])
-        .filter(src => isValidImageUrl(src) || /^data:image\//i.test(src))
-        .map(src => isValidImageUrl(src) ? optimizeCloudinaryImageUrl(src) : src);
-      modalImages=variantImages.length
-        ? variantImages
-        : (baseModalImages.length ? baseModalImages : [DEFAULT_PRODUCT_IMAGE]);
-      variantPhotoCount.textContent = variantImages.length > 1 ? `${variantImages.length} fotografías de esta opción` : '';
-      variantPhotoCount.hidden = variantImages.length <= 1;
-      quantity = 1; refreshPurchase();
-      showModalImage(0);
+      applyVariantSelection(variant, btn, { fromGallery: false });
     });
     swatches.append(btn);
   });
+  activeModalSyncToneFromGallery = entry => {
+    if (!entry || entry.hasGeneral || !Array.isArray(entry.variants) || entry.variants.length !== 1) return;
+    const toneName = entry.variants[0]?.toneName;
+    if (!toneName || toneName === selectedTone) return;
+    const target = variantButtonByName.get(toneName);
+    if (!target || target.btn.disabled) return;
+    applyVariantSelection(target.variant, target.btn, { fromGallery: true });
+  };
   // Tallas: mismo precio y stock general del producto; el bloque se oculta si no hay tallas.
   const sizes = analysis.sizes;
   const sizeWrap=document.getElementById('productDetailSizeWrap');
@@ -1753,7 +1909,9 @@ window.openProductModal = function(productId) {
       }
     };
   }
-  showModalImage(0);
+  showModalImage(0, { syncTone: false });
+  const galleryStrip = document.getElementById('productDetailGallery');
+  if (galleryStrip) galleryStrip.scrollLeft = 0;
   renderRelatedProducts(product);
   modal.querySelector('.modal-scroll-content')?.scrollTo(0, 0);
   modal.classList.remove('hidden');modal.classList.add('flex');
@@ -1767,6 +1925,7 @@ window.closeProductModal = function() {
   const modal=document.getElementById('productDetailModal');modal.classList.add('hidden');modal.classList.remove('flex');
   activeModalRefreshFavorite = null;
   activeModalRefreshPurchase = null;
+  activeModalSyncToneFromGallery = null;
   if (modalPreviousScrollState) {
     const scrollY = modalPreviousScrollState.scrollY;
     document.body.style.overflow = modalPreviousScrollState.bodyOverflow;
@@ -1794,7 +1953,7 @@ window.openProductImageViewer = function(){
 };
 window.showProductViewerStep = function(delta) {
   if (modalImages.length < 2) return;
-  showModalImage(modalImageIndex + delta);
+  showModalImage(modalImageIndex + delta, { syncTone: true });
 };
 window.closeProductImageViewer = function(){
   const viewer=document.getElementById('productImageViewer');
@@ -2293,8 +2452,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('cartBtn')?.addEventListener('click', () => toggleCartDrawer(true));
   document.getElementById('favoritesBtn')?.addEventListener('click', () => toggleFavoritesDrawer(true));
   document.getElementById('orderPolicyCheckbox')?.addEventListener('change', updateCheckoutButton);
-  document.getElementById('productDetailPrevBtn')?.addEventListener('click',()=>showModalImage(modalImageIndex-1));
-  document.getElementById('productDetailNextBtn')?.addEventListener('click',()=>showModalImage(modalImageIndex+1));
+  document.getElementById('productDetailPrevBtn')?.addEventListener('click',()=>showModalImage(modalImageIndex-1,{ syncTone: true }));
+  document.getElementById('productDetailNextBtn')?.addEventListener('click',()=>showModalImage(modalImageIndex+1,{ syncTone: true }));
   const productDetailImage = document.getElementById('productDetailMainImage');
   let touchStartX = 0;
   productDetailImage?.addEventListener('touchstart', event => {
@@ -2304,7 +2463,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const touchEndX = event.changedTouches[0]?.clientX || 0;
     const distance = touchEndX - touchStartX;
     if (Math.abs(distance) < 45 || modalImages.length < 2) return;
-    showModalImage(modalImageIndex + (distance < 0 ? 1 : -1));
+    showModalImage(modalImageIndex + (distance < 0 ? 1 : -1), { syncTone: true });
   }, {passive:true});
   updateFavoritesBadge();
   updateCartBadge();

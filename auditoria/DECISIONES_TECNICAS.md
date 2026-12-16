@@ -17,3 +17,8 @@
 - Implementado con CSS Grid horizontal (`grid-auto-flow: column`, `scroll-snap-type: x mandatory`, `overflow-x: auto`, `overscroll-behavior-x: contain`) y JavaScript nativo sin librerías externas ni temporizadores de autoplay.
 - `getRelatedProducts()` conserva `limit = 8` por defecto y admite hasta `16` artículos (la vista detallada solicita hasta `12` cuando hay inventario suficiente) sin consultas adicionales a Firestore.
 - La eliminación de cantidades de stock en tarjetas relacionadas es estrictamente visual; toda validación de disponibilidad y agotados permanece intacta.
+
+## 5. Galería unificada permanente y sincronización bidireccional de tonos
+- `buildUnifiedProductGallery(product)` construye una única lista ordenada (`general` + todas las fotos reales de variantes) deduplicada por URL normalizada (ignorando variantes de transformación Cloudinary `f_auto,q_auto` / `c_limit,w_*`), conservando las referencias a todas las variantes asociadas y excluyendo muestras de solo color sin foto real.
+- `modalImages` ya no se reemplaza al elegir tono: seleccionar tono navega a su primera fotografía (o general si no tiene propia) y desplaza suavemente el carrusel horizontal de miniaturas.
+- La sincronización inversa (`Photo → Tone`) se activa únicamente cuando la fotografía pertenece de forma inequívoca a una sola variante disponible (`!entry.hasGeneral && entry.variants.length === 1 && !target.btn.disabled`), evitando alterar selecciones con fotos generales, elegir arbitrariamente fotos compartidas o habilitar variantes agotadas.

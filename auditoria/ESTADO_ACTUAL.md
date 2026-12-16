@@ -3,8 +3,8 @@
 - **Fecha:** 2026-12-15
 - **Rama activa:** `develop` (creada desde `main` en commit base `65ef170`; `main` permanece intacta)
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **339 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
-- **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito y carrusel "Descubre productos similares" (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
+- **Estado de pruebas:** `npm test` (`node --test`) -> **343 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
+- **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito, carrusel "Descubre productos similares" y galería unificada bidireccional (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
      - Estilo Premium Minimalista (blanco, rosa muy suave, paleta oficial CRIS, bordes redondeados discretos, sombras ligeras).
@@ -30,8 +30,13 @@
      - Encabezado con Lucide `sparkles`, título `"Descubre productos similares"`, subtítulo `"Otros artículos que también pueden interesarte"`, flechas prev/next e indicador de progreso adaptable.
      - Carrusel horizontal nativo (CSS Grid + `scroll-snap-type: x mandatory`, hasta 12 artículos sin consultas extra a Firestore ni autoplay), ocultando controles cuando todos caben.
      - Tarjetas uniformes sin disponibilidad visual (conservando validación real de stock y estado `"Agotado"`), corazones Lucide sincronizados y botón `"Agregar al carrito"` (`shopping-bag`) → `"En el carrito"` (`shopping-cart`, sin `check`, segundo clic abre carrito sin duplicar).
+  6. **Galería unificada permanente con sincronización bidireccional de tonos:**
+     - `buildUnifiedProductGallery(product)` construye al abrir la ficha una colección permanente con la foto principal, generales adicionales y todas las fotos reales de cada variante (deduplicadas por URL normalizada conservando asociaciones múltiples, omitiendo swatches de solo color).
+     - Eliminada la sustitución destructiva de `modalImages` al seleccionar un tono: Tono → Foto navega a la primera foto del tono (o general si no tiene propia) con scroll horizontal suave en miniaturas; Foto (miniatura/flechas/swipe/visor) → Tono activa únicamente variantes inequívocas disponibles conservando talla y sin agregar al carrito.
+     - Limpieza garantizada de miniaturas al cambiar de producto (`modalGallerySignature = null` + ID de producto en firma).
 
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`
 - `tests/favorites-cart-sync.test.cjs`
 - `tests/related-products-carousel.test.cjs`
+- `tests/unified-gallery-sync.test.cjs`

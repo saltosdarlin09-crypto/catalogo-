@@ -85,3 +85,15 @@
 5. **Resolución y verificación (CP-08, rama `develop`):**
    - Implementado carrusel horizontal nativo `"Descubre productos similares"` con Lucide `sparkles`, flechas, progreso, tarjetas uniformes sin disponibilidad visual, `"En el carrito"` con `shopping-cart` y soporte para >10 artículos.
    - `npm run build` OK, `npm test` -> **339 pass, 0 fail, 2 skipped** y validación completa en Chrome headless en `320, 375, 390, 768, 1024, 1440 px` sin errores JS ni superposiciones.
+
+---
+
+## G. Sustitución destructiva de la galería al cambiar de tono (CP-09)
+1. **Problema detectado (`public/storefront-app.js`, `openProductModal`):**
+   - Al abrir la ficha, `modalImages` solo cargaba `getProductImages(product)` y omitía inicialmente las fotos de variantes.
+   - Al seleccionar un tono, el manejador sobrescribía `modalImages = variantImages.length ? variantImages : baseModalImages`, eliminando las fotos generales y las de todos los demás tonos, obligando a reconstruir las miniaturas en cada cambio de tono y rompiendo la exploración libre.
+2. **Defecto secundario detectado en verificación Chrome (`showModalImage`):**
+   - Al cambiar de un producto con múltiples fotos a uno de 1 sola foto, `modalGallerySignature` reiniciado a `''` coincidía con `nextSignature = ''`, omitiendo `gallery.replaceChildren()` y dejando botones de miniaturas del producto anterior ocultos en el DOM.
+3. **Resolución y verificación (CP-10, rama `develop`):**
+   - Implementada galería unificada permanente (`buildUnifiedProductGallery`), sincronización bidireccional segura (`Tone → Photo` y `Photo → Tone` solo para variantes inequívocas disponibles), carrusel horizontal de miniaturas y reinicio seguro de `modalGallerySignature = null` con ID de producto en la firma.
+   - `npm run build` OK, `npm test` -> **343 pass, 0 fail, 2 skipped** y 20/20 escenarios validados en Chrome headless (`1440×900`, `768×900`, `390×844`) con 0 errores JS.
