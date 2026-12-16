@@ -54,3 +54,28 @@
   - `npm test` (`node --test`) -> **334 pass, 0 fail, 2 skipped**
   - Validación real en Chrome headless (`320, 375, 390, 768, 1024, 1440 px` × 6 escenarios: 1 foto, varias fotos, 16 tonos + descripción larga + 8 relacionados, tallas, sin descripción, sin relacionados): **36/36 aprobados (`OVERLAPS: 0`, `H_OVERFLOW: 0`, `NON_STATIC: 0`, `NESTED_SWATCH_SCROLL: 0`)**.
 - **Despliegue en Firebase:** NO ejecutado.
+
+## CP-05 — Pre-implementación de cierre del carrito al pulsar fuera (`develop`)
+- **Fecha:** 2026-12-15 21:20 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **Commit base:** `44c9f04` (`Corregir desplazamiento y superposicion de galeria con relacionados en vista detallada`)
+- **Alcance:**
+  - Agregar un único listener `click` sobre `#cartDrawer` para cerrar mediante `toggleCartDrawer(false)` exclusivamente cuando `event.target === event.currentTarget` (fondo oscuro exterior).
+  - Soportar cierre con tecla `Escape` respetando diálogos superiores abiertos (`#iosInstallModal`, `#productImageViewer`).
+  - Preservar el desplazamiento del catálogo y restaurar el foco previo con `{ preventScroll: true }` al cerrar.
+  - Conservar diseño visual del carrito, productos, cantidades, precios, políticas, envío por WhatsApp y botón `X`.
+
+## CP-06 — Cierre del carrito al pulsar fuera validado (`develop`)
+- **Fecha:** 2026-12-15 21:24 (ECT)
+- **Rama:** `develop` (`main` intacta en `65ef170`)
+- **Archivos modificados:**
+  - `public/index.html` (`type="button"` y `aria-label="Cerrar carrito"` en el botón `X` de `#cartDrawer`, sin cambios visuales)
+  - `public/storefront-app.js` (listener único de fondo exterior en `#cartDrawer`, cierre con `Escape` respetando diálogos superiores, restauración de foco y preservación de scroll en `toggleCartDrawer`)
+  - `tests/favorites-cart-sync.test.cjs` (prueba de regresión para cierre por fondo oscuro, botón `X`, `Escape` y restauración de foco)
+  - `auditoria/ESTADO_ACTUAL.md`, `auditoria/CHECKPOINTS.md`
+- **Verificación ejecutada:**
+  - `node --check public/storefront-app.js` -> OK
+  - `npm run build` (`tailwindcss`) -> OK (220 ms)
+  - `npm test` (`node --test`) -> **335 pass, 0 fail, 2 skipped**
+  - Verificación en Chrome headless (`1440×900`, `768×900`, `390×844`): clic en fondo oscuro cierra, clic en `X` cierra, `Escape` cierra, clic dentro del panel blanco / `+` / `Eliminar` / políticas mantiene abierto, productos y posición del catálogo conservados, foco restaurado.
+- **Despliegue en Firebase:** NO ejecutado.

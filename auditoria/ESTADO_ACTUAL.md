@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-15
 - **Rama activa:** `develop` (creada desde `main` en commit base `65ef170`; `main` permanece intacta)
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **334 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
+- **Estado de pruebas:** `npm test` (`node --test`) -> **335 aprobadas, 0 fallidas, 2 omitidas** (pruebas de emulador Firestore)
 - **Validación en navegador real (Chrome headless):** 36 combinaciones (`320, 375, 390, 768, 1024, 1440 px` × 6 escenarios de producto) con desplazamiento completo `0% → 50% → 100% → 0%`: **0 superposiciones, 0 desbordamientos horizontales, 0 scrolls anidados en swatches**.
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
@@ -23,6 +23,9 @@
      - Eliminado `position: sticky; top: 0;` de `.cris-detail-media` (establecido `position: static`) para que la galería fluya naturalmente con la fila principal sin quedar fijada sobre descripción ni productos relacionados.
      - Declarado `grid-auto-rows: max-content; align-content: start;` en `.modal-scroll-content`.
      - Eliminado el scroll vertical interno innecesario en `.product-variant-swatches[data-variant-layout="swatch-grid"]` (`max-height: none; overflow-y: visible;`) manteniendo un único desplazamiento vertical principal.
+  4. **Cierre del carrito lateral al pulsar fuera (`#cartDrawer`):**
+     - Único listener `click` sobre `#cartDrawer` que invoca `toggleCartDrawer(false)` exclusivamente cuando `event.target === event.currentTarget` (fondo oscuro exterior), manteniendo el panel abierto al interactuar dentro.
+     - Botón `X` conservado con `type="button"` y `aria-label="Cerrar carrito"`, soporte de cierre con `Escape` respetando diálogos superiores abiertos (`#iosInstallModal`, `#productImageViewer`), bloqueo/desbloqueo de `overflow` sin alterar `scrollY` y restauración de foco con `{ preventScroll: true }`.
 
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`

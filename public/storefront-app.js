@@ -1957,12 +1957,43 @@ window.setMainFamily = function(fam) {
   renderHomeCategories();
 };
 
+let cartDrawerReturnFocus = null;
+let cartDrawerPreviousOverflow = null;
 window.toggleCartDrawer = function(show) {
   const drawer = document.getElementById('cartDrawer');
   if (!drawer) return;
-  drawer.classList.toggle('hidden', !show);
-  drawer.classList.toggle('flex', show);
-  if (show) renderCartDrawerItems();
+  const isOpen = !drawer.classList.contains('hidden');
+  if (show) {
+    if (!isOpen) {
+      cartDrawerReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (!modalPreviousScrollState) {
+        cartDrawerPreviousOverflow = {
+          bodyOverflow: document.body.style.overflow,
+          rootOverflow: document.documentElement.style.overflow
+        };
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+      }
+    }
+    drawer.classList.remove('hidden');
+    drawer.classList.add('flex');
+    renderCartDrawerItems();
+    if (!isOpen) {
+      drawer.querySelector('button[aria-label="Cerrar carrito"], button')?.focus({ preventScroll: true });
+    }
+    return;
+  }
+  drawer.classList.add('hidden');
+  drawer.classList.remove('flex');
+  if (cartDrawerPreviousOverflow && !modalPreviousScrollState) {
+    document.body.style.overflow = cartDrawerPreviousOverflow.bodyOverflow;
+    document.documentElement.style.overflow = cartDrawerPreviousOverflow.rootOverflow;
+    cartDrawerPreviousOverflow = null;
+  }
+  if (isOpen && cartDrawerReturnFocus?.isConnected) {
+    cartDrawerReturnFocus.focus({ preventScroll: true });
+  }
+  cartDrawerReturnFocus = null;
 };
 
 window.toggleFavoritesDrawer = function(show) {
@@ -2050,13 +2081,19 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('hamburgerMenuCloseBtn')?.addEventListener('click', closeMobileMenu);
   document.getElementById('hamburgerMenuBackdrop')?.addEventListener('click', closeMobileMenu);
   document.addEventListener('keydown', event => {
+    const iosInstallModal = document.getElementById('iosInstallModal');
+    if (iosInstallModal && !iosInstallModal.hidden) return;
     const viewer = document.getElementById('productImageViewer');
+    const cartDrawer = document.getElementById('cartDrawer');
     const productModal = document.getElementById('productDetailModal');
     const activeDialog = viewer && !viewer.classList.contains('hidden')
       ? viewer
-      : productModal && !productModal.classList.contains('hidden') ? productModal : null;
+      : cartDrawer && !cartDrawer.classList.contains('hidden')
+        ? cartDrawer
+        : productModal && !productModal.classList.contains('hidden') ? productModal : null;
     if (event.key === 'Escape') {
       if (activeDialog === viewer) window.closeProductImageViewer();
+      else if (activeDialog === cartDrawer) window.toggleCartDrawer(false);
       else if (activeDialog === productModal) window.closeProductModal();
       else closeMobileMenu();
       return;
@@ -2089,6 +2126,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('productDetailModal')?.addEventListener('click', event => {
     if (event.target === event.currentTarget) window.closeProductModal();
+  });
+  document.getElementById('cartDrawer')?.addEventListener('click', event => {
+    if (event.target === event.currentTarget) window.toggleCartDrawer(false);
   });
   ['productDetailVariantSwatches', 'productDetailSizes'].forEach(groupId => {
     document.getElementById(groupId)?.addEventListener('keydown', event => {

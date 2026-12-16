@@ -223,3 +223,17 @@ test('persistencia y sincronización sin claves nuevas ni redibujado innecesario
   assert.match(detailCss, /fill: var\(--cris-pd-rose\)/);
   assert.match(detailCss, /\[data-in-cart="true"\]/);
 });
+
+test('carrito lateral: cierra al pulsar fondo oscuro o Escape, conserva botón X, no cierra al pulsar dentro y restaura foco', () => {
+  const html = read('index.html');
+  // Botón X accesible se conserva
+  assert.match(html, /id="cartDrawer"[\s\S]*onclick="toggleCartDrawer\(false\)"[^>]*aria-label="Cerrar carrito"/);
+  // Único listener click en #cartDrawer que solo cierra si event.target === event.currentTarget
+  const backdropMatches = appJs.match(/getElementById\('cartDrawer'\)\?\.addEventListener\('click'/g) || [];
+  assert.equal(backdropMatches.length, 1);
+  assert.match(appJs, /getElementById\('cartDrawer'\)\?\.addEventListener\('click', event => \{\s*if \(event\.target === event\.currentTarget\) window\.toggleCartDrawer\(false\);\s*\}\);/);
+  // Escape respeta otros diálogos superiores y cierra #cartDrawer con toggleCartDrawer(false)
+  assert.match(appJs, /else if \(activeDialog === cartDrawer\) window\.toggleCartDrawer\(false\);/);
+  // Restaura foco con preventScroll: true y desbloquea overflow sin alterar scrollY
+  assert.match(appJs, /cartDrawerReturnFocus\.focus\(\{ preventScroll: true \}\)/);
+});
