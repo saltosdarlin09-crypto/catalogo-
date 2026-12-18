@@ -355,3 +355,42 @@
   1. Abrir Firebase Console → `cris-cosmeticos-accesorios` → **Hosting** → **Historial de lanzamientos**.
   2. Seleccionar la versión inmediatamente anterior al lanzamiento de `CP-21` y pulsar **Revertir** (restaura la versión previa en segundos sin tocar Firestore ni el código en GitHub).
   3. Alternativa CLI: `firebase hosting:clone cris-cosmeticos-accesorios:<VERSION_ID_ANTERIOR> cris-cosmeticos-accesorios:live`.
+
+## CP-22 — Activación en Producción de Usuarios/Permisos ($0) + Validación Obligatoria y Secuencial del Checkout (`develop`)
+- **Fecha:** 2026-12-18
+- **Rama activa:** `develop` (`main` intacta en `40af7d69b5fdef6545de7aa3d0d90ce9c11110db`)
+- **Costo mensual verificado:** **$0/mes** (Firebase Spark + Cloudflare Workers Free; NO se activó Blaze, ni facturación, ni Cloud Functions).
+- **1. Activación definitiva del sistema de empleados y permisos (`cris-admin-users`):**
+  - Cuenta de servicio verificada localmente (`project_id: cris-cosmeticos-accesorios`) sin imprimir ni commitear claves privadas; `OWNER_UID` verificado (`xapNG6V7yYfLsoc1hYkJvBWB4il2`).
+  - Secretos cargados de forma segura por `stdin` mediante `scripts/configure-admin-users-worker.mjs`: `FIREBASE_WEB_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_EMAIL`, `FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY`, `OWNER_UID`.
+  - Worker desplegado en Cloudflare Workers Free: `https://cris-admin-users.saltosdarlin09.workers.dev` (con scope `cloud-platform` en `cloudflare-worker-admin-users/src/index.js`).
+  - `public/admin-users-config.js` conectado a `https://cris-admin-users.saltosdarlin09.workers.dev` (eliminando el aviso «Pendiente de activación» en el panel de empleados).
+  - `public/admin-premium.css`: añadido estado visual `:disabled` claro para botones primarios/secundarios/peligro.
+  - **Pruebas reales en producción (10/10 aprobadas, cuenta temporal eliminada al finalizar):**
+    - `GET /health` -> `200 ok`; origen no autorizado -> `403`.
+    - `GET /staff` como propietario -> `200`; empleado intentando `GET /staff` -> `403` (RBAC).
+    - `POST /staff` -> `201` (empleado creado solo con nombre, usuario y contraseña, sin correo ni verificación).
+    - `POST /auth/username-login` -> `200` + Custom Token canjeado en Firebase Authentication.
+    - `PATCH /staff/:uid` (guardar permisos por módulo) -> `200` persistido.
+    - `POST /staff/:uid/reset-password` -> contraseña anterior rechazada (`401`), nueva aceptada (`200`).
+    - Desactivación (`active: false`) + `POST /staff/:uid/revoke` -> acceso del empleado bloqueado de inmediato (`401`).
+    - Limpieza final (`DELETE /staff/:uid`) -> `200` (0 cuentas de prueba residuales en producción).
+- **2. Validación obligatoria y secuencial de datos del cliente en el checkout:**
+  - **Orden obligatorio en `public/index.html` (`#cartDrawer`):** `1. Nombre del cliente` (`#checkoutCustomerName`) → `2. Número de WhatsApp` (`#checkoutCustomerPhone`) → `3. Continuar por WhatsApp` (`#checkoutSubmitBtn`, deshabilitado visual y funcionalmente hasta que ambos campos y políticas sean válidos).
+  - **Validadores compartidos en `public/store-contact.js`:** `validateCustomerName()`, `validateCustomerWhatsApp()`, `validateCustomerCheckoutData()`. Rechazan vacíos, solo espacios, solo números y solo símbolos; admiten tildes, ñ, espacios, apóstrofos (`'`, `’`), guiones y puntos.
+  - **Comportamiento secuencial y persistencia en `public/storefront-app.js` y `public/storefront.css`:**
+    - Valida primero el nombre (`«Por favor, ingresa tu nombre»` + foco automático en `#checkoutCustomerName`) y después el WhatsApp (`«Por favor, ingresa tu número de WhatsApp»`).
+    - Bloquea escrituras en Firestore (`orderRequests`) y la apertura de WhatsApp mientras falte o sea inválido cualquiera de los dos campos.
+    - Autocompleta primero el nombre y luego el WhatsApp desde `localStorage` (`cris_checkout_customer`) en compras posteriores, permitiendo editar ambos antes de confirmar.
+    - Incluye `customerName` y `customerPhone` en `orderRequests/{code}` y en el mensaje de WhatsApp.
+  - **Historial administrativo en `public/admin.html` y `public/admin-app.js`:**
+    - `confirmWhatsAppRequest` preserva `customerName` y `customerPhone` al confirmar el pedido en `orders/{id}`.
+    - Tabla de pedidos (columna **Cliente** + búsqueda por código, nombre o WhatsApp), modal de detalle e impresión muestran nombre y WhatsApp usando `textContent` (sin `innerHTML`).
+  - **Validación backend en `firestore.rules` (autorizado vía `firestore-rules-author`):**
+    - Helpers RE2 `validCustomerName(name)` y `validCustomerPhone(phone)` exigidos en `match /orderRequests/{requestId}` (`hasOnly` + `hasAll` + `allow create`), preservando intactas todas las reglas RBAC.
+- **3. Validación técnica y despliegues en producción:**
+  - `npm run build` (`tailwindcss`): **OK**.
+  - `npm test` (`node --test`, incluyendo `tests/checkout-customer-validation.test.cjs`): **394 aprobadas, 0 fallidas, 3 omitidas**.
+  - **Emulador real de Firestore (`npm run test:rules`, puerto `8085`):** **3/3 suites aprobadas, 0 fallidas** (incluye rechazos backend para `customerName` vacío/numérico/símbolos y `customerPhone` inválido + escalamiento RBAC).
+  - Desplegados en `cris-cosmeticos-accesorios`: `firestore:rules` y `hosting` (`https://cris-cosmeticos-accesorios.web.app`).
+  - **Chrome headless en vivo (`https://cris-cosmeticos-accesorios.web.app`):** orden secuencial verificado, foco automático al nombre, mensajes exactos, botón deshabilitado/habilitado, autocompletado editable de `localStorage`, `/admin.html` con columna Cliente y Worker conectado, **0 errores de consola**.

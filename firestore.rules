@@ -21,7 +21,8 @@ rules_version = '2';
 //   Bounded public creation (unauthenticated storefront checkout) or authorized staff/Owner.
 //   Fields on create (strict): code, createdAt (string <= 40), total (0 < n <= 100000),
 //   status ('Pendiente'), source ('whatsapp'), stockDeducted (false),
-//   stockRestored (false), items (1..40 validated maps).
+//   stockRestored (false), customerName (validated string 2..100 with >= 2 letters),
+//   customerPhone (validated string 8..20 with 8..15 digits), items (1..40 validated maps).
 //   Read/update/delete restricted to Owner or staff with orders.{view,edit,delete}.
 //
 // Collection: orders/{orderId}
@@ -147,6 +148,24 @@ service cloud.firestore {
 
     // ==================== ORDER REQUEST VALIDATORS ====================
 
+    function validCustomerName(name) {
+      return name is string
+        && name.size() >= 2
+        && name.size() <= 100
+        && name.trim() == name
+        && !name.matches(".*  .*")
+        && name.matches("^[A-Za-zÁÉÍÓÚáéíóúÀÈÌÒÙàèìòùÂÊÎÔÛâêîôûÃÕãõÄËÏÖÜäëïöüÑñÇç'’. -]+$")
+        && name.matches("^.*[A-Za-zÁÉÍÓÚáéíóúÀÈÌÒÙàèìòùÂÊÎÔÛâêîôûÃÕãõÄËÏÖÜäëïöüÑñÇç].*[A-Za-zÁÉÍÓÚáéíóúÀÈÌÒÙàèìòùÂÊÎÔÛâêîôûÃÕãõÄËÏÖÜäëïöüÑñÇç].*$");
+    }
+
+    function validCustomerPhone(phone) {
+      return phone is string
+        && phone.size() >= 8
+        && phone.size() <= 20
+        && phone.trim() == phone
+        && phone.matches("^\\+?([ ()-]*[0-9]){8,15}[ ()-]*$");
+    }
+
     function validOrderRequestItem(item) {
       return item is map
         && item.keys().hasOnly(['id','code','name','quantity','price','selectedTone','image'])
@@ -247,11 +266,11 @@ service cloud.firestore {
         && requestId.matches('SOL-[0-9]{8}-[A-F0-9]{10}')
         && request.resource.data.keys().hasOnly([
           'code','createdAt','total','status','source',
-          'stockDeducted','stockRestored','items'
+          'stockDeducted','stockRestored','customerName','customerPhone','items'
         ])
         && request.resource.data.keys().hasAll([
           'code','createdAt','total','status','source',
-          'stockDeducted','stockRestored','items'
+          'stockDeducted','stockRestored','customerName','customerPhone','items'
         ])
         && request.resource.data.code == requestId
         && request.resource.data.status == 'Pendiente'
@@ -263,6 +282,8 @@ service cloud.firestore {
         && request.resource.data.total is number
         && request.resource.data.total > 0
         && request.resource.data.total <= 100000
+        && validCustomerName(request.resource.data.customerName)
+        && validCustomerPhone(request.resource.data.customerPhone)
         && validOrderRequestItems(request.resource.data.items);
       // Solo administración o personal autorizado en pedidos puede consultar y gestionar solicitudes.
       allow get, list: if isAdmin() || staffCan('orders', 'view');

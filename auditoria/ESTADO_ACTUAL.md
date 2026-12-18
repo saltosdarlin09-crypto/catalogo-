@@ -2,9 +2,9 @@
 
 - **Fecha:** 2026-12-18
 - **Rama activa:** `develop` (`main` permanece intacta en `40af7d6`)
-- **Estado de Firebase Hosting:** **PUBLICADO EN VIVO** en `https://cris-cosmeticos-accesorios.web.app` desde `develop` (`CP-20`, commit `7721ae8`, `62` archivos, solo Hosting; `firestore.rules` y Worker de empleados siguen pendientes de autorización explícita).
+- **Estado de Firebase Hosting y servicios activos:** **PUBLICADO EN VIVO** en `https://cris-cosmeticos-accesorios.web.app` desde `develop` (`CP-22`: Firebase Hosting + `firestore.rules` RBAC/checkout + Cloudflare Worker `https://cris-admin-users.saltosdarlin09.workers.dev`; **costo $0/mes** en Firebase Spark + Cloudflare Workers Free, sin Blaze ni facturación).
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **387 aprobadas, 0 fallidas, 3 omitidas** + **Emulador Firestore real (`npm run test:rules`):** **3/3 aprobadas, 0 fallidas**
+- **Estado de pruebas:** `npm test` (`node --test`) -> **394 aprobadas, 0 fallidas, 3 omitidas** + **Emulador Firestore real (`npm run test:rules`):** **3/3 aprobadas, 0 fallidas** + **Worker en vivo (10/10 E2E aprobadas)**
 - **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito, carrusel "Descubre productos similares" y galería unificada bidireccional (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
@@ -78,6 +78,10 @@
       - Unificada la identidad visual Premium Minimalista de `locales.html`, `contacto.html`, `nosotros.html` y `politicas.html` mediante `public/info-pages.css` (sin iframes abreviados de Google Maps, con encabezado/footer consistentes y checklist legal privado en `auditoria/PENDIENTES_LEGALES_PRIVACIDAD.md`).
       - Rediseñado el menú informativo móvil de `public/index.html` (`public/storefront.css`) a 4 tarjetas blancas con iconos Lucide individuales y flecha derecha, añadido «Ubicación de nuestros locales» a la columna Ayuda del footer y actualizado `public/sitemap.xml`.
 
+  16. **Activación en producción de Usuarios/Permisos ($0) + Validación secuencial del checkout (`CP-22`):**
+      - Worker `cris-admin-users` desplegado en Cloudflare Workers Free (`https://cris-admin-users.saltosdarlin09.workers.dev`) con secretos configurados vía `scripts/configure-admin-users-worker.mjs`, `OWNER_UID` verificado y `public/admin-users-config.js` conectado (10/10 pruebas E2E reales en producción aprobadas y cuenta temporal limpiada).
+      - Validación obligatoria y secuencial en el checkout (`1. Nombre del cliente` → `2. Número de WhatsApp` → `3. Continuar por WhatsApp`) en frontend (`public/store-contact.js`, `public/index.html`, `public/storefront-app.js`, `public/storefront.css`), autocompletado editable en `localStorage`, registro y visualización segura en el historial de pedidos del administrador (`public/admin.html`, `public/admin-app.js`) y validación backend RE2 obligatoria en `firestore.rules`.
+
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`
 - `tests/favorites-cart-sync.test.cjs`
@@ -89,3 +93,4 @@
 - `tests/admin-rbac-and-redesign.test.cjs`
 - `tests/firestore-rules-emulator-rbac.test.cjs`
 - `tests/informational-pages-and-locations.test.cjs`
+- `tests/checkout-customer-validation.test.cjs`

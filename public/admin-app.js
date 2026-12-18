@@ -2321,7 +2321,16 @@ window.confirmWhatsAppRequest = async function(requestId) {
           throw new Error('El precio de '+(p.name||'un producto')+' cambió. Revisa la solicitud antes de confirmarla.');
       }
       for (const update of updates) tx.update(update.ref,update.data);
-      tx.set(orderRef,{...request,status:'Pendiente',stockDeducted:true,stockRestored:false,variantStockDeducted:true,confirmedAt:new Date().toISOString()});
+      tx.set(orderRef,{
+        ...request,
+        customerName: String(request.customerName || '').trim(),
+        customerPhone: String(request.customerPhone || '').trim(),
+        status:'Pendiente',
+        stockDeducted:true,
+        stockRestored:false,
+        variantStockDeducted:true,
+        confirmedAt:new Date().toISOString()
+      });
       tx.update(requestRef,{status:'Confirmado',confirmedAt:new Date().toISOString()});
     });
     showAdminToast('Pedido confirmado. El stock se actualizó y la orden figura en el historial.', 'success');
@@ -2341,7 +2350,7 @@ window.rejectWhatsAppRequest = async function(requestId) {
 window.fetchOrders = async function() {
   if (!window.adminAccess?.require()) return;
   const tbody = document.getElementById('ordersTableBody');
-  tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-xs">Cargando órdenes...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-xs">Cargando órdenes...</td></tr>';
   try {
     const [querySnapshot, pendingSnapshot] = await Promise.all([
       getDocs(collection(db, "orders")), getDocs(collection(db, "orderRequests"))
@@ -2360,7 +2369,7 @@ window.fetchOrders = async function() {
     window.renderOrdersTable();
   } catch (err) {
     console.error("Error al cargar órdenes:", err);
-    tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-xs text-red-500">No se pudieron cargar las órdenes. Pulsa Actualizar para reintentar.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-xs text-red-500">No se pudieron cargar las órdenes. Pulsa Actualizar para reintentar.</td></tr>';
   }
 };
 
@@ -2387,7 +2396,10 @@ window.renderOrdersTable = function() {
       const createdAt = new Date(order.createdAt);
       if (statusFilter === 'request' && !order.isRequest) return false;
       if (statusFilter !== 'all' && statusFilter !== 'request' && (order.isRequest || (order.status || 'Pendiente') !== statusFilter)) return false;
-      if (codeFilter && !(String(order.code || '').toUpperCase().includes(codeFilter))) return false;
+      if (codeFilter) {
+        const hay = `${order.code || ''} ${order.customerName || ''} ${order.customerPhone || ''}`.toUpperCase();
+        if (!hay.includes(codeFilter)) return false;
+      }
       if (monthFilter !== 'all') {
         const monthValue = createdAt.getMonth() + 1;
         if (monthValue !== Number(monthFilter)) return false;
@@ -2398,7 +2410,7 @@ window.renderOrdersTable = function() {
     });
 
     if (filteredOrders.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-xs text-gray-400">Sin órdenes registradas con estos filtros.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-xs text-gray-400">Sin órdenes registradas con estos filtros.</td></tr>';
       return;
     }
 
@@ -2413,6 +2425,16 @@ window.renderOrdersTable = function() {
         return cell;
       };
       createCell('px-6 py-3.5 font-bold text-gray-900').textContent = String(order.code || '');
+      const customerCell = createCell('px-6 py-3.5');
+      const customerNameText = String(order.customerName || '').trim();
+      const customerPhoneText = String(order.customerPhone || '').trim();
+      const customerNameEl = document.createElement('div');
+      customerNameEl.className = 'text-xs font-bold text-gray-900';
+      customerNameEl.textContent = customerNameText || 'Sin datos';
+      const customerPhoneEl = document.createElement('div');
+      customerPhoneEl.className = 'text-[11px] text-gray-500';
+      customerPhoneEl.textContent = customerPhoneText || '—';
+      customerCell.append(customerNameEl, customerPhoneEl);
       const date = new Date(order.createdAt);
       createCell('px-6 py-3.5 text-xs text-gray-500').textContent =
         Number.isNaN(date.getTime()) ? 'Fecha inválida' : date.toLocaleDateString();
@@ -2467,7 +2489,7 @@ window.renderOrdersTable = function() {
     });
   } catch (err) {
     console.error("Error al cargar órdenes:", err);
-    tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-xs text-red-500">No se pudieron cargar las órdenes.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-xs text-red-500">No se pudieron cargar las órdenes.</td></tr>';
   }
 };
 
@@ -3975,6 +3997,12 @@ window.openOrderDetailModal = function(order) {
   const statusSelect = document.getElementById('modalOrderStatusSelect');
   statusSelect.value = ['Pendiente', 'Confirmado', 'Despachado', 'Entregado', 'Anulado'].includes(order?.status)
     ? order.status : 'Pendiente';
+  const customerNameEl = document.getElementById('modalOrderCustomerName');
+  const customerPhoneEl = document.getElementById('modalOrderCustomerPhone');
+  const customerName = String(order?.customerName || '').trim();
+  const customerPhone = String(order?.customerPhone || '').trim();
+  if (customerNameEl) customerNameEl.textContent = customerName || 'No registrado';
+  if (customerPhoneEl) customerPhoneEl.textContent = `WhatsApp: ${customerPhone || 'No registrado'}`;
 
   const itemsContainer = document.getElementById('modalOrderItems');
   itemsContainer.replaceChildren();
@@ -4054,7 +4082,7 @@ window.printOrderDetail = function() {
       </head>
       <body>
         <h1 id="printOrderCode"></h1>
-        <div class="meta"><span id="printOrderDate"></span><br><span id="printOrderStatus"></span></div>
+        <div class="meta"><span id="printOrderCustomer"></span><br><span id="printOrderPhone"></span><br><span id="printOrderDate"></span><br><span id="printOrderStatus"></span></div>
         <table>
           <thead>
             <tr>
@@ -4073,6 +4101,8 @@ window.printOrderDetail = function() {
   printWindow.document.close();
   const orderDate = new Date(order.createdAt);
   printWindow.document.getElementById('printOrderCode').textContent = `Pedido ${String(order.code || '')}`;
+  printWindow.document.getElementById('printOrderCustomer').textContent = `Cliente: ${String(order.customerName || '').trim() || 'No registrado'}`;
+  printWindow.document.getElementById('printOrderPhone').textContent = `WhatsApp: ${String(order.customerPhone || '').trim() || 'No registrado'}`;
   printWindow.document.getElementById('printOrderDate').textContent =
     `Fecha: ${Number.isNaN(orderDate.getTime()) ? 'Fecha inválida' : orderDate.toLocaleString()}`;
   printWindow.document.getElementById('printOrderStatus').textContent = `Estado: ${String(order.status || 'Pendiente')}`;

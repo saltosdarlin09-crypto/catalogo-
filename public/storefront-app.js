@@ -1,7 +1,16 @@
 import { getCatalogImageUrls, suppressSharedProductPhotos } from "./catalog-images.js";
 import { normalizeBrandKey, matchesProductSearch, escapeHtml, getDefaultSubfamilies, LUCIDE_ICON_PATHS, lucideIconMarkup, getFamilyLucideIconName, getCategoryAutoLogoUri, sortCatalogProductsStrategically, parseProductPriority, isProductFeatured } from "./catalog-shared.js";
 import { isValidImageUrl, isValidCloudinaryImageUrl, optimizeCloudinaryImageUrl, optimizeBrandLogoUrl, cloudinarySizedUrl, cloudinarySrcset } from "./cloudinary-image-storage.js";
-import { buildWhatsAppUrl as buildConfiguredWhatsAppUrl, sanitizePublicWebUrl, STORE_WHATSAPP_PHONE } from "./store-contact.js";
+import {
+  buildWhatsAppUrl as buildConfiguredWhatsAppUrl,
+  sanitizePublicWebUrl,
+  STORE_WHATSAPP_PHONE,
+  validateCustomerName,
+  validateCustomerWhatsApp,
+  validateCustomerCheckoutData,
+  CUSTOMER_NAME_ERROR_MESSAGE,
+  CUSTOMER_PHONE_ERROR_MESSAGE
+} from "./store-contact.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import { 
@@ -2586,12 +2595,94 @@ window.renderCartDrawerItems = function() {
   updateCheckoutButton();
 };
 
+const CUSTOMER_CHECKOUT_STORAGE_KEY = 'cris_checkout_customer';
+let checkoutCustomerAutoFilled = false;
+let checkoutValidationAttempted = false;
+
+function readSavedCheckoutCustomer() {
+  try {
+    const raw = localStorage.getItem(CUSTOMER_CHECKOUT_STORAGE_KEY);
+    if (!raw) return { name: '', phone: '' };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { name: '', phone: '' };
+    return {
+      name: typeof parsed.name === 'string' ? parsed.name.slice(0, 100) : '',
+      phone: typeof parsed.phone === 'string' ? parsed.phone.slice(0, 20) : ''
+    };
+  } catch {
+    return { name: '', phone: '' };
+  }
+}
+
+function saveCheckoutCustomer(name, phone) {
+  try {
+    localStorage.setItem(CUSTOMER_CHECKOUT_STORAGE_KEY, JSON.stringify({
+      name: String(name || '').trim().slice(0, 100),
+      phone: String(phone || '').trim().slice(0, 20)
+    }));
+  } catch {
+    // Modo privado o almacenamiento lleno: el pedido continúa sin bloquearse.
+  }
+}
+
+function autofillCheckoutCustomerInputs(force = false) {
+  const nameInput = document.getElementById('checkoutCustomerName');
+  const phoneInput = document.getElementById('checkoutCustomerPhone');
+  if (!nameInput || !phoneInput) return;
+  if (checkoutCustomerAutoFilled && !force) return;
+  const saved = readSavedCheckoutCustomer();
+  // Autocompletar primero el nombre y después el número guardado; el cliente siempre puede editar ambos.
+  if (saved.name && (force || !nameInput.value)) nameInput.value = saved.name;
+  if (saved.phone && (force || !phoneInput.value)) phoneInput.value = saved.phone;
+  checkoutCustomerAutoFilled = true;
+}
+
+function setCheckoutCustomerFeedback(message, invalidField = '') {
+  const nameInput = document.getElementById('checkoutCustomerName');
+  const phoneInput = document.getElementById('checkoutCustomerPhone');
+  const errorEl = document.getElementById('checkoutCustomerError');
+  if (nameInput) nameInput.setAttribute('aria-invalid', invalidField === 'name' ? 'true' : 'false');
+  if (phoneInput) phoneInput.setAttribute('aria-invalid', invalidField === 'phone' ? 'true' : 'false');
+  if (!errorEl) return;
+  if (message) {
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  } else {
+    errorEl.textContent = '';
+    errorEl.hidden = true;
+  }
+}
+
+function validateCheckoutCustomerFields({ showFeedback = false, focusInvalid = false } = {}) {
+  const nameInput = document.getElementById('checkoutCustomerName');
+  const phoneInput = document.getElementById('checkoutCustomerPhone');
+  const result = validateCustomerCheckoutData(nameInput?.value ?? '', phoneInput?.value ?? '');
+  if (!result.valid) {
+    if (showFeedback) {
+      setCheckoutCustomerFeedback(result.error, result.field);
+    }
+    if (focusInvalid) {
+      if (result.field === 'name') nameInput?.focus();
+      else if (result.field === 'phone') phoneInput?.focus();
+    }
+    return result;
+  }
+  setCheckoutCustomerFeedback('', '');
+  return result;
+}
+
 function updateCheckoutButton() {
   const checkbox = document.getElementById('orderPolicyCheckbox');
   const button = document.getElementById('checkoutSubmitBtn');
   if (!button || !checkbox) return;
-  const canCheckout = checkbox.checked && window.AppState.cart.length > 0 && !button.dataset.busy;
+  const nameInput = document.getElementById('checkoutCustomerName');
+  const phoneInput = document.getElementById('checkoutCustomerPhone');
+  const customerValid = (!nameInput && !phoneInput)
+    ? true
+    : validateCustomerCheckoutData(nameInput?.value ?? '', phoneInput?.value ?? '').valid;
+  const canCheckout = customerValid && checkbox.checked && window.AppState.cart.length > 0 && !button.dataset.busy;
   button.disabled = !canCheckout;
+  button.setAttribute('aria-disabled', String(!canCheckout));
 }
 
 function closeMobileMenu() {
@@ -2713,6 +2804,7 @@ window.toggleCartDrawer = function(show) {
     }
     drawer.classList.remove('hidden');
     drawer.classList.add('flex');
+    autofillCheckoutCustomerInputs();
     renderCartDrawerItems();
     if (!isOpen) {
       drawer.querySelector('button[aria-label="Cerrar carrito"], button')?.focus({ preventScroll: true });
@@ -2928,7 +3020,105 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('cartBtn')?.addEventListener('click', () => toggleCartDrawer(true));
   document.getElementById('favoritesBtn')?.addEventListener('click', () => toggleFavoritesDrawer(true));
-  document.getElementById('orderPolicyCheckbox')?.addEventListener('change', updateCheckoutButton);
+  document.getElementById('orderPolicyCheckbox')?.addEventListener('change', () => {
+    const checkbox = document.getElementById('orderPolicyCheckbox');
+    if (checkbox?.checked) {
+      const check = validateCheckoutCustomerFields({ showFeedback: true, focusInvalid: true });
+      if (!check.valid) checkoutValidationAttempted = true;
+    }
+    updateCheckoutButton();
+  });
+  const checkoutNameInput = document.getElementById('checkoutCustomerName');
+  const checkoutPhoneInput = document.getElementById('checkoutCustomerPhone');
+  autofillCheckoutCustomerInputs();
+  checkoutNameInput?.addEventListener('input', () => {
+    const rawName = String(checkoutNameInput.value || '');
+    const nameCheck = validateCustomerName(rawName);
+    if (nameCheck.valid) {
+      const phoneCheck = validateCustomerWhatsApp(checkoutPhoneInput?.value ?? '');
+      if (phoneCheck.valid) {
+        setCheckoutCustomerFeedback('', '');
+      } else if (checkoutValidationAttempted) {
+        setCheckoutCustomerFeedback(CUSTOMER_PHONE_ERROR_MESSAGE, 'phone');
+      } else {
+        setCheckoutCustomerFeedback('', '');
+      }
+    } else if (checkoutValidationAttempted || rawName.trim().length > 0) {
+      checkoutValidationAttempted = true;
+      setCheckoutCustomerFeedback(CUSTOMER_NAME_ERROR_MESSAGE, 'name');
+    }
+    updateCheckoutButton();
+  });
+  checkoutNameInput?.addEventListener('blur', () => {
+    const nameCheck = validateCustomerName(checkoutNameInput.value);
+    if (!nameCheck.valid && window.AppState.cart.length > 0) {
+      checkoutValidationAttempted = true;
+      setCheckoutCustomerFeedback(CUSTOMER_NAME_ERROR_MESSAGE, 'name');
+    }
+    updateCheckoutButton();
+  });
+  checkoutNameInput?.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    const nameCheck = validateCustomerName(checkoutNameInput.value);
+    if (!nameCheck.valid) {
+      checkoutValidationAttempted = true;
+      setCheckoutCustomerFeedback(CUSTOMER_NAME_ERROR_MESSAGE, 'name');
+      checkoutNameInput.focus();
+      return;
+    }
+    setCheckoutCustomerFeedback('', '');
+    checkoutPhoneInput?.focus();
+  });
+  const requireValidNameBeforePhone = event => {
+    if (!checkoutNameInput) return;
+    const nameCheck = validateCustomerName(checkoutNameInput.value);
+    if (!nameCheck.valid) {
+      if (event?.type === 'pointerdown') event.preventDefault();
+      checkoutValidationAttempted = true;
+      setCheckoutCustomerFeedback(CUSTOMER_NAME_ERROR_MESSAGE, 'name');
+      checkoutNameInput.focus();
+    }
+  };
+  checkoutPhoneInput?.addEventListener('pointerdown', requireValidNameBeforePhone);
+  checkoutPhoneInput?.addEventListener('focus', requireValidNameBeforePhone);
+  checkoutPhoneInput?.addEventListener('input', () => {
+    const check = validateCustomerCheckoutData(checkoutNameInput?.value ?? '', checkoutPhoneInput.value);
+    if (check.valid) {
+      setCheckoutCustomerFeedback('', '');
+    } else if (checkoutValidationAttempted) {
+      setCheckoutCustomerFeedback(check.error, check.field);
+    }
+    updateCheckoutButton();
+  });
+  checkoutPhoneInput?.addEventListener('blur', () => {
+    const nameCheck = validateCustomerName(checkoutNameInput?.value ?? '');
+    if (!nameCheck.valid) return;
+    const phoneCheck = validateCustomerWhatsApp(checkoutPhoneInput.value);
+    if (!phoneCheck.valid && window.AppState.cart.length > 0) {
+      checkoutValidationAttempted = true;
+      setCheckoutCustomerFeedback(CUSTOMER_PHONE_ERROR_MESSAGE, 'phone');
+    }
+    updateCheckoutButton();
+  });
+  checkoutPhoneInput?.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    checkoutValidationAttempted = true;
+    const check = validateCheckoutCustomerFields({ showFeedback: true, focusInvalid: true });
+    updateCheckoutButton();
+    if (check.valid) {
+      const btn = document.getElementById('checkoutSubmitBtn');
+      if (btn && !btn.disabled) btn.click();
+    }
+  });
+  document.getElementById('checkoutSubmitWrap')?.addEventListener('click', () => {
+    const btn = document.getElementById('checkoutSubmitBtn');
+    if (!btn || !btn.disabled || btn.dataset.busy) return;
+    if (!window.AppState.cart.length) return;
+    checkoutValidationAttempted = true;
+    validateCheckoutCustomerFields({ showFeedback: true, focusInvalid: true });
+  });
   document.getElementById('productDetailPrevBtn')?.addEventListener('click',()=>showModalImage(modalImageIndex-1,{ syncTone: true }));
   document.getElementById('productDetailNextBtn')?.addEventListener('click',()=>showModalImage(modalImageIndex+1,{ syncTone: true }));
   const productDetailImage = document.getElementById('productDetailMainImage');
@@ -2979,7 +3169,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // La solicitud por WhatsApp no es una venta ni reserva existencias. El administrador la confirma.
   document.getElementById('checkoutSubmitBtn')?.addEventListener('click', async () => {
     const btn = document.getElementById('checkoutSubmitBtn');
-    if (btn.disabled || btn.dataset.busy || !document.getElementById('orderPolicyCheckbox')?.checked) return;
+    if (!btn || btn.dataset.busy) return;
+    checkoutValidationAttempted = true;
+    const customerCheck = validateCheckoutCustomerFields({ showFeedback: true, focusInvalid: true });
+    updateCheckoutButton();
+    if (!customerCheck.valid) return;
+    if (btn.disabled || !document.getElementById('orderPolicyCheckbox')?.checked) return;
+    saveCheckoutCustomer(customerCheck.name, customerCheck.phone);
     btn.dataset.busy = '1';
     updateCheckoutButton();
     try {
@@ -3060,9 +3256,16 @@ document.addEventListener('DOMContentLoaded', () => {
       // No se modifica el stock desde la tienda pública. El administrador confirmará la orden.
       const requestRef = doc(db,'orderRequests',code);
       await setDoc(requestRef, {
-        code, createdAt:new Date().toISOString(), total:Number(total.toFixed(2)),
-        status:'Pendiente', source:'whatsapp',
-        stockDeducted:false, stockRestored:false, items:requestItems
+        code,
+        customerName: customerCheck.name,
+        customerPhone: customerCheck.phone,
+        createdAt:new Date().toISOString(),
+        total:Number(total.toFixed(2)),
+        status:'Pendiente',
+        source:'whatsapp',
+        stockDeducted:false,
+        stockRestored:false,
+        items:requestItems
       });
       const lines = requestItems.map((item,i) => [
         `${i+1}. ${item.quantity} x ${item.name}`,
@@ -3072,7 +3275,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `Precio unitario: $${item.price.toFixed(2)}`,
         `Subtotal: $${(item.price*item.quantity).toFixed(2)}`
       ].join(' | ')).join('\n');
-      const message = `Hola, deseo gestionar mi pedido de Cris Cosmétics y Accesorios.\nNúmero de orden: ${code}\n\nDetalle de productos:\n${lines}\n\nTotal: $${total.toFixed(2)}\n\nSolicitud pendiente de confirmación en la tienda. Por favor indíquenme cómo realizar el pago.`;
+      const message = `Hola, deseo gestionar mi pedido de Cris Cosmétics y Accesorios.\nNúmero de orden: ${code}\nCliente: ${customerCheck.name}\nWhatsApp: ${customerCheck.phone}\n\nDetalle de productos:\n${lines}\n\nTotal: $${total.toFixed(2)}\n\nSolicitud pendiente de confirmación en la tienda. Por favor indíquenme cómo realizar el pago.`;
       const url = buildWhatsAppUrl(STORE_WHATSAPP_PHONE, message);
       if (!url.startsWith('https://wa.me/')) throw new Error('El número de WhatsApp configurado no es válido.');
       // Preservar carrito hasta que el cliente lo elimine; abrir WhatsApp no confirma la compra.

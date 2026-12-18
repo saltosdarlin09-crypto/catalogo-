@@ -673,6 +673,15 @@
   box-shadow: 0 6px 18px rgba(216, 27, 103, 0.22);
 }
 
+#adminView .cris-btn-primary:disabled,
+#adminView .cris-btn-secondary:disabled,
+#adminView .cris-btn-danger:disabled {
+  opacity: 0.48 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+  filter: saturate(0.45);
+}
+
 #adminView .cris-btn-secondary,
 #adminView .settings-secondary {
   display: inline-flex;

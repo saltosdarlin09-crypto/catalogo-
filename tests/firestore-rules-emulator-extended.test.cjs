@@ -12,7 +12,8 @@ const ADMIN_EMAIL = 'saltosdarlin09@gmail.com';
 
 const requestId = () => `SOL-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
 const orderRequest = (id, overrides = {}, item = {}) => ({
-  code: id, createdAt: new Date().toISOString(), total: 15, status: 'Pendiente', source: 'whatsapp',
+  code: id, customerName: 'Ana Sofía Pérez', customerPhone: '+593 99 024 4939',
+  createdAt: new Date().toISOString(), total: 15, status: 'Pendiente', source: 'whatsapp',
   stockDeducted: false, stockRestored: false,
   items: [{ id: 'p1', code: '0123', name: 'Labial de prueba', quantity: 1, price: 15, selectedTone: '03 Rojo', image: '', ...item }],
   ...overrides
@@ -78,6 +79,8 @@ test('reglas de Firestore en el emulador: catálogo, inventario, administración
   const rejected = [
     [{ status: 'Confirmado' }, {}], [{ stockDeducted: true }, {}], [{ source: 'web' }, {}], [{ total: 0 }, {}], [{ total: -5 }, {}],
     [{ extra: 'campo inesperado' }, {}], [{ items: [] }, {}],
+    [{ customerName: '' }, {}], [{ customerName: '   ' }, {}], [{ customerName: '987654' }, {}], [{ customerName: '@@@###' }, {}],
+    [{ customerPhone: '' }, {}], [{ customerPhone: '12345' }, {}], [{ customerPhone: '() () ()' }, {}],
     [{}, { quantity: 0 }], [{}, { quantity: -1 }], [{}, { quantity: 1001 }], [{}, { quantity: '2' }], [{}, { price: -1 }],
     [{}, { image: 'http://inseguro.example.com/a.jpg' }], [{}, { name: '' }], [{}, { selectedTone: 'x'.repeat(121) }]
   ];

@@ -237,7 +237,7 @@ export function createAdminUsersWorker(overrides = {}) {
       iss: email,
       sub: email,
       aud: GOOGLE_TOKEN_URI,
-      scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit',
+      scope: 'https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit',
       iat: nowSec,
       exp: nowSec + 3600
     }, keyPem);

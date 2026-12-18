@@ -74,6 +74,87 @@ export function normalizeEcuadorPhone(value) {
   return digits.length >= 8 && digits.length <= 12 ? `593${digits}` : '';
 }
 
+export const CUSTOMER_NAME_ERROR_MESSAGE = 'Por favor, ingresa tu nombre';
+export const CUSTOMER_PHONE_ERROR_MESSAGE = 'Por favor, ingresa tu número de WhatsApp';
+
+const CUSTOMER_NAME_ALLOWED_RE = /^[A-Za-zÁÉÍÓÚáéíóúÀÈÌÒÙàèìòùÂÊÎÔÛâêîôûÃÕãõÄËÏÖÜäëïöüÑñÇç'’.\- ]+$/;
+const CUSTOMER_NAME_LETTERS_RE = /[A-Za-zÁÉÍÓÚáéíóúÀÈÌÒÙàèìòùÂÊÎÔÛâêîôûÃÕãõÄËÏÖÜäëïöüÑñÇç]/g;
+const CUSTOMER_PHONE_ALLOWED_RE = /^\+?[0-9\s\-()]{8,20}$/;
+
+export function normalizeCustomerNameInput(raw) {
+  return String(raw ?? '').replace(/\s+/g, ' ').trim();
+}
+
+export function validateCustomerName(raw) {
+  const value = normalizeCustomerNameInput(raw);
+  if (!value || value.length < 2 || value.length > 100) {
+    return { valid: false, value, error: CUSTOMER_NAME_ERROR_MESSAGE };
+  }
+  if (!CUSTOMER_NAME_ALLOWED_RE.test(value)) {
+    return { valid: false, value, error: CUSTOMER_NAME_ERROR_MESSAGE };
+  }
+  const letters = value.match(CUSTOMER_NAME_LETTERS_RE) || [];
+  if (letters.length < 2) {
+    return { valid: false, value, error: CUSTOMER_NAME_ERROR_MESSAGE };
+  }
+  return { valid: true, value, error: '' };
+}
+
+export function normalizeCustomerPhoneInput(raw) {
+  return String(raw ?? '').replace(/\s+/g, ' ').trim();
+}
+
+export function validateCustomerWhatsApp(raw) {
+  const value = normalizeCustomerPhoneInput(raw);
+  if (!value || value.length < 8 || value.length > 20 || !CUSTOMER_PHONE_ALLOWED_RE.test(value)) {
+    return { valid: false, value, normalized: '', error: CUSTOMER_PHONE_ERROR_MESSAGE };
+  }
+  const digits = value.replace(/\D/g, '');
+  if (digits.length < 8 || digits.length > 15) {
+    return { valid: false, value, normalized: '', error: CUSTOMER_PHONE_ERROR_MESSAGE };
+  }
+  const normalized = normalizeEcuadorPhone(value) || digits;
+  return { valid: true, value, normalized, error: '' };
+}
+
+/**
+ * Validación secuencial obligatoria para el checkout:
+ * 1. Nombre del cliente
+ * 2. Número de WhatsApp
+ */
+export function validateCustomerCheckoutData(rawName, rawPhone) {
+  const nameResult = validateCustomerName(rawName);
+  if (!nameResult.valid) {
+    return {
+      valid: false,
+      field: 'name',
+      error: CUSTOMER_NAME_ERROR_MESSAGE,
+      name: nameResult.value,
+      phone: normalizeCustomerPhoneInput(rawPhone),
+      normalizedPhone: ''
+    };
+  }
+  const phoneResult = validateCustomerWhatsApp(rawPhone);
+  if (!phoneResult.valid) {
+    return {
+      valid: false,
+      field: 'phone',
+      error: CUSTOMER_PHONE_ERROR_MESSAGE,
+      name: nameResult.value,
+      phone: phoneResult.value,
+      normalizedPhone: ''
+    };
+  }
+  return {
+    valid: true,
+    field: '',
+    error: '',
+    name: nameResult.value,
+    phone: phoneResult.value,
+    normalizedPhone: phoneResult.normalized
+  };
+}
+
 export function buildWhatsAppUrl(phone, message = '') {
   const normalizedPhone = normalizeEcuadorPhone(phone);
   if (!normalizedPhone) return '';

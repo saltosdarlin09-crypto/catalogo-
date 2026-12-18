@@ -419,7 +419,7 @@ export function initializeAdminAccess(app, options = {}) {
   }
 
   async function runUsernameSignIn(username, password) {
-    const apiBase = resolveUsersApiBaseUrl(options);
+    const apiBase = resolveUsersApiBaseUrl(runtimeOptions);
     if (!apiBase) {
       if (loginError) {
         loginError.textContent = 'El acceso por nombre de usuario requiere activar el servicio seguro de empleados. Si eres el propietario, entra con tu correo o con Google.';

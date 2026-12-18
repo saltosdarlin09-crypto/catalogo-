@@ -20,6 +20,8 @@ test('public order requests are bounded and non-admin writes stay isolated in th
   const nextRequestId = () => `SOL-${dateToken}-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
   const request = (requestId, itemOverrides = {}, requestOverrides = {}) => ({
     code: requestId,
+    customerName: "María José O'Connor",
+    customerPhone: '0990244939',
     createdAt: new Date().toISOString(),
     total: 15,
     status: 'Pendiente',
@@ -48,7 +50,15 @@ test('public order requests are bounded and non-admin writes stay isolated in th
     [{ quantity: 1.5 }, {}],
     [{ image: 'data:text/html,<script>alert(1)</script>' }, {}],
     [{ unexpected: true }, {}],
-    [{}, { total: 100001 }]
+    [{}, { total: 100001 }],
+    [{}, { customerName: '' }],
+    [{}, { customerName: '   ' }],
+    [{}, { customerName: '123456' }],
+    [{}, { customerName: '!!!---' }],
+    [{}, { customerPhone: '' }],
+    [{}, { customerPhone: '123' }],
+    [{}, { customerPhone: '--------' }],
+    [{}, { customerPhone: 'abc0990244939' }]
   ]) {
     const requestId = nextRequestId();
     await assertFails(document(publicDb, 'orderRequests', requestId)

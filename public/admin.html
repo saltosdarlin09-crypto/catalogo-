@@ -211,7 +211,7 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3">
             <select id="orderStatusFilter" onchange="applyOrderFilters()" aria-label="Estado del pedido" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"><option value="all">Todos los estados</option><option value="request">Por confirmar (WhatsApp)</option><option value="Pendiente">Recibidos</option><option value="Confirmado">Confirmados</option><option value="Despachado">Despachados</option><option value="Entregado">Entregados (atendidos)</option><option value="Anulado">Anulados</option></select>
-            <input type="text" id="orderSearchInput" placeholder="Ej: ORD001" class="xl:col-span-2 border rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none uppercase">
+            <input type="text" id="orderSearchInput" placeholder="Código, nombre o WhatsApp" class="xl:col-span-2 border rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
             <select id="orderMonthFilter" class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
               <option value="all">Todos los meses</option>
               <option value="1">Enero</option>
@@ -256,6 +256,7 @@
               <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-semibold">
                 <tr>
                   <th class="px-6 py-3">Código</th>
+                  <th class="px-6 py-3">Cliente</th>
                   <th class="px-6 py-3">Fecha</th>
                   <th class="px-6 py-3">Total</th>
                   <th class="px-6 py-3">Estado</th>
@@ -962,6 +963,11 @@
               <option value="Anulado">Anulado</option>
             </select>
           </div>
+        </div>
+        <div class="border rounded-xl p-3 bg-white">
+          <span class="text-xs text-gray-500 uppercase font-bold">Datos del cliente:</span>
+          <p id="modalOrderCustomerName" class="text-sm font-bold text-gray-900 mt-1">No registrado</p>
+          <p id="modalOrderCustomerPhone" class="text-xs text-gray-600 mt-0.5">WhatsApp: No registrado</p>
         </div>
         <div>
           <h4 class="text-xs uppercase font-bold text-gray-500 mb-2">Artículos Seleccionados:</h4>
