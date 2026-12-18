@@ -37,6 +37,7 @@ test('storefront-app.js corrige label-content-name-mismatch, alerta agotados en 
   assert.match(storefrontJs, /No disponible — quítalo para continuar/);
   assert.match(storefrontJs, /lastCheckoutSubmission/);
   assert.match(storefrontJs, /width="110" height="50" loading="lazy"/);
+  assert.match(storefrontJs, /width="960" height="411"/);
 });
 
 test('admin soporta contacto directo por WhatsApp, paginación de pedidos, aria-label y guardias RBAC consistentes', () => {

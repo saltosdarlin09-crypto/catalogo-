@@ -1116,7 +1116,7 @@ async function renderFeaturedProductsCarousel() {
   track.innerHTML = bannerImages.map((image, index) => `
     <div class="w-full flex-shrink-0 relative">
       <div class="premium-hero-slide">
-        <div class="premium-hero-image-wrap"><div class="cris-hero-image-backdrop" aria-hidden="true"></div><img ${responsivePhotoAttributes(image, 'hero')} alt="Producto destacado ${index + 1}" width="850" height="550" loading="${index === 0 ? 'eager' : 'lazy'}" fetchpriority="${index === 0 ? 'high' : 'low'}" decoding="async" onerror="window.handleProductImageError(this)" class="premium-hero-image"></div>
+        <div class="premium-hero-image-wrap"><div class="cris-hero-image-backdrop" aria-hidden="true"></div><img ${responsivePhotoAttributes(image, 'hero')} alt="Producto destacado ${index + 1}" width="960" height="411" loading="${index === 0 ? 'eager' : 'lazy'}" fetchpriority="${index === 0 ? 'high' : 'low'}" decoding="async" onerror="window.handleProductImageError(this)" class="premium-hero-image"></div>
       </div>
     </div>
   `).join('');
