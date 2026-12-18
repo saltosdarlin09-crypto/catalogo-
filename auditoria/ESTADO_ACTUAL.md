@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-17
 - **Rama activa:** `develop` (`main` permanece intacta en `40af7d6`)
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **369 aprobadas, 0 fallidas, 2 omitidas** (pruebas dependientes del emulador local de Firestore)
+- **Estado de pruebas:** `npm test` (`node --test`) -> **371 aprobadas, 0 fallidas, 2 omitidas** (pruebas dependientes del emulador local de Firestore)
 - **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito, carrusel "Descubre productos similares" y galería unificada bidireccional (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
@@ -56,6 +56,11 @@
       - `public/photo-reference-cleanup.js`: conservación estricta de portadas válidas existentes (Caso A), promoción controlada solo si la portada actual es la incorrecta (Caso B), limpieza quirúrgica de campos heredados (Caso C), soporte de coincidencias verificadas por SHA-256 binario (`targetMatchedUrls`), idempotencia total y protección especial para `AC55` (16 tonos válidos detectados sin auto-reasignación).
       - `scripts/cleanup-incorrect-photo.mjs`: verificación binaria SHA-256 acotada (`38/38` candidatas verificadas, `0` pendientes), respaldo histórico con sello temporal, detección de cambios concurrentes + precondición `currentDocument.updateTime` en Firestore `PATCH` y filtro por producto individual (`--product`/`--products`/`--exclude-pending-photo`), sin ejecutar `--apply`.
 
+  12. **Rediseño responsive e inteligente de «Nuevos ingresos» (`CP-17`):**
+      - Distribución adaptativa automática por cantidad y ancho real (`ResizeObserver` + cálculo exacto de desbordamiento): oculto con 0 productos, 1 tarjeta centrada sin flechas ni espacio vacío, 2–3 tarjetas centradas en escritorio/tablet y táctiles en celular, 6+ tarjetas en carrusel horizontal Premium sin límite fijo de 6 (default `24`, máx. `100`, 0 lecturas extra de Firestore).
+      - Tarjetas Premium Minimalista unificadas (etiqueta «Nuevo», botón circular Lucide `heart` sincronizado sin abrir ficha, foto proporcional con lazy loading, título a 2 líneas, precio rosa + «Última unidad», botón cápsula Lucide `shopping-bag` → `shopping-cart` «En el carrito»).
+      - Validado en Chrome headless en 48 escenarios (`320, 375, 390, 768, 1024, 1440 px` × `0, 1, 2, 3, 4, 6, 10, 20` artículos) con 0 errores JS y 0 desbordamientos.
+
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`
 - `tests/favorites-cart-sync.test.cjs`
@@ -63,3 +68,4 @@
 - `tests/unified-gallery-sync.test.cjs`
 - `tests/integral-unification-validation.test.cjs`
 - `tests/photo-isolation-and-autoload.test.cjs`
+- `tests/new-arrivals-adaptive.test.cjs`

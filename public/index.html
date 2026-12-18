@@ -331,18 +331,21 @@
   <!-- VISTA CLIENTE -->
   <main id="clientView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
     <!-- Sección: Nuevos ingresos -->
-    <section id="newArrivalsSection" class="premium-arrivals-section space-y-3 hidden">
-      <div class="flex items-center gap-2">
-        <span class="w-3 h-3 rounded-full bg-brand-500"></span>
-        <h2 class="text-xl font-black tracking-tight text-gray-900">Nuevos ingresos</h2><button type="button" id="homeViewAllNew" class="ml-auto text-sm font-bold text-brand-600">Ver todos →</button>
+    <section id="newArrivalsSection" class="premium-arrivals-section hidden" data-arrivals-count="0" data-arrivals-mode="single" data-arrivals-overflow="false" aria-label="Nuevos ingresos">
+      <div class="cris-arrivals-header">
+        <div class="cris-arrivals-title-group">
+          <span class="cris-arrivals-dot" aria-hidden="true"></span>
+          <h2 class="text-xl font-black tracking-tight text-gray-900">Nuevos ingresos</h2>
+        </div>
+        <button type="button" id="homeViewAllNew" class="cris-arrivals-view-all text-sm font-bold text-brand-600">Ver todos →</button>
       </div>
-      <div class="relative">
-        <div id="newArrivalsTrack" class="new-arrivals-track cris-home-track flex gap-3 overflow-x-auto pb-2 sm:gap-4"></div>
-        <button id="newArrivalsPrevious" type="button" class="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-gray-200 bg-white p-2.5 text-gray-800 shadow-lg hover:bg-gray-50" aria-label="Ver ingresos anteriores">
-          <i class="fa-solid fa-chevron-left"></i>
+      <div class="cris-arrivals-stage relative">
+        <div id="newArrivalsTrack" class="new-arrivals-track cris-home-track flex overflow-x-auto"></div>
+        <button id="newArrivalsPrevious" type="button" class="cris-arrivals-arrow cris-arrivals-arrow-prev" aria-label="Ver ingresos anteriores" hidden>
+          <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-        <button id="newArrivalsNext" type="button" class="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 rounded-full border border-gray-200 bg-white p-2.5 text-gray-800 shadow-lg hover:bg-gray-50" aria-label="Ver ingresos siguientes">
-          <i class="fa-solid fa-chevron-right"></i>
+        <button id="newArrivalsNext" type="button" class="cris-arrivals-arrow cris-arrivals-arrow-next" aria-label="Ver ingresos siguientes" hidden>
+          <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
     </section>

@@ -158,3 +158,14 @@
    - `AC55` (`SANDALIAS 22000`) mantiene 16 fotos válidas de tonos (`01`–`16`) pero su galería general queda vacía al retirar la imagen incorrecta; marcado como `pendingCorrectPhoto: true` sin auto-reasignación y ejecutable por separado (`--products=02326,AC56,02688,01886`).
    - Cada `PATCH` exige `currentDocument.updateTime` tras relectura en vivo y respaldo histórico previo.
    - **Verificación:** `npm run build` OK; `npm test` -> **369 aprobadas, 0 fallidas, 2 omitidas**. `--apply` NO ejecutado.
+
+---
+
+## L. Espacio vacío y flechas innecesarias en «Nuevos ingresos» (CP-17)
+1. **Causa raíz confirmada (`public/home-enhancements.css`, `public/home-enhancements.js`, `public/storefront-app.js`):**
+   - `#newArrivalsTrack` alineaba siempre a la izquierda (`justify-content: flex-start`), dejando un amplio espacio rosado vacío cuando había 1–3 artículos nuevos.
+   - `CrisHome.carousel` mostraba las flechas de navegación sin comprobar si realmente existía contenido desbordado (`scrollWidth > clientWidth`).
+   - El límite por defecto de `arrivalsLimit` era `8` y las tarjetas tenían proporciones angostas con favoritos ovalados y sin icono inicial en el botón del carrito.
+2. **Resolución y verificación (CP-17, rama `develop`):**
+   - Rediseño Premium Minimalista acotado exclusivamente a `#newArrivalsSection` con centrado automático sin desbordamiento, carrusel horizontal suave con flechas Lucide solo cuando hay desbordamiento real (`syncNewArrivalsAdaptiveLayout` + `ResizeObserver`), tarjetas uniformes con favoritos y carrito sincronizados y `arrivalsLimit` ampliado (`24` por defecto, hasta `100`).
+   - `npm run build` OK; `npm test` -> **371 aprobadas, 0 fallidas, 2 omitidas**; Chrome headless 48/48 escenarios (`320–1440 px` × `0–20` productos) aprobados con 0 fallos y 0 errores JS.

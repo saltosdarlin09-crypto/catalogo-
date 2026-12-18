@@ -40,3 +40,7 @@
 - **Portada válida inmutable:** `buildCleanedProductPhotoPatch()` solo modifica `image` cuando la portada actual es la fotografía incorrecta (o está vacía); nunca sustituye una portada válida existente ni reasigna automáticamente fotos de variantes/tonos sin autorización explícita del administrador.
 - **Verificación binaria acotada y verificable:** `scripts/cleanup-incorrect-photo.mjs` compara exclusivamente por URL exacta, ID Google Drive / variaciones, SHA-256 almacenado o SHA-256 binario verificado dentro de límites estrictos (`60` descargas, `5 MB`, concurrencia `4`, `8 s`), clasificando cualquier fallo como `pending_verification`.
 - **Concurrencia optimista en Firestore:** cada actualización por producto comprueba `updateTime` en vivo contra el respaldo y envía `currentDocument.updateTime` en el `PATCH` REST, evitando sobrescribir ediciones realizadas después de la auditoría.
+
+## 9. Distribución adaptativa de «Nuevos ingresos» basada en contenido y ancho real (`CP-17`)
+- `syncNewArrivalsAdaptiveLayout()` mide la suma real de anchos de tarjetas + separación (`gap`) frente a `track.clientWidth`, evitando la asimetría de `scrollWidth` bajo `justify-content: center` en Chromium.
+- Cuando `count <= 1` o el contenido cabe completo (`data-arrivals-overflow="false"`), las tarjetas se centran sin estirar sus dimensiones y las flechas se ocultan; al superar el espacio disponible (`data-arrivals-overflow="true"`), cambia automáticamente a carrusel horizontal táctil con flechas Lucide y `ResizeObserver` único limpiado en `pagehide`.

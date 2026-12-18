@@ -243,3 +243,24 @@
 - **Archivos modificados:** `public/photo-reference-cleanup.js`, `scripts/cleanup-incorrect-photo.mjs`, `tests/photo-isolation-and-autoload.test.cjs`, `auditoria/respaldo-imagen-1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds.json`, `auditoria/REPORTE_IMAGEN_INCORRECTA.md`, `auditoria/CHECKPOINTS.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/INFORME_ERRORES.md`, `auditoria/DECISIONES_TECNICAS.md`.
 - **Verificación ejecutada:** `node --check` OK; `npm run build` (`tailwindcss`) OK; `npm test` (`node --test`) -> **369 aprobadas, 0 fallidas, 2 omitidas** (emulador Firestore).
 - **Despliegue en Firebase / `--apply` en Firestore:** NO ejecutados.
+
+## CP-17 — Rediseño responsive e inteligente de «Nuevos ingresos» (`develop`)
+- **Fecha:** 2026-12-17 23:54 (ECT)
+- **Rama:** `develop` (`main` intacta en `40af7d6`)
+- **SHA inicial:** `7b8357b`
+- **Problema visual anterior:**
+  - `#newArrivalsTrack` usaba `justify-content: flex-start` siempre, dejando 1 sola tarjeta pegada al extremo izquierdo con un gran espacio rosado vacío en escritorio/tablet.
+  - `CrisHome.carousel` mostraba las flechas `#newArrivalsPrevious`/`#newArrivalsNext` incluso cuando solo existía 1, 2 o 3 productos sin desbordamiento horizontal, con iconos FontAwesome en lugar de Lucide.
+  - `.cris-home-card` presentaba proporciones reducidas (`140–190px`, imagen `125px`), botón de favoritos ovalado, sin `line-clamp` en el título y `arrivalsLimit` por defecto en `8`.
+- **Corrección realizada:**
+  - `public/index.html`: cabecera limpia `.cris-arrivals-header` («Nuevos ingresos» + «Ver todos →» conservado), atributos adaptativos (`data-arrivals-count`, `data-arrivals-mode`, `data-arrivals-overflow`) y flechas Lucide `chevron-left`/`chevron-right` ocultas por defecto.
+  - `public/home-enhancements.css`: estilo Premium Minimalista acotado exclusivamente a `#newArrivalsSection` (sin tocar encabezado, banners, categorías, ofertas, catálogo ni footer): 1 producto centrado sin estirarse; 2–3 productos centrados cuando caben y con carrusel táctil en pantallas angostas; 6+ productos en carrusel horizontal suave con alturas uniformes, etiqueta «Nuevo», botón circular Lucide `heart`, nombre a 2 líneas con altura reservada, precio rosa corporativo + «Última unidad» y botón cápsula Lucide `shopping-bag` → `shopping-cart` («En el carrito»).
+  - `public/storefront-app.js`: `homeCard()` actualizado con contenedor `.cris-home-card-media` (`width/height=640`, lazy loading a partir de la 5.ª tarjeta), `stopPropagation()` en favoritos y carrito, `.cris-home-card-footer` alineado al fondo; `syncNewArrivalsAdaptiveLayout()` + `ResizeObserver` único (con limpieza en `pagehide` y fallback `resize`) calculando desbordamiento real por ancho de tarjetas + separación para centrar u ocultar flechas automáticamente.
+  - `public/home-enhancements.js`: ampliado `arrivalsLimit` por defecto de `8` a `24` (máx. `100`) para incorporar nuevos artículos progresivamente sin tope fijo de 6.
+- **Archivos modificados/creados:** `public/index.html`, `public/home-enhancements.css`, `public/home-enhancements.js`, `public/storefront-app.js`, `public/tailwind.css`, `tests/new-arrivals-adaptive.test.cjs` (nuevo), `auditoria/CHECKPOINTS.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/INFORME_ERRORES.md`, `auditoria/DECISIONES_TECNICAS.md`.
+- **Validación ejecutada:**
+  - `node --check` en `public/home-enhancements.js` y `public/storefront-app.js`: OK.
+  - `npm run build` (`tailwindcss`): OK.
+  - `npm test` (`node --test`): **371 aprobadas, 0 fallidas, 2 omitidas** (emulador Firestore).
+  - **Chrome headless real (48/48 escenarios aprobados, 0 fallos, 0 errores JS):** viewports `320, 375, 390, 768, 1024, 1440 px` × `0, 1, 2, 3, 4, 6, 10, 20` productos nuevos + capturas verificadas de 1, 3 y 6 productos en `1440px` y `390px` + sincronización interactiva comprobada de favoritos (corazón relleno sincronizado con catálogo sin abrir ficha) y carrito (1er clic → «En el carrito», 2.º clic → abre carrito sin duplicar unidades).
+- **Despliegue en Firebase:** NO ejecutado.
