@@ -144,3 +144,17 @@
 5. **Reconstrucción completa del catálogo y botón `#crisCatalogMore` (`public/index.html`, `public/storefront-app.js`):**
    - **Resolución:** eliminado `#crisCatalogMore` y reemplazado por `#crisCatalogSentinel` + `IntersectionObserver` (`rootMargin: 420px`) + fallback pasivo por scroll sin botones, agregando lotes incrementales de 24 con `DocumentFragment` sin reconstruir nodos previos ni generar lecturas extra en Firestore.
    - **Verificación:** `npm run build` OK; `npm test` -> **366 aprobadas, 0 fallidas, 2 omitidas**.
+
+---
+
+## K. Corrección complementaria CP-16: conservación de portadas, SHA-256 binario y precondiciones de concurrencia
+1. **Reemplazo innecesario de portada válida en `buildCleanedProductPhotoPatch()` (`public/photo-reference-cleanup.js`):**
+   - Antes asignaba `nextCover = cleanedImages[0]` incluso si `product.image` ya era una fotografía válida.
+   - **Resolución:** si `product.image` es válida y no coincide con la fotografía incorrecta, se conserva exactamente igual (no se incluye `image` en el parche) y se mantiene intacto el orden de `images`.
+2. **Detección ampliada verificable por SHA-256 binario (`scripts/cleanup-incorrect-photo.mjs`):**
+   - Añadida verificación binaria acotada (`MAX_BINARY_DOWNLOADS=60`, `MAX_BINARY_BYTES=5MB`, concurrencia `4`, timeout `8s`) sobre URLs preseleccionadas (externas a Cloudinary, compartidas y de artículos afectados), registrando inaccesibles como `pending_verification` y nunca decidiendo por nombre de archivo.
+   - Resultado real en 870 productos: `38/38` candidatas comprobadas, `1` coincidencia (la imagen Google Drive), `37` distintas, `0` pendientes.
+3. **Protección especial de `AC55` y seguridad ante concurrencia:**
+   - `AC55` (`SANDALIAS 22000`) mantiene 16 fotos válidas de tonos (`01`–`16`) pero su galería general queda vacía al retirar la imagen incorrecta; marcado como `pendingCorrectPhoto: true` sin auto-reasignación y ejecutable por separado (`--products=02326,AC56,02688,01886`).
+   - Cada `PATCH` exige `currentDocument.updateTime` tras relectura en vivo y respaldo histórico previo.
+   - **Verificación:** `npm run build` OK; `npm test` -> **369 aprobadas, 0 fallidas, 2 omitidas**. `--apply` NO ejecutado.

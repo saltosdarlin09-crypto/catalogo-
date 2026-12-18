@@ -228,3 +228,18 @@
 - **Verificación ejecutada:** `node --check` en los 8 archivos JS modificados/creados OK; `npm run build` (`tailwindcss`) OK; `npm test` (`node --test`) -> **366 aprobadas, 0 fallidas, 2 omitidas** (emulador Firestore).
 - **Despliegue en Firebase:** NO ejecutado.
 - **Limpieza irreversible en Firestore:** NO ejecutada (respaldo y reporte listos esperando confirmación explícita del administrador).
+
+## CP-16 — Perfeccionamiento de conservación de portadas, detección SHA-256 binaria acotada y seguridad de limpieza (`develop`)
+- **Fecha:** 2026-12-17 23:45 (ECT)
+- **Rama:** `develop` (`main` intacta en `40af7d6`)
+- **SHA inicial:** `39ccc43` (`39ccc4382f1424886dd783bfe03b9c26ddf7cc3e`)
+- **Errores corregidos:**
+  1. `public/photo-reference-cleanup.js` (`buildCleanedProductPhotoPatch`): antes seleccionaba `cleanedImages[0]` como portada incluso cuando la portada actual `product.image` era válida. Ahora conserva intacta la portada válida existente (Caso A), solo promueve la primera foto general válida cuando la portada actual es la incorrecta (Caso B) y limpia únicamente referencias malas en campos heredados sin tocar datos válidos (Caso C).
+  2. Protección especial para `AC55` (`SANDALIAS 22000`): reauditado en tiempo real; su galería general solo tiene la foto incorrecta, pero posee **16 fotos válidas de tonos (`01`–`16`)**. Marcado como `pendingCorrectPhoto: true` sin auto-reasignar tonos ni bloquear la limpieza individual de `02326`, `AC56`, `02688` y `01886`.
+- **Mejoras de seguridad y detección:**
+  - `public/photo-reference-cleanup.js`: soporte de `targetMatchedUrls` (coincidencias verificadas por SHA-256 binario), preservación de portadas de variantes válidas, `collectProductPhotoUrls()`, idempotencia garantizada (`changed: false` en segunda ejecución) y cero alteraciones en precios, stock, nombres, códigos o tallas.
+  - `scripts/cleanup-incorrect-photo.mjs`: verificación binaria SHA-256 acotada (`MAX_BINARY_DOWNLOADS = 60`, `MAX_BINARY_BYTES = 5 MB`, concurrencia `4`, timeout `8000 ms`, clasificación explícita `pending_verification`), respaldo histórico con sello temporal previo a `--apply`, detección de modificaciones concurrentes + precondición `currentDocument.updateTime` en cada `PATCH`, ejecución selectiva `--product=` / `--products=` / `--exclude-pending-photo`, sin borrados en Cloudinary, sin tocar `catalogConfig`/`configuracion` ni registrar tokens.
+  - Reauditoría solo lectura ejecutada: **870 productos escaneados**, `38/38` URLs candidatas comprobadas por SHA-256 binario (**1 coincidencia**, **37 distintas**, **0 pendientes de verificación**), los mismos **5 productos afectados** (`02326`, `AC55`, `AC56`, `02688`, `01886`) y **0 en logotipos/configuración**.
+- **Archivos modificados:** `public/photo-reference-cleanup.js`, `scripts/cleanup-incorrect-photo.mjs`, `tests/photo-isolation-and-autoload.test.cjs`, `auditoria/respaldo-imagen-1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds.json`, `auditoria/REPORTE_IMAGEN_INCORRECTA.md`, `auditoria/CHECKPOINTS.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/INFORME_ERRORES.md`, `auditoria/DECISIONES_TECNICAS.md`.
+- **Verificación ejecutada:** `node --check` OK; `npm run build` (`tailwindcss`) OK; `npm test` (`node --test`) -> **369 aprobadas, 0 fallidas, 2 omitidas** (emulador Firestore).
+- **Despliegue en Firebase / `--apply` en Firestore:** NO ejecutados.

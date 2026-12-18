@@ -1,29 +1,45 @@
 #!/usr/bin/env node
 /**
- * Herramienta controlada para auditar, respaldar y (solo con confirmación explícita)
- * retirar referencias de la fotografía incorrecta de Google Drive en Firestore.
+ * Herramienta controlada para auditar, verificar por SHA-256 binario acotado,
+ * respaldar y (solo con confirmación explícita) retirar referencias de la
+ * fotografía incorrecta de Google Drive en Firestore.
  *
- * Uso seguro (solo lectura + respaldo JSON + reporte):
+ * Modo simulación / solo lectura (por defecto, cero escrituras):
  *   node scripts/cleanup-incorrect-photo.mjs
  *
- * Aplicación controlada (requiere token admin de Firebase + confirmación explícita):
- *   FIREBASE_AUTH_TOKEN="<idToken>" node scripts/cleanup-incorrect-photo.mjs --apply --confirm=ELIMINAR_REFERENCIAS_1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds
+ * Limpieza individual o selectiva (requiere token admin y confirmación explícita):
+ *   FIREBASE_AUTH_TOKEN="<idToken>" node scripts/cleanup-incorrect-photo.mjs \
+ *     --apply --products=02326,AC56,02688,01886 \
+ *     --confirm=ELIMINAR_REFERENCIAS_1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds
  *
- * Nunca modifica catalogConfig, configuracion, logotipos oficiales, encabezado ni footer.
+ * Reglas de seguridad:
+ * - Nunca elimina físicamente archivos en Cloudinary.
+ * - Nunca modifica catalogConfig, configuracion, logotipos oficiales, encabezado ni footer.
+ * - Nunca almacena ni imprime tokens administrativos.
+ * - Exige precondición de versión (currentDocument.updateTime) en cada PATCH de Firestore.
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
   INCORRECT_PHOTO_DRIVE_ID,
   INCORRECT_PHOTO_SHA256,
   INCORRECT_PHOTO_URL,
-  buildCleanedProductPhotoPatch
+  auditProductPhotoMatches,
+  buildCleanedProductPhotoPatch,
+  collectProductPhotoUrls
 } from '../public/photo-reference-cleanup.js';
 
 const PROJECT_ID = 'cris-cosmeticos-accesorios';
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 const CONFIRM_TOKEN = `ELIMINAR_REFERENCIAS_${INCORRECT_PHOTO_DRIVE_ID}`;
+
+// Límites estrictos para la verificación binaria SHA-256 (sin descargar todo el catálogo indiscriminadamente).
+const MAX_BINARY_DOWNLOADS = 60;
+const MAX_BINARY_BYTES = 5 * 1024 * 1024;
+const BINARY_CONCURRENCY = 4;
+const DOWNLOAD_TIMEOUT_MS = 8000;
 
 function decodeFirestoreValue(value) {
   if (!value || typeof value !== 'object') return value;
@@ -62,6 +78,17 @@ function encodeFirestoreValue(value) {
   return { stringValue: String(value) };
 }
 
+function decodeDocument(doc) {
+  const id = doc.name.split('/').pop();
+  const data = {};
+  for (const [key, val] of Object.entries(doc.fields || {})) data[key] = decodeFirestoreValue(val);
+  return {
+    id,
+    updateTime: doc.updateTime || '',
+    data: { id, ...data }
+  };
+}
+
 async function fetchAllProducts() {
   const docs = [];
   let pageToken = '';
@@ -71,10 +98,7 @@ async function fetchAllProducts() {
     if (!res.ok) throw new Error(`Error al leer Firestore products: HTTP ${res.status}`);
     const payload = await res.json();
     for (const doc of payload.documents || []) {
-      const id = doc.name.split('/').pop();
-      const data = {};
-      for (const [key, val] of Object.entries(doc.fields || {})) data[key] = decodeFirestoreValue(val);
-      docs.push({ id, ...data });
+      docs.push(decodeDocument(doc));
     }
     if (!payload.nextPageToken) break;
     pageToken = payload.nextPageToken;
@@ -82,10 +106,124 @@ async function fetchAllProducts() {
   return docs;
 }
 
-async function applyPatchToProduct(productId, patch, authToken) {
+async function fetchSingleProduct(productId) {
+  const url = `${FIRESTORE_BASE}/products/${encodeURIComponent(productId)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`No se pudo releer el producto ${productId}: HTTP ${res.status}`);
+  return decodeDocument(await res.json());
+}
+
+async function runWithConcurrency(items, limit, worker) {
+  let cursor = 0;
+  const slots = Math.min(Math.max(1, limit), items.length);
+  await Promise.all(Array.from({ length: slots }, async () => {
+    while (cursor < items.length) {
+      const idx = cursor++;
+      await worker(items[idx], idx);
+    }
+  }));
+}
+
+async function verifySingleBinaryUrl(url, targetSha256) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), DOWNLOAD_TIMEOUT_MS);
+  try {
+    // No se envían credenciales ni encabezados privados a hosts externos.
+    const res = await fetch(url, { method: 'GET', redirect: 'follow', signal: controller.signal });
+    if (!res.ok) {
+      return { url, status: 'pending_verification', reason: `HTTP ${res.status}` };
+    }
+    const contentLength = Number(res.headers.get('content-length') || 0);
+    if (contentLength > MAX_BINARY_BYTES) {
+      return { url, status: 'pending_verification', reason: `Tamaño superior al límite (${contentLength} bytes)` };
+    }
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > MAX_BINARY_BYTES) {
+      return { url, status: 'pending_verification', reason: `Descarga superior al límite (${buf.length} bytes)` };
+    }
+    const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
+    return {
+      url,
+      status: sha256 === targetSha256 ? 'matched_sha256' : 'verified_different',
+      sha256,
+      bytes: buf.length
+    };
+  } catch (error) {
+    const reason = error?.name === 'AbortError' ? `Tiempo agotado (${DOWNLOAD_TIMEOUT_MS}ms)` : String(error?.message || 'Error de red');
+    return { url, status: 'pending_verification', reason };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Preselecciona URLs candidatas para verificación binaria SHA-256:
+ * - Todas las URLs fuera de res.cloudinary.com.
+ * - Todas las URLs compartidas por más de un producto.
+ * - Todas las URLs presentes en productos que ya presentan una coincidencia inicial.
+ */
+async function verifyPreselectedBinaryCandidates(productDocs, baseCriteria) {
+  const urlOwners = new Map();
+  const candidateUrls = new Set();
+  const initiallyAffectedIds = new Set();
+
+  for (const doc of productDocs) {
+    const initialMatches = auditProductPhotoMatches(doc.data, baseCriteria);
+    if (initialMatches.length) initiallyAffectedIds.add(doc.id);
+    for (const { url } of collectProductPhotoUrls(doc.data)) {
+      if (!urlOwners.has(url)) urlOwners.set(url, new Set());
+      urlOwners.get(url).add(doc.id);
+      if (!url.includes('res.cloudinary.com')) candidateUrls.add(url);
+    }
+  }
+  for (const [url, owners] of urlOwners) {
+    if (owners.size > 1) candidateUrls.add(url);
+  }
+  for (const doc of productDocs) {
+    if (!initiallyAffectedIds.has(doc.id)) continue;
+    for (const { url } of collectProductPhotoUrls(doc.data)) {
+      candidateUrls.add(url);
+    }
+  }
+
+  const allCandidates = [...candidateUrls];
+  const toVerify = allCandidates.slice(0, MAX_BINARY_DOWNLOADS);
+  const overflow = allCandidates.slice(MAX_BINARY_DOWNLOADS);
+
+  const matchedUrls = new Set();
+  const verifiedDifferent = [];
+  const pendingVerification = overflow.map(url => ({
+    url,
+    status: 'pending_verification',
+    reason: `Límite de descargas alcanzado (${MAX_BINARY_DOWNLOADS})`
+  }));
+
+  await runWithConcurrency(toVerify, BINARY_CONCURRENCY, async url => {
+    const result = await verifySingleBinaryUrl(url, baseCriteria.targetSha256);
+    if (result.status === 'matched_sha256') matchedUrls.add(url);
+    else if (result.status === 'verified_different') verifiedDifferent.push(result);
+    else pendingVerification.push(result);
+  });
+
+  return {
+    totalCandidates: allCandidates.length,
+    checkedCount: toVerify.length,
+    matchedUrls,
+    verifiedDifferentCount: verifiedDifferent.length,
+    pendingVerification
+  };
+}
+
+async function applyPatchWithPrecondition(productId, expectedUpdateTime, patch, authToken) {
+  if (!expectedUpdateTime) {
+    throw new Error(`Falta precondición updateTime para el producto ${productId}.`);
+  }
   const fieldPaths = Object.keys(patch);
-  const maskQuery = fieldPaths.map(field => `updateMask.fieldPaths=${encodeURIComponent(field)}`).join('&');
-  const url = `${FIRESTORE_BASE}/products/${encodeURIComponent(productId)}?${maskQuery}`;
+  const params = new URLSearchParams();
+  for (const field of fieldPaths) params.append('updateMask.fieldPaths', field);
+  params.set('currentDocument.updateTime', expectedUpdateTime);
+
+  const url = `${FIRESTORE_BASE}/products/${encodeURIComponent(productId)}?${params.toString()}`;
   const fields = {};
   for (const [key, val] of Object.entries(patch)) fields[key] = encodeFirestoreValue(val);
   const res = await fetch(url, {
@@ -98,59 +236,105 @@ async function applyPatchToProduct(productId, patch, authToken) {
   });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
-    throw new Error(`PATCH falló en producto ${productId}: HTTP ${res.status} ${text}`);
+    throw new Error(`PATCH rechazado en producto ${productId}: HTTP ${res.status} ${text.slice(0, 200)}`);
   }
+}
+
+function parseSelectedProducts(args) {
+  const single = args.find(arg => arg.startsWith('--product='))?.slice('--product='.length) || '';
+  const multi = args.find(arg => arg.startsWith('--products='))?.slice('--products='.length) || '';
+  const raw = [single, multi].filter(Boolean).join(',');
+  if (!raw.trim()) return null;
+  return new Set(raw.split(',').map(v => v.trim().toUpperCase()).filter(Boolean));
 }
 
 async function main() {
   const args = process.argv.slice(2);
   const apply = args.includes('--apply');
+  const skipBinary = args.includes('--skip-binary');
+  const excludePendingPhoto = args.includes('--exclude-pending-photo');
   const confirmArg = args.find(arg => arg.startsWith('--confirm='))?.slice('--confirm='.length) || '';
-  const backupPath = path.resolve(process.cwd(), `auditoria/respaldo-imagen-${INCORRECT_PHOTO_DRIVE_ID}.json`);
+  const selectedFilter = parseSelectedProducts(args);
 
-  const products = await fetchAllProducts();
-  const criteria = {
+  const productDocs = await fetchAllProducts();
+  const baseCriteria = {
     targetUrl: INCORRECT_PHOTO_URL,
     targetDriveId: INCORRECT_PHOTO_DRIVE_ID,
     targetSha256: INCORRECT_PHOTO_SHA256
   };
 
+  const binaryReport = skipBinary
+    ? { totalCandidates: 0, checkedCount: 0, matchedUrls: new Set(), verifiedDifferentCount: 0, pendingVerification: [] }
+    : await verifyPreselectedBinaryCandidates(productDocs, baseCriteria);
+
+  const criteria = {
+    ...baseCriteria,
+    targetMatchedUrls: [...binaryReport.matchedUrls]
+  };
+
   const affected = [];
-  for (const product of products) {
-    const result = buildCleanedProductPhotoPatch(product, criteria);
+  for (const doc of productDocs) {
+    const result = buildCleanedProductPhotoPatch(doc.data, criteria);
     if (result.changed) {
-      affected.push({ product, result });
+      affected.push({ doc, result });
     }
   }
 
-  fs.mkdirSync(path.dirname(backupPath), { recursive: true });
+  const timestampTag = new Date().toISOString().replace(/[:.]/g, '-');
+  const latestBackupPath = path.resolve(process.cwd(), `auditoria/respaldo-imagen-${INCORRECT_PHOTO_DRIVE_ID}.json`);
+  const timestampedBackupPath = path.resolve(process.cwd(), `auditoria/respaldo-imagen-${INCORRECT_PHOTO_DRIVE_ID}-${timestampTag}.json`);
+  fs.mkdirSync(path.dirname(latestBackupPath), { recursive: true });
+
   const backupPayload = {
     generatedAt: new Date().toISOString(),
     projectId: PROJECT_ID,
+    mode: apply ? 'apply' : 'dry-run',
     criteria,
-    totalProductsScanned: products.length,
+    totalProductsScanned: productDocs.length,
+    binaryVerification: {
+      totalCandidates: binaryReport.totalCandidates,
+      checkedCount: binaryReport.checkedCount,
+      matchedByBinarySha256: [...binaryReport.matchedUrls],
+      verifiedDifferentCount: binaryReport.verifiedDifferentCount,
+      pendingVerification: binaryReport.pendingVerification
+    },
     affectedCount: affected.length,
-    records: affected.map(({ product, result }) => ({
-      id: product.id,
+    records: affected.map(({ doc, result }) => ({
+      id: doc.id,
+      updateTime: doc.updateTime,
       code: result.summary.code,
       name: result.summary.name,
+      coverPreserved: result.summary.coverPreserved,
+      coverChanged: result.summary.coverChanged,
+      pendingCorrectPhoto: result.summary.pendingCorrectPhoto,
+      validVariantPhotoCount: result.summary.validVariantPhotoCount,
       matches: result.matches,
       proposedPatch: result.patch,
-      originalRecord: product
+      originalRecord: doc.data
     }))
   };
-  fs.writeFileSync(backupPath, JSON.stringify(backupPayload, null, 2), 'utf8');
 
-  console.log(`Productos escaneados: ${products.length}`);
+  fs.writeFileSync(latestBackupPath, JSON.stringify(backupPayload, null, 2), 'utf8');
+  if (apply) {
+    fs.writeFileSync(timestampedBackupPath, JSON.stringify(backupPayload, null, 2), 'utf8');
+  }
+
+  console.log(`Productos escaneados: ${productDocs.length}`);
+  console.log(`Verificación binaria SHA-256: ${binaryReport.checkedCount}/${binaryReport.totalCandidates} candidatas comprobadas · ${binaryReport.matchedUrls.size} coincidencia(s) · ${binaryReport.pendingVerification.length} pendiente(s) de verificación`);
   console.log(`Productos afectados: ${affected.length}`);
-  console.log(`Respaldo guardado en: ${backupPath}`);
-  for (const { result } of affected) {
-    console.log(`- [${result.summary.code}] ${result.summary.name} (${result.summary.id}): ${result.summary.removedReferences} ref(s) -> nueva portada: ${result.summary.nextCover || '(sin foto)'}`);
+  console.log(`Respaldo guardado en: ${latestBackupPath}`);
+  for (const { doc, result } of affected) {
+    const s = result.summary;
+    const statusFlags = [
+      s.coverPreserved ? 'portada conservada' : (s.pendingCorrectPhoto ? 'PENDIENTE DE FOTOGRAFÍA CORRECTA' : 'nueva portada promovida'),
+      s.validVariantPhotoCount > 0 ? `${s.validVariantPhotoCount} fotos válidas de tonos (sin reasignación automática)` : ''
+    ].filter(Boolean).join(' · ');
+    console.log(`- [${s.code}] ${s.name} (${doc.id} · v=${doc.updateTime}): ${s.removedReferences} ref(s) -> ${statusFlags} · portada: ${s.nextCover || '(sin foto)'}`);
   }
 
   if (!apply) {
-    console.log('\nModo simulación (sin cambios en Firestore). Para aplicar tras revisar el respaldo:');
-    console.log(`  FIREBASE_AUTH_TOKEN="<token>" node scripts/cleanup-incorrect-photo.mjs --apply --confirm=${CONFIRM_TOKEN}`);
+    console.log('\nModo simulación (0 escrituras en Firestore). Para aplicar de forma selectiva tras confirmar:');
+    console.log(`  FIREBASE_AUTH_TOKEN="<token>" node scripts/cleanup-incorrect-photo.mjs --apply --products=02326,AC56,02688,01886 --confirm=${CONFIRM_TOKEN}`);
     return;
   }
 
@@ -162,14 +346,52 @@ async function main() {
     throw new Error('Falta FIREBASE_AUTH_TOKEN (token ID de administrador autenticado en Firebase).');
   }
 
-  for (const { product, result } of affected) {
-    await applyPatchToProduct(product.id, { ...result.patch, updatedAt: new Date().toISOString() }, authToken);
-    console.log(`OK actualizado: ${result.summary.code} (${product.id})`);
+  const execution = { updated: [], skipped: [], failed: [] };
+  for (const { doc, result } of affected) {
+    const codeUpper = String(result.summary.code || '').toUpperCase();
+    const idUpper = String(doc.id || '').toUpperCase();
+    if (selectedFilter && !selectedFilter.has(codeUpper) && !selectedFilter.has(idUpper)) {
+      execution.skipped.push({ id: doc.id, code: result.summary.code, reason: 'no_seleccionado_en_filtro' });
+      continue;
+    }
+    if (excludePendingPhoto && result.summary.pendingCorrectPhoto) {
+      execution.skipped.push({ id: doc.id, code: result.summary.code, reason: 'pendiente_de_fotografia_correcta' });
+      continue;
+    }
+    try {
+      // Comprobar modificaciones concurrentes antes de escribir.
+      const liveDoc = await fetchSingleProduct(doc.id);
+      if (liveDoc.updateTime !== doc.updateTime) {
+        execution.skipped.push({
+          id: doc.id,
+          code: result.summary.code,
+          reason: `modificacion_concurrente (esperado=${doc.updateTime}, actual=${liveDoc.updateTime})`
+        });
+        continue;
+      }
+      const rechecked = buildCleanedProductPhotoPatch(liveDoc.data, criteria);
+      if (!rechecked.changed || !rechecked.patch) {
+        execution.skipped.push({ id: doc.id, code: result.summary.code, reason: 'ya_limpio_idempotente' });
+        continue;
+      }
+      await applyPatchWithPrecondition(
+        doc.id,
+        liveDoc.updateTime,
+        { ...rechecked.patch, updatedAt: new Date().toISOString() },
+        authToken
+      );
+      execution.updated.push({ id: doc.id, code: result.summary.code, removedReferences: rechecked.matches.length });
+    } catch (error) {
+      execution.failed.push({ id: doc.id, code: result.summary.code, error: String(error?.message || 'Error desconocido') });
+    }
   }
-  console.log(`Limpieza completada en ${affected.length} productos. Respaldo intacto en ${backupPath}.`);
+
+  console.log(`\nResumen controlado: ${execution.updated.length} actualizado(s), ${execution.skipped.length} omitido(s), ${execution.failed.length} fallido(s).`);
+  console.log(`Respaldo histórico inmutable: ${timestampedBackupPath}`);
+  if (execution.failed.length) process.exitCode = 1;
 }
 
 main().catch(err => {
-  console.error(err.message || err);
+  console.error(err?.message || err);
   process.exit(1);
 });

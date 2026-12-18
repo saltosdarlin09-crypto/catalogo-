@@ -1,46 +1,62 @@
 # REPORTE DE AUDITORÍA — FOTOGRAFÍA INCORRECTA (`1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds`)
 
-- **Fecha de auditoría (solo lectura):** 2026-12-17
+- **Última reauditoría (solo lectura):** 2026-12-17 (CP-16)
 - **Proyecto Firestore:** `cris-cosmeticos-accesorios`
 - **Enlace objetivo:** `https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds`
 - **Identificador Google Drive:** `1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds`
 - **SHA-256 verificado del archivo (HTTP 200, `image/jpeg`, 48 697 bytes):** `54dd1d072e5ce94d7dd0a07dd2acdc97e3bd9675c9403c4e39447985a0e1ec39`
-- **Respaldo completo previo a cambios:** `auditoria/respaldo-imagen-1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds.json`
-- **Estado en producción:** **SIN MODIFICACIONES EJECUTADAS** (pendiente de confirmación explícita del administrador).
+- **Respaldo completo previo a cambios (con `updateTime` de versión):** `auditoria/respaldo-imagen-1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds.json`
+- **Estado en producción:** **SIN MODIFICACIONES EJECUTADAS** (`--apply` no ejecutado; pendiente de confirmación explícita del administrador).
 
-## Resumen del escaneo
+## Resumen del escaneo y verificación binaria SHA-256
 
 - **Productos escaneados en `products`:** 870
-- **Productos afectados:** 5
-- **Coincidencias por variaciones de enlace Google Drive o SHA-256 en `imageAssets`:** 11 referencias en 5 productos
-- **Coincidencias en `catalogConfig` / `configuracion` (logotipos oficiales, encabezado, pie de página, marcas):** **0** (intactos)
+- **Verificación binaria SHA-256 acotada:** `38 / 38` URLs candidatas comprobadas (todas las externas a Cloudinary, compartidas y todas las de los productos con coincidencia):
+  - **1 coincidencia binaria exacta** (el enlace objetivo de Google Drive).
+  - **37 verificadas como distintas** (todas las fotos en Cloudinary de los 5 productos y sus variantes tienen contenido distinto).
+  - **0 pendientes de verificación** (sin errores HTTP, CORS ni límites excedidos).
+- **Coincidencias en `catalogConfig` / `configuracion` (logotipos oficiales, encabezado, pie de página, marcas):** **0** (100 % intactos).
+- **Productos afectados:** **5** (exactamente los mismos tras reauditoría fresca).
 
-## Lista de productos afectados
+## Lista de productos afectados y estado de portada
 
-| Código | Producto | ID Firestore | Familia | Referencias encontradas | Fotos válidas restantes | Portada resultante tras limpieza |
-|---|---|---|---|---|---|---|
-| `02326` | LABIAL LOCKED MATTE ITALIA DELUXE | `0obK670mv04kCOG8k64j` | Cosméticos | `images[6]`, `imageAssets[6].url` | 6 | Se conserva portada actual (`02326.webp`) |
-| `AC55` | SANDALIAS 22000 | `7c2JBfbPUb5GJnlb4Iyd` | Accesorios | `image`, `images[0]`, `imageAssets[0].url` | 0 | Sin foto (`image: ""`, `images: []`) |
-| `AC56` | SANDALIAS 22200 | `7qjoUMD2wguRVeJEEV1s` | Accesorios | `images[1]`, `imageAssets[1].url` | 1 | Se conserva portada actual (`Gemini_Generated_Image_plhg80plhg80plhg.jpg`) |
-| `02688` | ANILLO RECIPIENTE PARA GOMA | `Uw4eSWr3f4uLKXZDD1Sd` | Accesorios | `images[3]`, `imageAssets[3].url` | 3 | Se conserva portada actual (`02608.jpg`) |
-| `01886` | ACEITE CABELLO FLOWER SECRET | `j2CfEwDwh3DZvWp4jLXo` | Cosméticos | `images[1]`, `imageAssets[1].url` | 1 | Se conserva portada actual (`combo_flower.webp`) |
+| Código | Producto | ID Firestore | `updateTime` auditado | Referencias encontradas | Estado de portada | Fotos válidas de tonos | Acción recomendada |
+|---|---|---|---|---|---|---|---|
+| `02326` | LABIAL LOCKED MATTE ITALIA DELUXE | `0obK670mv04kCOG8k64j` | `2026-12-18T04:32:27.364249Z` | `images[6]`, `imageAssets[6].url` | **Portada válida conservada intacta** (`02326.webp`) | 8 tonos válidos (intactos) | Limpiar de forma independiente |
+| `AC55` | SANDALIAS 22000 | `7c2JBfbPUb5GJnlb4Iyd` | `2026-12-18T04:32:28.528730Z` | `image`, `images[0]`, `imageAssets[0].url` | **PENDIENTE DE FOTOGRAFÍA CORRECTA** (quedaría `image: ""`, `images: []`) | **16 tonos válidos (`01`–`16`) en Cloudinary** (NO reasignados automáticamente como portada) | Subir portada válida o autorizar explícitamente cuál tono usar antes de limpiar |
+| `AC56` | SANDALIAS 22200 | `7qjoUMD2wguRVeJEEV1s` | `2026-12-18T04:32:28.528730Z` | `images[1]`, `imageAssets[1].url` | **Portada válida conservada intacta** | 0 | Limpiar de forma independiente |
+| `02688` | ANILLO RECIPIENTE PARA GOMA | `Uw4eSWr3f4uLKXZDD1Sd` | `2026-12-18T04:32:27.364249Z` | `images[3]`, `imageAssets[3].url` | **Portada válida conservada intacta** (`02608.jpg`) | 0 | Limpiar de forma independiente |
+| `01886` | ACEITE CABELLO FLOWER SECRET | `j2CfEwDwh3DZvWp4jLXo` | `2026-12-18T04:32:27.364249Z` | `images[1]`, `imageAssets[1].url` | **Portada válida conservada intacta** (`combo_flower.webp`) | 2 tonos válidos (intactos) | Limpiar de forma independiente |
 
-## Garantías del procedimiento controlado
+## Protección especial para `AC55` (SANDALIAS 22000)
 
-1. Todas las demás fotografías válidas de los 5 productos permanecen intactas.
-2. En `AC55` (donde la fotografía incorrecta es la portada y única foto), el parche deja `image: ""`, `images: []`, `imageAssets: []`.
-3. `public/photo-reference-cleanup.js` limpia además cualquier campo heredado (`imageUrl`, `imageURL`, `photos`, `gallery`, `fotos`, `imagen`, `imagenes`, `imageSources`) y variantes (`image`, `images`, `imageAssets`, `swatchImage`, `swatchImageReference`, `swatchImageHistory`) si aparecieran en futuros registros.
-4. En `public/product-image-editor.js` + `public/admin-app.js`, las fotos retiradas explícitamente por el administrador ya no se vuelven a reinyectar desde `previousImageUrls` ni campos antiguos al editar y guardar el producto.
-5. No toca `catalogConfig`, `configuracion`, logotipo oficial, encabezado ni pie de página.
+- Su galería general (`image`, `images[0]`) contiene únicamente la fotografía incorrecta.
+- Posee **16 fotografías válidas de tonos (`01` a `16`)** correctamente asociadas a sus variantes en `catalog/variant-products/*.jpg`.
+- Por seguridad:
+  - No se le asigna fotografía de otro producto ni el logotipo de CRIS.
+  - No se reasigna automáticamente ninguna foto de tono como portada sin autorización explícita del administrador.
+  - Queda marcado como **`pendingCorrectPhoto: true`** para limpiarse de forma separada (o tras subirle su portada correcta), sin bloquear la limpieza inmediata de los otros 4 artículos.
 
-## Ejecución controlada (solo tras confirmación explícita del administrador)
+## Garantías de seguridad del procedimiento (`scripts/cleanup-incorrect-photo.mjs`)
 
-1. Verificar el respaldo en `auditoria/respaldo-imagen-1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds.json`.
-2. Ejecutar primero simulación:
+1. **Modo simulación por defecto:** cero escrituras en Firestore.
+2. **Respaldo histórico nuevo antes de cada `--apply`:** archivo con sello temporal más el respaldo más reciente.
+3. **Precondición de versión (`currentDocument.updateTime`) + detección de modificaciones concurrentes:** releer el documento antes de escribir y omitir cualquier artículo modificado tras el respaldo.
+4. **Ejecución por producto individual o lista selectiva:** `--product=<código>` / `--products=02326,AC56,02688,01886` / `--exclude-pending-photo`.
+5. **Idempotente:** una segunda ejecución no vuelve a modificar productos ya limpios.
+6. **Sin borrados físicos en Cloudinary, sin tocar `catalogConfig`/`configuracion`/logotipos y sin registrar tokens en archivos ni consola.**
+
+## Comandos controlados (solo tras confirmación explícita del administrador)
+
+1. Simulación y respaldo actualizado (solo lectura):
    ```bash
    node scripts/cleanup-incorrect-photo.mjs
    ```
-3. Aplicar únicamente con token administrativo autorizado y confirmación explícita:
+2. Primera fase recomendada (4 artículos con portada válida, dejando `AC55` protegido):
    ```bash
-   FIREBASE_AUTH_TOKEN="<idToken>" node scripts/cleanup-incorrect-photo.mjs --apply --confirm=ELIMINAR_REFERENCIAS_1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds
+   FIREBASE_AUTH_TOKEN="<idToken>" node scripts/cleanup-incorrect-photo.mjs --apply --products=02326,AC56,02688,01886 --confirm=ELIMINAR_REFERENCIAS_1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds
+   ```
+3. Limpieza individual de `AC55` (solo después de subir su portada válida o confirmar explícitamente dejarlo sin foto general):
+   ```bash
+   FIREBASE_AUTH_TOKEN="<idToken>" node scripts/cleanup-incorrect-photo.mjs --apply --product=AC55 --confirm=ELIMINAR_REFERENCIAS_1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds
    ```
