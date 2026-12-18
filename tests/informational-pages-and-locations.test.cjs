@@ -9,6 +9,7 @@ const readPub = name => fs.readFileSync(path.join(root, 'public', name), 'utf8')
 const LOCAL_1_MAPS = 'https://maps.app.goo.gl/rEkGrsqE12Lbjcky6';
 const LOCAL_2_MAPS = 'https://maps.app.goo.gl/yWzAgPygqB73odz69';
 const OFFICIAL_ADDRESS = 'Av. 9 de Octubre y Miguel Gamboa, 220150 Francisco de Orellana';
+const OFFICIAL_HOURS = 'Lunes a sábado de 9:00 AM a 8:00 PM';
 
 test('mergeStoreLocations conserva ambos locales oficiales sin duplicar entradas equivalentes de Firestore', async () => {
   const {
@@ -28,8 +29,10 @@ test('mergeStoreLocations conserva ambos locales oficiales sin duplicar entradas
   assert.equal(defaults.length, 2);
   assert.equal(defaults[0].name, 'Cris Cosmetics');
   assert.equal(defaults[0].address, OFFICIAL_ADDRESS);
+  assert.equal(defaults[0].hours, OFFICIAL_HOURS);
   assert.equal(defaults[1].name, 'Cris Accesorios');
   assert.equal(defaults[1].address, OFFICIAL_ADDRESS);
+  assert.equal(defaults[1].hours, OFFICIAL_HOURS);
   assert.equal(defaults[1].maps, LOCAL_2_MAPS);
 
   // Con locales equivalentes en Firestore -> enriquece sin duplicar y respeta un 3er local adicional
@@ -76,6 +79,7 @@ test('locales.html y contacto.html muestran ambos locales con enlaces oficiales 
     assert.ok(html.includes(LOCAL_1_MAPS), `${name} debe incluir el enlace oficial del Local 1`);
     assert.ok(html.includes(LOCAL_2_MAPS), `${name} debe incluir el enlace oficial del Local 2`);
     assert.ok(html.includes(OFFICIAL_ADDRESS), `${name} debe incluir la dirección oficial exacta`);
+    assert.ok(html.includes(OFFICIAL_HOURS), `${name} debe incluir el horario oficial de atención`);
     assert.doesNotMatch(html, /<iframe\b/i, `${name} no debe depender de iframes de Google Maps`);
   }
 

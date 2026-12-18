@@ -30,6 +30,6 @@ Cuando desees enriquecer cada tarjeta desde **Administrador → Diseño de tiend
 
 - [x] **Dirección exacta escrita de Local 1 (Cris Cosmetics):** `Av. 9 de Octubre y Miguel Gamboa, 220150 Francisco de Orellana`.
 - [x] **Dirección exacta escrita de Local 2 (Cris Accesorios):** `Av. 9 de Octubre y Miguel Gamboa, 220150 Francisco de Orellana`.
-- [ ] **Horario de atención** específico de cada local.
+- [x] **Horario de atención oficial de ambos locales:** `Lunes a sábado de 9:00 AM a 8:00 PM`.
 - [ ] **Fotografías propias** de la fachada o interior de cada local (opcional).
 - [ ] **Redes o WhatsApp específicos** por local si difieren del canal general `099 024 4939`.

@@ -1,6 +1,7 @@
 export const STORE_WHATSAPP_PHONE = '0990244939';
 
 export const OFFICIAL_STORE_ADDRESS = 'Av. 9 de Octubre y Miguel Gamboa, 220150 Francisco de Orellana';
+export const OFFICIAL_STORE_HOURS = 'Lunes a sábado de 9:00 AM a 8:00 PM';
 
 export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
   Object.freeze({
@@ -8,7 +9,7 @@ export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
     slotLabel: 'Local 1',
     name: 'Cris Cosmetics',
     address: OFFICIAL_STORE_ADDRESS,
-    hours: '',
+    hours: OFFICIAL_STORE_HOURS,
     maps: 'https://maps.app.goo.gl/rEkGrsqE12Lbjcky6',
     whatsapp: '',
     instagram: '',
@@ -21,7 +22,7 @@ export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
     slotLabel: 'Local 2',
     name: 'Cris Accesorios',
     address: OFFICIAL_STORE_ADDRESS,
-    hours: '',
+    hours: OFFICIAL_STORE_HOURS,
     maps: 'https://maps.app.goo.gl/yWzAgPygqB73odz69',
     whatsapp: '',
     instagram: '',
@@ -37,7 +38,7 @@ const DEFAULT_STORE_CONTACT = {
   phone: '099 024 4939',
   phones: ['099 024 4939'],
   whatsappPhone: STORE_WHATSAPP_PHONE,
-  hours: '',
+  hours: OFFICIAL_STORE_HOURS,
   instagram: 'https://instagram.com/criscosmeticos',
   instagramSecondary: 'https://instagram.com/crisaccesorios',
   tiktok: '',
@@ -234,7 +235,7 @@ export function mergeStoreLocations(configuredLocations = []) {
       slotLabel: official.slotLabel,
       name: cfg.name || official.name,
       address: cfg.address || official.address || '',
-      hours: cfg.hours || '',
+      hours: cfg.hours || official.hours || '',
       maps: cfg.maps || official.maps,
       whatsapp: cfg.whatsapp || '',
       instagram: cfg.instagram || '',
@@ -324,7 +325,7 @@ export function normalizeStoreContactSettings(storefront = {}, tienda = {}) {
     phone: String(rawPhone),
     phones: phones.length ? phones : [String(rawPhone)],
     whatsappPhone: DEFAULT_STORE_CONTACT.whatsappPhone,
-    hours: String(pick(tienda.horarioAtencion, oldContact.horario, tiendaFooter.businessHours, storefrontFooter.businessHours) || ''),
+    hours: String(pick(tienda.horarioAtencion, oldContact.horario, tiendaFooter.businessHours, storefrontFooter.businessHours) || DEFAULT_STORE_CONTACT.hours),
     instagram: primaryInstagramUrl,
     instagramSecondary: secondaryInstagramUrl,
     instagramLabel: primaryInstagramLabel,
