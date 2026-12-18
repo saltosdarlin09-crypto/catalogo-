@@ -760,15 +760,16 @@
         if (!checkbox.checked) return [];
         const rows = [...list.querySelectorAll('.variant-editor-row')];
         return (await Promise.all(rows.map(async row => {
+          const variantName = (row.querySelector('[data-variant-name]')?.value || '').trim();
           const swatchFile = row.querySelector('[data-variant-swatch-file]').files?.[0];
           const galleryItems = row._getGalleryItems?.() || [];
           const images = uniqueImageReferences(await Promise.all(galleryItems.map(async item => {
             if (item.kind === 'saved') return item.reference;
-            if (!item.uploadedUrl) item.uploadedUrl = await uploadFile(item.file, 'variant-products');
+            if (!item.uploadedUrl) item.uploadedUrl = await uploadFile(item.file, 'variant-products', { variantName });
             return item.uploadedUrl;
           })));
           const oldSwatchImage = row.variantOriginal?.swatchImage || '';
-          const swatchImage = swatchFile && uploadFile ? await uploadFile(swatchFile, 'variant-swatches') : oldSwatchImage;
+          const swatchImage = swatchFile && uploadFile ? await uploadFile(swatchFile, 'variant-swatches', { variantName }) : oldSwatchImage;
           // Never store object URLs or base64 previews in Firestore.
           return readRow(row, images, swatchImage);
         }))).filter(item => item.name);

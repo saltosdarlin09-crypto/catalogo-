@@ -280,13 +280,80 @@ export const CLOUDINARY_UPLOAD_MAX_ATTEMPTS = 2;
 const CLOUDINARY_RETRY_DELAY_MS = 1200;
 const waitForRetry = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+const MIME_TO_EXTENSION = Object.freeze({
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/avif': 'avif'
+});
+
+function generateUniqueImageToken(length = 6) {
+  const bytesCount = Math.max(3, Math.ceil(length / 2));
+  if (typeof globalThis !== 'undefined' && globalThis.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(bytesCount);
+    globalThis.crypto.getRandomValues(bytes);
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').slice(0, length);
+  }
+  return (Date.now().toString(16) + Math.random().toString(16).slice(2)).slice(-length).padStart(length, '0');
+}
+
+function sanitizeImageSegment(value, { uppercase = false, maxLength = 40 } = {}) {
+  const cleaned = String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+    .replace(/^[_-]+|[_-]+$/g, '')
+    .replace(/_+/g, '_')
+    .slice(0, maxLength);
+  return uppercase ? cleaned.toUpperCase() : cleaned.toLowerCase();
+}
+
+export function buildUniqueProductImageFilename(originalName = 'imagen.jpg', {
+  productCode = '',
+  variantName = '',
+  mimeType = '',
+  uniqueToken = ''
+} = {}) {
+  const basename = String(originalName || 'imagen').replace(/\\/g, '/').split('/').pop().trim();
+  const dotIndex = basename.lastIndexOf('.');
+  const rawStem = dotIndex > 0 ? basename.slice(0, dotIndex) : basename;
+  const rawExt = dotIndex > 0 ? basename.slice(dotIndex + 1).toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+  const mimeExt = MIME_TO_EXTENSION[String(mimeType || '').toLowerCase()] || '';
+  const extension = mimeExt || (['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'].includes(rawExt) ? (rawExt === 'jpeg' ? 'jpg' : rawExt) : 'jpg');
+
+  const codePart = sanitizeImageSegment(productCode, { uppercase: true, maxLength: 32 });
+  const variantPart = sanitizeImageSegment(variantName, { uppercase: false, maxLength: 20 });
+  const stemPart = sanitizeImageSegment(rawStem, { uppercase: false, maxLength: 40 }) || 'imagen';
+  const tokenPart = sanitizeImageSegment(uniqueToken, { uppercase: false, maxLength: 16 }) || generateUniqueImageToken(6);
+
+  const parts = [codePart, variantPart, stemPart, tokenPart].filter(Boolean);
+  return `${parts.join('_')}.${extension}`;
+}
+
+function createRenamedUploadFile(file, uniqueFilename) {
+  if (!file || !uniqueFilename) return file;
+  if (typeof File === 'function') {
+    try {
+      return new File([file], uniqueFilename, {
+        type: file.type || 'application/octet-stream',
+        lastModified: Number.isFinite(file.lastModified) ? file.lastModified : Date.now()
+      });
+    } catch {
+      return file;
+    }
+  }
+  return file;
+}
+
 export function createImageUploader({
   cloudName = CLOUDINARY_CLOUD_NAME,
   uploadPreset = CLOUDINARY_UPLOAD_PRESET,
   preserveOriginal = false,
   includeMetadata = false
 } = {}) {
-  return async function uploadImageToCloudinary(file, category, { signal } = {}) {
+  return async function uploadImageToCloudinary(file, category, { signal, productCode = '', variantName = '' } = {}) {
     if (!file) throw new Error('Selecciona un archivo de imagen.');
     if (!/^[a-zA-Z0-9_-]+$/.test(String(cloudName)) || cloudName === 'YOUR_CLOUD_NAME') {
       throw new Error('Configura correctamente CLOUDINARY_CLOUD_NAME.');
@@ -307,8 +374,15 @@ export function createImageUploader({
     if (Number.isFinite(preparedFile.size) && preparedFile.size > CLOUDINARY_FREE_MAX_UPLOAD_BYTES) {
       throw new Error('No se pudo reducir la fotografía a menos de 8 MB.');
     }
+    // Identificador único compatible con el flujo unsigned de Cloudinary (sin enviar credenciales ni sobrescribir public_id).
+    const uniqueFilename = buildUniqueProductImageFilename(preparedFile.name || file.name || 'imagen.jpg', {
+      productCode,
+      variantName,
+      mimeType: preparedFile.type || file.type || ''
+    });
+    const uploadFile = createRenamedUploadFile(preparedFile, uniqueFilename);
     const formData = new FormData();
-    formData.append('file', preparedFile);
+    formData.append('file', uploadFile, uniqueFilename);
     formData.append('upload_preset', uploadPreset);
     if (category) formData.append('folder', `catalog/${category}`);
 

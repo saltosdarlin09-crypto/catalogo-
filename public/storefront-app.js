@@ -773,14 +773,206 @@ function renderFamilyNavigation() {
   nav.querySelectorAll('[data-catalog-family]').forEach(button => button.addEventListener('click', () => setMainFamily(decodeURIComponent(button.dataset.catalogFamily))));
 }
 
+const CATALOG_BATCH_SIZE = 24;
+const CATALOG_PRELOAD_MARGIN_PX = 420;
 let catalogPageSize = 24;
 let catalogFilterKey = '';
+let catalogFilteredProducts = [];
+let catalogRenderedCount = 0;
+let catalogRenderGeneration = 0;
+let catalogBatchLoading = false;
+let catalogBatchRafId = 0;
+let catalogAutoLoadObserver = null;
+let catalogScrollFallbackBound = false;
+let catalogScrollFallbackScheduled = false;
+let catalogScrollFallbackRafId = 0;
+
+function buildCatalogCardMarkup(p, index) {
+  const primaryImage = p.images[0] || DEFAULT_PRODUCT_IMAGE;
+  return `
+      <div data-product-card-slider class="premium-product-card group bg-white rounded-2xl border border-gray-100 p-3 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between h-full">
+        <div class="space-y-2 flex-1 min-w-0">
+          <div class="cris-product-media w-full h-64 overflow-hidden relative flex items-center justify-center rounded-xl bg-white">
+            <div class="cris-card-badges">
+              ${p.destacado ? '<span class="premium-featured-badge">Destacado</span>' : ''}
+              ${window.isProductNew(p) ? '<span class="premium-new-badge">Nuevo</span>' : ''}
+            </div>
+            <button type="button" data-favorite-product="${escapeHtml(p.id)}" data-product-name="${escapeHtml(p.name)}" aria-pressed="false" aria-label="Guardar ${escapeHtml(p.name)} en favoritos" class="absolute right-2 top-2 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-lg shadow">${lucideIconMarkup('heart')}</button>
+            <img ${responsivePhotoAttributes(primaryImage, 'card')} alt="${escapeHtml(p.name)}" width="640" height="640" loading="${index < 4 ? 'eager' : 'lazy'}" ${index < 2 ? 'fetchpriority="high"' : ''} decoding="async" class="cris-product-photo w-full h-full object-contain" onerror="window.handleProductImageError(this)" data-open-product="${escapeHtml(p.id)}">
+          </div>
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold tracking-wider text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(CrisHome.category(p.subfamily || 'General'))}</span>
+            ${p.brand ? `<span class="cris-card-brand">${escapeHtml(p.brand)}</span>` : ''}
+            <h3 class="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 mt-1 min-h-[2.5em]"><button type="button" data-open-product="${escapeHtml(p.id)}" class="text-left hover:text-brand-700 focus-visible:outline-none focus-visible:underline cursor-pointer">${escapeHtml(p.name)}</button></h3>
+          </div>
+        </div>
+        <div class="mt-4 pt-2 border-t flex items-center justify-between gap-2">
+          <div class="cris-card-price-group">
+            <span class="text-base font-extrabold text-gray-900 whitespace-nowrap" data-quick-price>$${p.price.toFixed(2)}</span>
+            <span class="cris-last-unit" data-last-unit${getEffectiveProductStock(p) === 1 ? '' : ' hidden'}>Última unidad</span>
+          </div>
+          <button type="button" data-cart-product="${escapeHtml(p.id)}" data-product-name="${escapeHtml(p.name)}" ${p.variants.length ? 'data-choose-variant="true"' : ''} aria-label="${p.variants.length ? `Elegir tono de ${escapeHtml(p.name)}` : p.sizes?.length && p.stock > 0 ? `Elegir talla de ${escapeHtml(p.name)}` : `${p.stock > 0 ? 'Agregar' : 'Agotado'} ${escapeHtml(p.name)}`}" ${p.stock <= 0 ? 'disabled' : ''} class="store-add-to-cart ${p.stock > 0 ? 'bg-brand-500 hover:bg-brand-600 text-white' : 'bg-gray-200 text-gray-400 cursor-not-allowed'} px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
+            ${lucideIconMarkup('shopping-bag')}
+            <span>${p.stock > 0 ? (p.variants.length ? 'Elegir tono' : p.sizes?.length ? 'Elegir talla' : 'Agregar al carrito') : 'Agotado'}</span>
+          </button>
+        </div>
+      </div>
+    `;
+}
+
+function bindCatalogCardsInRoot(root, productsById) {
+  root.querySelectorAll('[data-open-product]').forEach(element => {
+    element.addEventListener('click', () => openProductModal(element.dataset.openProduct));
+  });
+  root.querySelectorAll('[data-cart-product]').forEach(button => {
+    button.addEventListener('click', () => handleExteriorCartButtonClick(button.dataset.cartProduct, button, button.dataset.quickTone || null));
+    const product = productsById.get(button.dataset.cartProduct);
+    if (product) installQuickTones(product, button.closest('[data-product-card-slider]'), button);
+  });
+  root.querySelectorAll('[data-favorite-product]').forEach(button => {
+    const id = button.dataset.favoriteProduct;
+    button.addEventListener('click', () => toggleFavorite(id));
+  });
+}
+
+function appendCatalogBatch(grid, startIndex, endIndex) {
+  const batch = catalogFilteredProducts.slice(startIndex, endIndex);
+  if (!batch.length) return 0;
+  const template = document.createElement('template');
+  template.innerHTML = batch.map((p, offset) => buildCatalogCardMarkup(p, startIndex + offset)).join('');
+  const fragment = template.content;
+  const productsById = new Map(batch.map(p => [String(p.id), p]));
+  bindCatalogCardsInRoot(fragment, productsById);
+  grid.appendChild(fragment);
+  catalogRenderedCount = startIndex + batch.length;
+  catalogPageSize = Math.max(CATALOG_BATCH_SIZE, catalogRenderedCount);
+  const countEl = document.getElementById('catalogCount');
+  if (countEl) countEl.innerText = `${catalogRenderedCount} de ${catalogFilteredProducts.length} productos`;
+  syncProductCardStates();
+  return batch.length;
+}
+
+function isCatalogSentinelNearViewport(sentinel) {
+  if (!sentinel || sentinel.hidden) return false;
+  const rect = sentinel.getBoundingClientRect?.();
+  if (!rect) return false;
+  const viewportHeight = window.innerHeight || document.documentElement?.clientHeight || 800;
+  return rect.top <= viewportHeight + CATALOG_PRELOAD_MARGIN_PX;
+}
+
+function onCatalogFallbackScroll() {
+  if (catalogScrollFallbackScheduled) return;
+  catalogScrollFallbackScheduled = true;
+  catalogScrollFallbackRafId = window.requestAnimationFrame(() => {
+    catalogScrollFallbackScheduled = false;
+    catalogScrollFallbackRafId = 0;
+    const sentinel = document.getElementById('crisCatalogSentinel');
+    if (isCatalogSentinelNearViewport(sentinel)) loadNextCatalogBatch();
+  });
+}
+
+function teardownCatalogAutoLoad() {
+  if (catalogBatchRafId) {
+    window.cancelAnimationFrame(catalogBatchRafId);
+    catalogBatchRafId = 0;
+  }
+  catalogBatchLoading = false;
+  if (catalogAutoLoadObserver) {
+    catalogAutoLoadObserver.disconnect();
+    catalogAutoLoadObserver = null;
+  }
+  if (catalogScrollFallbackBound) {
+    window.removeEventListener('scroll', onCatalogFallbackScroll);
+    window.removeEventListener('resize', onCatalogFallbackScroll);
+    catalogScrollFallbackBound = false;
+  }
+  catalogScrollFallbackScheduled = false;
+  if (catalogScrollFallbackRafId) {
+    window.cancelAnimationFrame(catalogScrollFallbackRafId);
+    catalogScrollFallbackRafId = 0;
+  }
+  const loader = document.getElementById('crisCatalogAutoLoader');
+  if (loader) loader.hidden = true;
+}
+
+function syncCatalogAutoLoadSentinel() {
+  const sentinel = document.getElementById('crisCatalogSentinel');
+  const loader = document.getElementById('crisCatalogAutoLoader');
+  const hasMore = catalogRenderedCount < catalogFilteredProducts.length;
+  if (!sentinel || !hasMore) {
+    teardownCatalogAutoLoad();
+    if (sentinel) sentinel.hidden = true;
+    if (loader) loader.hidden = true;
+    return;
+  }
+  sentinel.hidden = false;
+  if (typeof window.IntersectionObserver === 'function') {
+    if (!catalogAutoLoadObserver) {
+      catalogAutoLoadObserver = new window.IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          loadNextCatalogBatch();
+        }
+      }, { root: null, rootMargin: `0px 0px ${CATALOG_PRELOAD_MARGIN_PX}px 0px`, threshold: 0 });
+      catalogAutoLoadObserver.observe(sentinel);
+    }
+  } else if (!catalogScrollFallbackBound) {
+    window.addEventListener('scroll', onCatalogFallbackScroll, { passive: true });
+    window.addEventListener('resize', onCatalogFallbackScroll, { passive: true });
+    catalogScrollFallbackBound = true;
+    onCatalogFallbackScroll();
+  }
+}
+
+function loadNextCatalogBatch() {
+  if (catalogBatchLoading) return false;
+  if (catalogRenderedCount >= catalogFilteredProducts.length) {
+    syncCatalogAutoLoadSentinel();
+    return false;
+  }
+  const grid = document.getElementById('mainProductsGrid');
+  if (!grid) return false;
+
+  catalogBatchLoading = true;
+  const generation = catalogRenderGeneration;
+  const loader = document.getElementById('crisCatalogAutoLoader');
+  if (loader) loader.hidden = false;
+
+  const commitBatch = () => {
+    catalogBatchRafId = 0;
+    catalogBatchLoading = false;
+    if (generation !== catalogRenderGeneration) return;
+    const nextEnd = Math.min(catalogFilteredProducts.length, catalogRenderedCount + CATALOG_BATCH_SIZE);
+    appendCatalogBatch(grid, catalogRenderedCount, nextEnd);
+    if (loader) loader.hidden = true;
+    syncCatalogAutoLoadSentinel();
+    const sentinel = document.getElementById('crisCatalogSentinel');
+    if (sentinel && !sentinel.hidden && catalogRenderedCount < catalogFilteredProducts.length) {
+      if (catalogAutoLoadObserver) {
+        catalogAutoLoadObserver.unobserve(sentinel);
+        catalogAutoLoadObserver.observe(sentinel);
+      } else if (catalogScrollFallbackBound && isCatalogSentinelNearViewport(sentinel)) {
+        onCatalogFallbackScroll();
+      }
+    }
+  };
+
+  if (typeof window.requestAnimationFrame === 'function') {
+    catalogBatchRafId = window.requestAnimationFrame(commitBatch);
+  } else {
+    commitBatch();
+  }
+  return true;
+}
+
+window.addEventListener('pagehide', teardownCatalogAutoLoad);
+
 function renderCatalog() {
   const grid = document.getElementById('mainProductsGrid');
   const countEl = document.getElementById('catalogCount');
   if (!window.AppState.inventoryLoaded) {
     grid.innerHTML = Array.from({length: 8}, () => `<div class="rounded-2xl border border-pink-100 bg-white p-3 animate-pulse" aria-hidden="true"><div class="h-44 rounded-xl bg-slate-100"></div><div class="mt-3 h-3 w-2/3 rounded bg-slate-100"></div><div class="mt-3 h-3 w-1/3 rounded bg-pink-100"></div></div>`).join('');
     if (countEl) countEl.innerText = 'Cargando productos…';
+    teardownCatalogAutoLoad();
     return;
   }
   // Una búsqueda escrita tiene prioridad sobre familia, subfamilia, marca y ofertas.
@@ -813,64 +1005,29 @@ function renderCatalog() {
     interleave: shouldInterleave
   });
   const filterKey = JSON.stringify([searchTerm, window.AppState.currentFamily, window.AppState.currentSubfamily, window.AppState.currentBrand, window.AppState.catalogMode]);
-  if (filterKey !== catalogFilterKey) { catalogFilterKey = filterKey; catalogPageSize = 24; }
-  const more = document.getElementById('crisCatalogMore');
-  more.hidden = filtered.length <= catalogPageSize;
-  more.onclick = () => { catalogPageSize += 24; renderCatalog(); };
-  countEl.innerText = `${Math.min(catalogPageSize, filtered.length)} de ${filtered.length} productos`;
+  if (filterKey !== catalogFilterKey) {
+    catalogFilterKey = filterKey;
+    catalogPageSize = CATALOG_BATCH_SIZE;
+  }
+  catalogRenderGeneration++;
+  teardownCatalogAutoLoad();
+  catalogFilteredProducts = filtered;
+  catalogRenderedCount = 0;
+
   const titleEl = document.getElementById('catalogTitle');
   if (titleEl) titleEl.innerText = isGlobalSearch ? 'Resultados de búsqueda en toda la tienda'
     : window.AppState.catalogMode === 'new' ? 'Nuevos ingresos' : window.AppState.currentBrand === 'all' ? 'Catálogo completo' : `Productos de ${window.AppState.currentBrand}`;
+  grid.setAttribute('aria-busy', 'false');
   if (filtered.length === 0) {
+    if (countEl) countEl.innerText = '0 de 0 productos';
     grid.innerHTML = `<div class="col-span-full py-12 text-center text-gray-400 text-sm">${isGlobalSearch ? 'No encontramos productos que coincidan con tu búsqueda.' : 'No encontramos productos en esta categoría.'}</div>`;
+    syncCatalogAutoLoadSentinel();
     return;
   }
-  grid.innerHTML = filtered.slice(0, catalogPageSize).map((p, index) => {
-    const primaryImage = p.images[0] || DEFAULT_PRODUCT_IMAGE;
-    return `
-      <div data-product-card-slider class="premium-product-card group bg-white rounded-2xl border border-gray-100 p-3 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between h-full">
-        <div class="space-y-2 flex-1 min-w-0">
-          <div class="cris-product-media w-full h-64 overflow-hidden relative flex items-center justify-center rounded-xl bg-white">
-            <div class="cris-card-badges">
-              ${p.destacado ? '<span class="premium-featured-badge">Destacado</span>' : ''}
-              ${window.isProductNew(p) ? '<span class="premium-new-badge">Nuevo</span>' : ''}
-            </div>
-            <button type="button" data-favorite-product="${escapeHtml(p.id)}" data-product-name="${escapeHtml(p.name)}" aria-pressed="false" aria-label="Guardar ${escapeHtml(p.name)} en favoritos" class="absolute right-2 top-2 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-lg shadow">${lucideIconMarkup('heart')}</button>
-            <img ${responsivePhotoAttributes(primaryImage, 'card')} alt="${escapeHtml(p.name)}" width="640" height="640" loading="${index < 4 ? 'eager' : 'lazy'}" ${index < 2 ? 'fetchpriority="high"' : ''} decoding="async" class="cris-product-photo w-full h-full object-contain" onerror="window.handleProductImageError(this)" data-open-product="${escapeHtml(p.id)}">
-          </div>
-          <div class="min-w-0">
-            <span class="text-[10px] font-bold tracking-wider text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(CrisHome.category(p.subfamily || 'General'))}</span>
-            ${p.brand ? `<span class="cris-card-brand">${escapeHtml(p.brand)}</span>` : ''}
-            <h3 class="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 mt-1 min-h-[2.5em]"><button type="button" data-open-product="${escapeHtml(p.id)}" class="text-left hover:text-brand-700 focus-visible:outline-none focus-visible:underline cursor-pointer">${escapeHtml(p.name)}</button></h3>
-          </div>
-        </div>
-        <div class="mt-4 pt-2 border-t flex items-center justify-between gap-2">
-          <div class="cris-card-price-group">
-            <span class="text-base font-extrabold text-gray-900 whitespace-nowrap" data-quick-price>$${p.price.toFixed(2)}</span>
-            <span class="cris-last-unit" data-last-unit${getEffectiveProductStock(p) === 1 ? '' : ' hidden'}>Última unidad</span>
-          </div>
-          <button type="button" data-cart-product="${escapeHtml(p.id)}" data-product-name="${escapeHtml(p.name)}" ${p.variants.length ? 'data-choose-variant="true"' : ''} aria-label="${p.variants.length ? `Elegir tono de ${escapeHtml(p.name)}` : p.sizes?.length && p.stock > 0 ? `Elegir talla de ${escapeHtml(p.name)}` : `${p.stock > 0 ? 'Agregar' : 'Agotado'} ${escapeHtml(p.name)}`}" ${p.stock <= 0 ? 'disabled' : ''} class="store-add-to-cart ${p.stock > 0 ? 'bg-brand-500 hover:bg-brand-600 text-white' : 'bg-gray-200 text-gray-400 cursor-not-allowed'} px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
-            ${lucideIconMarkup('shopping-bag')}
-            <span>${p.stock > 0 ? (p.variants.length ? 'Elegir tono' : p.sizes?.length ? 'Elegir talla' : 'Agregar al carrito') : 'Agotado'}</span>
-          </button>
-        </div>
-      </div>
-    `;
-  }).join('');
-  grid.querySelectorAll('[data-open-product]').forEach(element => {
-    element.addEventListener('click', () => openProductModal(element.dataset.openProduct));
-  });
-  const quickProducts = new Map(filtered.map(p => [String(p.id), p]));
-  grid.querySelectorAll('[data-cart-product]').forEach(button => {
-    button.addEventListener('click', () => handleExteriorCartButtonClick(button.dataset.cartProduct, button, button.dataset.quickTone || null));
-    const product = quickProducts.get(button.dataset.cartProduct);
-    if (product) installQuickTones(product, button.closest('[data-product-card-slider]'), button);
-  });
-  grid.querySelectorAll('[data-favorite-product]').forEach(button => {
-    const id = button.dataset.favoriteProduct;
-    button.addEventListener('click', () => toggleFavorite(id));
-  });
-  syncProductCardStates();
+  grid.replaceChildren();
+  const initialLimit = Math.min(filtered.length, Math.max(CATALOG_BATCH_SIZE, catalogPageSize));
+  appendCatalogBatch(grid, 0, initialLimit);
+  syncCatalogAutoLoadSentinel();
 }
 
 // Selección rápida: reutiliza las validaciones y el carrito existentes.

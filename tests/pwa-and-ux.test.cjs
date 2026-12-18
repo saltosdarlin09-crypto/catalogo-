@@ -59,7 +59,7 @@ test('catalog-shared.js unifica búsqueda y escape HTML entre tienda y panel adm
   }
 });
 
-test('encabezado fijo sin barra superior negra, títulos abren ficha y botón Mostrar más tiene estilo visible', () => {
+test('encabezado fijo sin barra superior negra, títulos abren ficha y catálogo usa carga automática sin botón Mostrar más', () => {
   const css = read('storefront.css');
   const html = read('index.html');
   const adminHtml = read('admin.html');
@@ -67,7 +67,8 @@ test('encabezado fijo sin barra superior negra, títulos abren ficha y botón Mo
   assert.doesNotMatch(html + css + adminHtml, /storeTopbar|header-topbar|headerSocialLinks|Envíos seguros/i);
   assert.match(css, /#storeHeader\s*\{[^}]*position:\s*fixed;[^}]*top:\s*0;/);
   assert.match(css, /#storeHeader\s*\{\s*background:\s*#ffffff;/);
-  assert.match(html, /id="crisCatalogMore"[^>]*bg-brand-600[^>]*text-white/);
+  assert.doesNotMatch(html, /id="crisCatalogMore"|Mostrar más productos/);
+  assert.match(html, /id="crisCatalogSentinel"/);
   assert.match(storefront, /<h3[^>]*><button type="button" data-open-product="\$\{escapeHtml\(p\.id\)\}"/);
   assert.match(storefront, /brand-marquee-monogram/);
   assert.match(storefront, /replace\(\/,\?\\s\*\\by\\s\+y\\b\/gi, ' y'\)/);

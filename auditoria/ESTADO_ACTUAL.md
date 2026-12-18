@@ -1,9 +1,9 @@
 # ESTADO ACTUAL — CRIS COSMÉTICS Y ACCESORIOS
 
-- **Fecha:** 2026-12-15
-- **Rama activa:** `develop` (creada desde `main` en commit base `65ef170`; `main` permanece intacta)
+- **Fecha:** 2026-12-17
+- **Rama activa:** `develop` (`main` permanece intacta en `40af7d6`)
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **351 aprobadas, 0 fallidas, 2 omitidas** (pruebas dependientes del emulador local de Firestore)
+- **Estado de pruebas:** `npm test` (`node --test`) -> **366 aprobadas, 0 fallidas, 2 omitidas** (pruebas dependientes del emulador local de Firestore)
 - **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito, carrusel "Descubre productos similares" y galería unificada bidireccional (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
@@ -46,9 +46,16 @@
      - Etiqueta discreta `"Última unidad"` (rojo seminegrita con `text-shadow` sutil, sin tarjeta ni animaciones) junto al precio cuando `getEffectiveProductStock === 1`, sincronizada con variantes.
      - Service Worker actualizado a `cris-store-shell-v6`.
 
+  10. **Aislamiento de fotografías por producto, auditoría de imagen incorrecta y carga automática del catálogo (`CP-15`):**
+      - Nombres de archivo únicos por producto/variante (`<CODIGO>_<nombre>_<token>.<ext>`) compatibles con unsigned upload de Cloudinary (`buildUniqueProductImageFilename` en `public/cloudinary-image-storage.js`) y deduplicación estrictamente acotada al mismo producto en `public/bulk-photo-import.js`.
+      - Rastreo de fotos retiradas explícitamente (`getRemovedUrls()`) para impedir su reinyección desde campos antiguos al guardar en `admin-app.js`.
+      - Auditoría solo lectura de 870 productos para `https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds`: 5 productos afectados (`02326`, `AC55`, `AC56`, `02688`, `01886`), 0 en logotipos/configuración; respaldo JSON completo y script controlado (`scripts/cleanup-incorrect-photo.mjs`) listos sin mutar producción.
+      - Eliminado botón `#crisCatalogMore` («Mostrar más productos»); carga automática progresiva en lotes incrementales de 24 (`IntersectionObserver` + fallback pasivo por scroll + `DocumentFragment` sin reconstruir tarjetas previas ni lecturas extra de Firestore).
+
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`
 - `tests/favorites-cart-sync.test.cjs`
 - `tests/related-products-carousel.test.cjs`
 - `tests/unified-gallery-sync.test.cjs`
 - `tests/integral-unification-validation.test.cjs`
+- `tests/photo-isolation-and-autoload.test.cjs`

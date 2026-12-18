@@ -819,8 +819,8 @@ window.handleProductSubmit = async function(e) {
       code = codeInput || decideProductCode(name, family);
     }
 
-    const uploadProductImage = async (file, folder = 'products') => {
-      return uploadImageToCloudinary(file, folder);
+    const uploadProductImage = async (file, folder = 'products', meta = {}) => {
+      return uploadImageToCloudinary(file, folder, { ...meta, productCode: code });
     };
     variants = await window.productVariantEditor?.collectAsync(uploadProductImage) || variants;
     variants = window.preserveProductVariantPhotos?.(previous?.variants || [], variants) || variants;
@@ -860,9 +860,14 @@ window.handleProductSubmit = async function(e) {
     previousAssets.forEach(asset => {
       if (isValidImageUrl(asset?.url)) previousImageUrls.push(asset.url);
     });
+    const explicitlyRemovedUrls = Array.isArray(window.productImageEditor?.getRemovedUrls?.())
+      ? window.productImageEditor.getRemovedUrls()
+      : [];
+    const explicitlyRemovedKeys = new Set(explicitlyRemovedUrls.map(canonicalImageKey).filter(Boolean));
     const imageKeys = new Set(images.map(canonicalImageKey));
     previousImageUrls.forEach(url => {
       const imageKey = canonicalImageKey(url);
+      if (explicitlyRemovedKeys.has(imageKey)) return;
       if (!imageKeys.has(imageKey)) {
         imageKeys.add(imageKey);
         images.push(url);
@@ -883,6 +888,20 @@ window.handleProductSubmit = async function(e) {
           : ''
       };
     });
+    const legacyFieldSanitization = {};
+    if (previous && explicitlyRemovedKeys.size > 0) {
+      const keepNonRemoved = value => !explicitlyRemovedKeys.has(canonicalImageKey(value));
+      for (const field of ['imageUrl', 'imageURL', 'imagen']) {
+        if (typeof previous[field] === 'string' && previous[field].trim() && !keepNonRemoved(previous[field])) {
+          legacyFieldSanitization[field] = '';
+        }
+      }
+      for (const field of ['photos', 'gallery', 'fotos', 'imagenes', 'imageSources']) {
+        if (Array.isArray(previous[field]) && previous[field].some(item => typeof item === 'string' && !keepNonRemoved(item))) {
+          legacyFieldSanitization[field] = previous[field].filter(item => typeof item !== 'string' || keepNonRemoved(item));
+        }
+      }
+    }
     const destacado = Boolean(document.getElementById('formProdFeatured')?.checked);
     const rawPriority = (document.getElementById('formProdPriority')?.value ?? '').trim();
     const parsedPriority = rawPriority === '' ? null : Math.trunc(Number(rawPriority));
@@ -906,6 +925,7 @@ window.handleProductSubmit = async function(e) {
       image: images[0] || '',
       images,
       imageAssets,
+      ...legacyFieldSanitization,
     };
     const variantRestocked = previous && variants.some(variant => {
       if (variant.stock === null || variant.stock === undefined) return false;

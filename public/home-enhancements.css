@@ -189,4 +189,40 @@
   #homeCategories .cris-cat-circle img {
     transition: none;
   }
+  .cris-catalog-auto-spinner {
+    animation: none;
+  }
+}
+.cris-catalog-sentinel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 12px 0 4px;
+}
+.cris-catalog-sentinel[hidden] {
+  display: none;
+}
+.cris-catalog-auto-loader {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #9d174d;
+  opacity: 0.85;
+}
+.cris-catalog-auto-loader[hidden] {
+  display: none;
+}
+.cris-catalog-auto-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid #fbcfe8;
+  border-top-color: #d81b67;
+  animation: crisCatalogSpin 0.75s linear infinite;
+}
+@keyframes crisCatalogSpin {
+  to { transform: rotate(360deg); }
 }

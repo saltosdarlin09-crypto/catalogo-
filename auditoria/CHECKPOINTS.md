@@ -207,3 +207,24 @@
 - **Pruebas omitidas:** **2 omitidas** (pruebas de reglas dependientes del emulador local de Firestore no iniciado en este entorno).
 - **Riesgos / pendientes:** Ningún fallo en tienda ni pruebas unitarias; las 2 pruebas de emulador Firestore quedan registradas como omitidas (no aprobadas).
 - **Despliegue en Firebase:** NO ejecutado.
+
+## CP-15 — Aislamiento de fotografías por producto, auditoría/respaldo de imagen incorrecta y carga automática del catálogo (`develop`)
+- **Fecha:** 2026-12-17 23:35 (ECT)
+- **Rama:** `develop` (`main` intacta en `40af7d6`)
+- **SHA inicial:** `9c858bf` (posterior a `40af7d6`)
+- **Errores corregidos:**
+  1. **Colisión/mezcla de fotografías al subir nombres repetidos o contenido idéntico:**
+     - Confirmado en URLs reales de Firestore que el preset unsigned `Catalogo locales` de Cloudinary usa el nombre del archivo como `public_id` (`catalog/products/<nombre>`) sin sufijo aleatorio; subir `imagen1.jpg` en otro producto sobrescribía/colisionaba en Cloudinary.
+     - `public/bulk-photo-import.js` deduplicaba por SHA-256 globalmente entre todos los productos (`existingAssetsByHash`, `sessionAssetsByHash`, `getUploadGroups`), compartiendo el mismo activo Cloudinary entre productos distintos y activando conflictos con `suppressSharedProductPhotos()`.
+     - `public/admin-app.js` (`handleProductSubmit`) reinyectaba automáticamente cualquier imagen retirada desde `previousImageUrls` / campos antiguos al editar y guardar un producto.
+  2. **Botón obsoleto `#crisCatalogMore` («Mostrar más productos»):** sustituido por carga automática incremental en lotes de 24 sin reconstruir tarjetas previas.
+- **Mejoras implementadas:**
+  - `public/cloudinary-image-storage.js`: `buildUniqueProductImageFilename()` genera nombres únicos `<CODIGO>_<nombre_normalizado>_<token>.<ext>` (ej. `AC55_imagen1_a81f2c.jpg`) compatibles con el flujo unsigned sin credenciales privadas ni parámetros prohibidos (`public_id`), aplicado a galería principal, adicionales, variantes, muestras de tonos y carga masiva.
+  - `public/bulk-photo-import.js`: deduplicación estrictamente acotada por producto (`${productId}:${hash}`); cada producto sube su propio activo independiente aunque tenga nombre o bytes idénticos.
+  - `public/product-image-editor.js` + `public/admin-app.js`: rastreo de URLs retiradas explícitamente (`getRemovedUrls()`) para impedir que campos antiguos vuelvan a introducir imágenes eliminadas al guardar.
+  - `public/photo-reference-cleanup.js` + `scripts/cleanup-incorrect-photo.mjs` + `auditoria/respaldo-imagen-1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds.json` + `auditoria/REPORTE_IMAGEN_INCORRECTA.md`: auditoría solo lectura de los 870 productos reales en Firestore (5 productos afectados: `02326`, `AC55`, `AC56`, `02688`, `01886`; 0 afectaciones en logotipos/header/footer/configuración), respaldo completo y procedimiento controlado con confirmación explícita (sin mutaciones ejecutadas en producción).
+  - `public/index.html`, `public/storefront-app.js`, `public/home-enhancements.css`: eliminado `#crisCatalogMore`, añadido centinela `#crisCatalogSentinel` + indicador discreto `#crisCatalogAutoLoader`, `IntersectionObserver` (`rootMargin: 420px`) + alternativa pasiva por scroll sin botones, inserción incremental por `DocumentFragment` (`appendCatalogBatch`) sin reconstruir nodos anteriores ni lecturas extra a Firestore, control de generación (`catalogRenderGeneration`) y anti-reentrada (`catalogBatchLoading`).
+- **Archivos modificados/creados:** `public/cloudinary-image-storage.js`, `public/bulk-photo-import.js`, `public/product-variants.js`, `public/product-image-editor.js`, `public/admin-app.js`, `public/photo-reference-cleanup.js` (nuevo), `scripts/cleanup-incorrect-photo.mjs` (nuevo), `public/index.html`, `public/storefront-app.js`, `public/home-enhancements.css`, `public/tailwind.css`, `tests/photo-isolation-and-autoload.test.cjs` (nuevo), `tests/catalog-performance.test.cjs`, `tests/pwa-and-ux.test.cjs`, `tests/product-variant-swatches.test.cjs`, `tests/variant-photo-ux.test.cjs`, `tests/global-search-brand-swatch.test.cjs`, `auditoria/respaldo-imagen-1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds.json` (nuevo), `auditoria/REPORTE_IMAGEN_INCORRECTA.md` (nuevo), `auditoria/CHECKPOINTS.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/INFORME_ERRORES.md`, `auditoria/DECISIONES_TECNICAS.md`, `PROJECT_CONTEXT.md`.
+- **Verificación ejecutada:** `node --check` en los 8 archivos JS modificados/creados OK; `npm run build` (`tailwindcss`) OK; `npm test` (`node --test`) -> **366 aprobadas, 0 fallidas, 2 omitidas** (emulador Firestore).
+- **Despliegue en Firebase:** NO ejecutado.
+- **Limpieza irreversible en Firestore:** NO ejecutada (respaldo y reporte listos esperando confirmación explícita del administrador).

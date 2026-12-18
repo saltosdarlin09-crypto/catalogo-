@@ -22,7 +22,7 @@ test('foto del circulo usa botón simple, vista previa y mismo guardado', () => 
   assert.match(variants, /Subir imagen del tono/);
   assert.match(variants, /uploadSwatch\.addEventListener\('click', \(\) => swatchInput\.click\(\)\)/);
   assert.match(variants, /data-variant-swatch-file/);
-  assert.match(variants, /const swatchImage = swatchFile && uploadFile \? await uploadFile\(swatchFile, 'variant-swatches'\)/);
+  assert.match(variants, /const swatchImage = swatchFile && uploadFile \? await uploadFile\(swatchFile, 'variant-swatches'(?:, \{ variantName \})?\)/);
   assert.doesNotMatch(variants, /data-variant-clear-swatch|deleteProductImagePermanently/);
   assert.match(variants, /swatchImageHistory/);
   assert.match(css, /variant-swatch-upload/);

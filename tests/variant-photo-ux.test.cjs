@@ -16,7 +16,7 @@ test('permite arrastrar, seleccionar y previsualizar foto por tono', () => {
 test('mantiene todas las opciones previas y subida a Cloudinary', () => {
   for (const key of ['data-variant-hex', 'data-variant-swatch-file', 'data-variant-product-file', 'data-variant-image', 'data-variant-price', 'data-variant-sku', 'data-variant-stock']) assert.ok(js.includes(key), key);
   assert.match(js, /collectAsync\(uploadFile\)/);
-  assert.match(js, /uploadFile\(item\.file, 'variant-products'\)/);
+  assert.match(js, /uploadFile\(item\.file, 'variant-products'(?:, \{ variantName \})?\)/);
   assert.match(js, /multiple class="variant-file-input"/);
   assert.match(admin, /createProductVariantEditor/);
   assert.doesNotMatch(js, /deleteProductImagePermanently|deleteCloudinaryProductImage/);

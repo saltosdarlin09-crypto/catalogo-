@@ -56,6 +56,7 @@
   let entries = [];
   let active = 0;
   let locked = false;
+  let removedUrls = new Set();
   const thumbs = find('[data-thumbnails]');
   function renderThumbnails() {
     thumbs.replaceChildren();
@@ -118,6 +119,7 @@
       const start = entries.length;
       urls.forEach(url => {
         url = url.trim();
+        removedUrls.delete(url);
         if (!entries.some(entry => entry.url === url)) entries.push({ url });
       });
       if (entries.length > start) active = start;
@@ -253,6 +255,7 @@
         }
       }
       const removed = entries.splice(active, 1)[0];
+      if (removed?.url) removedUrls.add(removed.url);
       if (removed?.preview) URL.revokeObjectURL(removed.preview);
       active = Math.max(0, Math.min(active, entries.length - 1));
       render();
@@ -261,9 +264,11 @@
   });
   window.productImageEditor = {
     get busy() { return locked; },
+    getRemovedUrls() { return [...removedUrls]; },
     set(urls = []) {
       entries.forEach(entry => { if (entry.preview) URL.revokeObjectURL(entry.preview); });
       entries = [...new Set(urls.filter(url => typeof url === 'string' && url.trim()).map(url => url.trim()))].map(url => ({ url }));
+      removedUrls = new Set();
       active = 0;
       input.value = '';
       files.value = '';

@@ -169,6 +169,12 @@
     });
   }
 
+  function buildProductScopedHashKey(productId, hash) {
+    const pid = String(productId || '').trim();
+    const digest = String(hash || '').trim().toLowerCase();
+    return pid && digest ? `${pid}:${digest}` : '';
+  }
+
   function runWithConcurrency(items, limit, callback) {
     let cursor = 0;
     const count = Math.min(Math.max(1, limit), items.length);
@@ -248,14 +254,17 @@
     }
 
     function buildExistingHashIndex() {
-      const byHash = new Map();
+      // Deduplicación estrictamente acotada al mismo producto: nunca reutilizar activos de otros artículos.
+      const byProductHash = new Map();
       for (const product of deps.getProducts() || []) {
+        if (!product?.id) continue;
         for (const rawAsset of Array.isArray(product.imageAssets) ? product.imageAssets : []) {
           const asset = assetFrom(rawAsset, deps);
-          if (asset?.content_hash && !byHash.has(asset.content_hash)) byHash.set(asset.content_hash, asset);
+          const scopedKey = buildProductScopedHashKey(product.id, asset?.content_hash);
+          if (scopedKey && !byProductHash.has(scopedKey)) byProductHash.set(scopedKey, asset);
         }
       }
-      existingAssetsByHash = byHash;
+      existingAssetsByHash = byProductHash;
     }
 
     function matchRecord(record) {
@@ -294,23 +303,26 @@
       for (const record of records) {
         record.duplicate = false;
         record.duplicateReason = '';
-        record.knownAsset = record.hash
-          ? existingAssetsByHash.get(record.hash) || sessionAssetsByHash.get(record.hash) || null
+        const scopedKey = record.product?.id && record.hash
+          ? buildProductScopedHashKey(record.product.id, record.hash)
+          : '';
+        record.knownAsset = scopedKey
+          ? existingAssetsByHash.get(scopedKey) || sessionAssetsByHash.get(scopedKey) || null
           : null;
-        if (!record.hash) continue;
-        if (!groups.has(record.hash)) groups.set(record.hash, []);
-        groups.get(record.hash).push(record);
+        if (!scopedKey) continue;
+        if (!groups.has(scopedKey)) groups.set(scopedKey, []);
+        groups.get(scopedKey).push(record);
       }
-      for (const [hash, group] of groups) {
-        if (existingAssetsByHash.has(hash) || sessionAssetsByHash.has(hash)) {
+      for (const [scopedKey, group] of groups) {
+        if (existingAssetsByHash.has(scopedKey) || sessionAssetsByHash.has(scopedKey)) {
           for (const record of group) {
             record.duplicate = true;
-            record.duplicateReason = 'El contenido ya existe en el catálogo.';
+            record.duplicateReason = 'El contenido ya existe en este mismo producto.';
           }
         } else if (group.length > 1) {
           for (const record of group) {
             record.duplicate = true;
-            record.duplicateReason = 'Mismo contenido SHA-256 seleccionado más de una vez.';
+            record.duplicateReason = 'Mismo contenido SHA-256 seleccionado más de una vez para este producto.';
           }
         }
       }
@@ -642,14 +654,18 @@
     }
 
     function getUploadGroups(selected) {
+      // Cada producto recibe su propia subida independiente aunque dos productos distintos compartan nombre o bytes idénticos.
       const groups = new Map();
       for (const record of selected) {
-        if (!groups.has(record.hash)) groups.set(record.hash, []);
-        groups.get(record.hash).push(record);
+        const scopedKey = buildProductScopedHashKey(record.product?.id, record.hash) ||
+          `${record.product?.id || 'unassigned'}:${record.file?.name || ''}:${groups.size}`;
+        if (!groups.has(scopedKey)) groups.set(scopedKey, []);
+        groups.get(scopedKey).push(record);
       }
       const tasks = [];
-      for (const [hash, group] of groups) {
-        const reusable = existingAssetsByHash.get(hash) || sessionAssetsByHash.get(hash) ||
+      for (const [scopedKey, group] of groups) {
+        const product = group[0].product;
+        const reusable = existingAssetsByHash.get(scopedKey) || sessionAssetsByHash.get(scopedKey) ||
           group.find(record => record.asset)?.asset || null;
         if (reusable) {
           group.forEach(record => {
@@ -657,7 +673,14 @@
             record.uploadError = '';
           });
         } else {
-          tasks.push({ hash, group, file: group[0].file });
+          tasks.push({
+            scopedKey,
+            hash: group[0].hash,
+            product,
+            productCode: getPrimaryCode(product),
+            group,
+            file: group[0].file
+          });
         }
       }
       return tasks;
@@ -670,13 +693,15 @@
         return;
       }
       try {
-        const response = await deps.uploadOriginalImageToCloudinary(task.file, 'products');
+        const response = await deps.uploadOriginalImageToCloudinary(task.file, 'products', {
+          productCode: task.productCode
+        });
         const asset = assetFrom(response, deps);
         if (!asset?.url || !asset.public_id) {
           throw new Error('Cloudinary no devolvió una URL y public_id válidos.');
         }
         asset.content_hash = task.hash;
-        sessionAssetsByHash.set(task.hash, asset);
+        if (task.scopedKey) sessionAssetsByHash.set(task.scopedKey, asset);
         for (const record of task.group) {
           record.asset = asset;
           record.uploadError = '';
@@ -963,6 +988,7 @@
     resolveProductMatch,
     sortPhotoRecords,
     hashFile,
-    isSupportedImage
+    isSupportedImage,
+    buildProductScopedHashKey
   });
 })(window);

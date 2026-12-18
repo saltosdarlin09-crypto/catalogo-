@@ -364,13 +364,13 @@ test('el administrador permite asignar color y conserva su editor de variantes',
   assert.match(variantsSource, /card\.draggable = true/);
   assert.match(variantsSource, /primary\.disabled = position === 0/);
   assert.match(variantsSource, /galleryItems\.map\(async item =>/);
-  assert.match(variantsSource, /item\.uploadedUrl = await uploadFile\(item\.file, 'variant-products'\)/);
+  assert.match(variantsSource, /item\.uploadedUrl = await uploadFile\(item\.file, 'variant-products'(?:, \{ variantName \})?\)/);
   assert.match(variantsSource, /data-variant-gallery-count/);
   assert.match(variantsSource, /variant-gallery-order/);
   assert.match(variantsSource, /Mover fotografía hacia arriba/);
   assert.match(variantsSource, /Usar como principal/);
   assert.match(variantsSource, /setData\('text\/plain'/);
-  assert.match(variantsSource, /uploadFile\(item\.file, 'variant-products'\)/);
+  assert.match(variantsSource, /uploadFile\(item\.file, 'variant-products'(?:, \{ variantName \})?\)/);
   assert.doesNotMatch(variantsSource, /deleteProductImagePermanently|deleteCloudinaryProductImage/);
   assert.match(admin, /createProductVariantEditor/);
   const saveHandler = admin.slice(admin.indexOf('window.handleProductSubmit'), admin.indexOf('function normalizeImportRow'));

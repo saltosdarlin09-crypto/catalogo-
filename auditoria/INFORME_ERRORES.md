@@ -126,3 +126,21 @@
 5. **Ausencia de aviso discreto «Última unidad» para stock efectivo = 1:**
    - **Resolución:** implementado `getEffectiveProductStock()` y `.cris-last-unit` junto al precio en tarjetas y vista detallada, actualizado dinámicamente al cambiar tono y omitido cuando el inventario no es válido.
 6. **Pruebas omitidas (registradas explícitamente):** 2 pruebas dependientes del emulador local de Firestore permanecieron omitidas por ausencia del emulador en el entorno; **351 aprobadas, 0 fallidas**.
+
+---
+
+## J. Mezcla de fotografías entre productos, imagen incorrecta de Google Drive y botón «Mostrar más productos» (CP-15)
+1. **Colisión de nombres en Cloudinary unsigned (`public/cloudinary-image-storage.js`):**
+   - Evidencia directa en URLs reales de producción (`catalog/products/Gemini_Generated_Image_plhg80plhg80plhg.jpg`, `catalog/products/02608.jpg`): el preset unsigned `Catalogo locales` utiliza el nombre del archivo tal cual como `public_id` sin sufijo aleatorio. Subir archivos con el mismo nombre para productos diferentes sobrescribía/colisionaba en Cloudinary.
+   - **Resolución:** `buildUniqueProductImageFilename()` genera `<CODIGO>_<nombre_normalizado>_<token>.<ext>` (ej. `AC55_imagen1_a81f2c.jpg`) y renombra el archivo en `FormData` sin enviar `public_id` ni credenciales privadas.
+2. **Reutilización global de activos entre productos (`public/bulk-photo-import.js`):**
+   - `buildExistingHashIndex()`, `sessionAssetsByHash` y `getUploadGroups()` indexaban por SHA-256 globalmente en todo el catálogo, asignando la misma URL/activo a productos distintos y causando ocultamiento por `suppressSharedProductPhotos()`.
+   - **Resolución:** claves acotadas estrictamente por producto (`${productId}:${hash}`); dos productos distintos siempre realizan subidas independientes.
+3. **Reinyección de fotos eliminadas al guardar producto (`public/admin-app.js` + `public/product-image-editor.js`):**
+   - `handleProductSubmit()` reincorporaba todas las URLs de `previousImageUrls` y campos antiguos aunque el administrador hubiera retirado una foto del editor.
+   - **Resolución:** `productImageEditor.getRemovedUrls()` comunica las URLs retiradas explícitamente para excluirlas de `previousImageUrls` y limpiar sus campos heredados al guardar.
+4. **Fotografía incorrecta `https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds`:**
+   - Auditoría solo lectura sobre 870 productos detectó exactamente **5 productos afectados** (`02326`, `AC55`, `AC56`, `02688`, `01886`) y **0 coincidencias** en logotipos/header/footer/configuración. Respaldo JSON completo y procedimiento controlado (`public/photo-reference-cleanup.js`, `scripts/cleanup-incorrect-photo.mjs`, `auditoria/REPORTE_IMAGEN_INCORRECTA.md`) preparados sin ejecutar cambios irreversibles en producción.
+5. **Reconstrucción completa del catálogo y botón `#crisCatalogMore` (`public/index.html`, `public/storefront-app.js`):**
+   - **Resolución:** eliminado `#crisCatalogMore` y reemplazado por `#crisCatalogSentinel` + `IntersectionObserver` (`rootMargin: 420px`) + fallback pasivo por scroll sin botones, agregando lotes incrementales de 24 con `DocumentFragment` sin reconstruir nodos previos ni generar lecturas extra en Firestore.
+   - **Verificación:** `npm run build` OK; `npm test` -> **366 aprobadas, 0 fallidas, 2 omitidas**.
