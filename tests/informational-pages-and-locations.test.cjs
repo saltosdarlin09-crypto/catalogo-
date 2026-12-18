@@ -8,6 +8,7 @@ const readPub = name => fs.readFileSync(path.join(root, 'public', name), 'utf8')
 
 const LOCAL_1_MAPS = 'https://maps.app.goo.gl/rEkGrsqE12Lbjcky6';
 const LOCAL_2_MAPS = 'https://maps.app.goo.gl/yWzAgPygqB73odz69';
+const OFFICIAL_ADDRESS = 'Av. 9 de Octubre y Miguel Gamboa, 220150 Francisco de Orellana';
 
 test('mergeStoreLocations conserva ambos locales oficiales sin duplicar entradas equivalentes de Firestore', async () => {
   const {
@@ -22,12 +23,13 @@ test('mergeStoreLocations conserva ambos locales oficiales sin duplicar entradas
   assert.equal(OFFICIAL_STORE_LOCATIONS[0].maps, LOCAL_1_MAPS);
   assert.equal(OFFICIAL_STORE_LOCATIONS[1].maps, LOCAL_2_MAPS);
 
-  // Sin datos en Firestore -> devuelve ambos locales oficiales sin direcciones inventadas
+  // Sin datos en Firestore -> devuelve ambos locales oficiales con dirección exacta verificada
   const defaults = mergeStoreLocations([]);
   assert.equal(defaults.length, 2);
   assert.equal(defaults[0].name, 'Cris Cosmetics');
-  assert.equal(defaults[0].address, '');
+  assert.equal(defaults[0].address, OFFICIAL_ADDRESS);
   assert.equal(defaults[1].name, 'Cris Accesorios');
+  assert.equal(defaults[1].address, OFFICIAL_ADDRESS);
   assert.equal(defaults[1].maps, LOCAL_2_MAPS);
 
   // Con locales equivalentes en Firestore -> enriquece sin duplicar y respeta un 3er local adicional
@@ -53,6 +55,7 @@ test('mergeStoreLocations conserva ambos locales oficiales sin duplicar entradas
   assert.equal(merged.length, 3);
   assert.equal(merged[0].address, 'Dirección configurada en admin');
   assert.deepEqual(merged[0].photos, ['https://res.cloudinary.com/demo/image/upload/local1.jpg']);
+  assert.equal(merged[1].address, OFFICIAL_ADDRESS);
   assert.equal(merged[1].hours, 'Lunes a sábado 09:30 - 18:30');
   assert.equal(merged[2].name, 'Sucursal Norte');
 
@@ -72,6 +75,7 @@ test('locales.html y contacto.html muestran ambos locales con enlaces oficiales 
   for (const [name, html] of [['locales.html', locales], ['contacto.html', contacto], ['nosotros.html', nosotros]]) {
     assert.ok(html.includes(LOCAL_1_MAPS), `${name} debe incluir el enlace oficial del Local 1`);
     assert.ok(html.includes(LOCAL_2_MAPS), `${name} debe incluir el enlace oficial del Local 2`);
+    assert.ok(html.includes(OFFICIAL_ADDRESS), `${name} debe incluir la dirección oficial exacta`);
     assert.doesNotMatch(html, /<iframe\b/i, `${name} no debe depender de iframes de Google Maps`);
   }
 

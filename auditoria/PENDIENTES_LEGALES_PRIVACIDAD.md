@@ -28,8 +28,8 @@ Los dos enlaces oficiales de Google Maps ya están verificados e integrados en `
 
 Cuando desees enriquecer cada tarjeta desde **Administrador → Diseño de tienda → Página de inicio y locales**, el sistema fusionará los datos automáticamente sin duplicar los locales:
 
-- [ ] **Dirección exacta escrita** (calle principal, intersección y referencia) de **Local 1 (Cris Cosmetics)**.
-- [ ] **Dirección exacta escrita** (calle principal, intersección y referencia) de **Local 2 (Cris Accesorios)**.
+- [x] **Dirección exacta escrita de Local 1 (Cris Cosmetics):** `Av. 9 de Octubre y Miguel Gamboa, 220150 Francisco de Orellana`.
+- [x] **Dirección exacta escrita de Local 2 (Cris Accesorios):** `Av. 9 de Octubre y Miguel Gamboa, 220150 Francisco de Orellana`.
 - [ ] **Horario de atención** específico de cada local.
 - [ ] **Fotografías propias** de la fachada o interior de cada local (opcional).
 - [ ] **Redes o WhatsApp específicos** por local si difieren del canal general `099 024 4939`.

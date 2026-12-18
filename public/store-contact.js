@@ -1,11 +1,13 @@
 export const STORE_WHATSAPP_PHONE = '0990244939';
 
+export const OFFICIAL_STORE_ADDRESS = 'Av. 9 de Octubre y Miguel Gamboa, 220150 Francisco de Orellana';
+
 export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
   Object.freeze({
     id: 'local-1',
     slotLabel: 'Local 1',
     name: 'Cris Cosmetics',
-    address: '',
+    address: OFFICIAL_STORE_ADDRESS,
     hours: '',
     maps: 'https://maps.app.goo.gl/rEkGrsqE12Lbjcky6',
     whatsapp: '',
@@ -18,7 +20,7 @@ export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
     id: 'local-2',
     slotLabel: 'Local 2',
     name: 'Cris Accesorios',
-    address: '',
+    address: OFFICIAL_STORE_ADDRESS,
     hours: '',
     maps: 'https://maps.app.goo.gl/yWzAgPygqB73odz69',
     whatsapp: '',
@@ -31,7 +33,7 @@ export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
 
 const DEFAULT_STORE_CONTACT = {
   description: 'Cris Cosmétics y Accesorios ofrece productos de belleza, joyería y accesorios en El Coca.',
-  location: 'El Coca, Orellana, Ecuador',
+  location: OFFICIAL_STORE_ADDRESS,
   phone: '099 024 4939',
   phones: ['099 024 4939'],
   whatsappPhone: STORE_WHATSAPP_PHONE,
@@ -231,7 +233,7 @@ export function mergeStoreLocations(configuredLocations = []) {
       id: official.id,
       slotLabel: official.slotLabel,
       name: cfg.name || official.name,
-      address: cfg.address || '',
+      address: cfg.address || official.address || '',
       hours: cfg.hours || '',
       maps: cfg.maps || official.maps,
       whatsapp: cfg.whatsapp || '',
