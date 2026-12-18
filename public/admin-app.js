@@ -581,6 +581,7 @@ function renderAdminProductViews() {
   renderAdminInventoryIfVisible();
   if (typeof renderAdminDashboard === 'function') renderAdminDashboard();
   if (typeof renderBrandCarouselSelection === 'function') renderBrandCarouselSelection();
+  if (typeof renderPendingStockItems === 'function') renderPendingStockItems();
 }
 
 // Plan Spark: si el listener en tiempo real ya entrega los productos (incluidas las
@@ -956,8 +957,8 @@ function isSpreadsheetSummaryRow(code, name) {
 function normalizeImportRow(row = {}) {
   const normalized = {};
   Object.entries(row).forEach(([key, value]) => {
-    const cleanedKey = String(key || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    normalized[cleanedKey] = value;
+    const cleanedKey = String(key || '').replace(/^\uFEFF/, '').trim().replace(/\s+/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (cleanedKey) normalized[cleanedKey] = value;
   });
   return normalized;
 }
@@ -965,7 +966,7 @@ function normalizeImportRow(row = {}) {
 function pickImportValue(row, keys) {
   const normalizedRow = normalizeImportRow(row);
   for (const key of keys) {
-    const lookupKey = String(key).trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const lookupKey = String(key).replace(/^\uFEFF/, '').trim().replace(/\s+/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const value = normalizedRow[lookupKey];
     if (value !== undefined && value !== null && String(value).trim() !== '') {
       return value;
@@ -976,9 +977,20 @@ function pickImportValue(row, keys) {
 
 function savePendingStockItems(items) {
   const pendingByCode = new Map((window.AppState.pendingStockItems || []).map(item => [item.code, item]));
-  items.forEach(item => pendingByCode.set(item.code, item));
+  items.forEach(item => {
+    const previous = pendingByCode.get(item.code);
+    const parsedPrice = item.price !== undefined && item.price !== null && item.price !== '' && Number.isFinite(Number(item.price))
+      ? Number(item.price)
+      : (previous?.price ?? null);
+    pendingByCode.set(item.code, {
+      code: item.code,
+      name: String(item.name || previous?.name || '').trim(),
+      price: parsedPrice,
+      stock: Number(item.stock || 0)
+    });
+  });
   window.AppState.pendingStockItems = [...pendingByCode.values()];
-  localStorage.setItem('aura_pending_stock_items', JSON.stringify(window.AppState.pendingStockItems));
+  try { localStorage.setItem('aura_pending_stock_items', JSON.stringify(window.AppState.pendingStockItems)); } catch (_) {}
   renderPendingStockItems();
 }
 
@@ -986,7 +998,7 @@ function removePendingStockItem(code) {
   const normalizedCode = String(code || '').trim().toUpperCase();
   if (!normalizedCode) return;
   window.AppState.pendingStockItems = (window.AppState.pendingStockItems || []).filter(item => item.code !== normalizedCode);
-  localStorage.setItem('aura_pending_stock_items', JSON.stringify(window.AppState.pendingStockItems));
+  try { localStorage.setItem('aura_pending_stock_items', JSON.stringify(window.AppState.pendingStockItems)); } catch (_) {}
   renderPendingStockItems();
 }
 
@@ -1016,10 +1028,23 @@ function renderPendingStockItems() {
     const code = document.createElement('span');
     code.className = 'font-black text-slate-800';
     code.textContent = `Código: ${item.code}`;
+    details.append(code);
+    if (item.name) {
+      const name = document.createElement('span');
+      name.className = 'font-semibold text-slate-700';
+      name.textContent = `Nombre: ${item.name}`;
+      details.append(name);
+    }
+    if (item.price !== undefined && item.price !== null && item.price !== '' && Number.isFinite(Number(item.price))) {
+      const price = document.createElement('span');
+      price.className = 'font-semibold text-emerald-700';
+      price.textContent = `Precio: $${Number(item.price).toFixed(2)}`;
+      details.append(price);
+    }
     const stock = document.createElement('span');
     stock.className = 'font-semibold text-amber-700';
     stock.textContent = `Stock del archivo: ${item.stock}`;
-    details.append(code, stock);
+    details.append(stock);
 
     const createButton = document.createElement('button');
     createButton.type = 'button';
@@ -1037,6 +1062,12 @@ window.openPendingStockProduct = function(item) {
   resetProductForm();
   document.getElementById('formProdCode').value = item.code;
   document.getElementById('formProdStock').value = item.stock;
+  const nameInput = document.getElementById('formProdName');
+  if (nameInput && item.name) nameInput.value = item.name;
+  const priceInput = document.getElementById('formProdPrice');
+  if (priceInput && item.price !== undefined && item.price !== null && item.price !== '' && Number.isFinite(Number(item.price))) {
+    priceInput.value = Number(item.price).toFixed(2);
+  }
   document.getElementById('productFormMode').innerText = 'Artículo pendiente · Completa los datos y guarda';
   toggleAdminSubmenu('inventory', true);
   document.querySelectorAll('.admin-sidebar-submenu button').forEach(button => button.classList.toggle('is-active', button.getAttribute('onclick')?.includes("'inventory-product-create'")));
@@ -1296,11 +1327,289 @@ window.processExcelUpload = async function() {
   reader.readAsArrayBuffer(file);
 };
 
+const STOCK_CODE_HEADER_KEYS = [
+  'codigo', 'cod', 'cod.', 'sku', 'code', 'codigo interno', 'product code', 'productcode',
+  'codigo producto', 'codigo del producto', 'codigo de barras', 'codigo barra', 'barras', 'barra',
+  'referencia', 'ref', 'ref.', 'clave', 'item', 'id'
+];
+const STOCK_QTY_HEADER_KEYS = [
+  'stock', 'cantidad', 'stock nuevo', 'cantidad nueva', 'nuevo stock', 'nueva cantidad',
+  'stock actual', 'cantidad actual', 'stock total', 'stock disponible', 'stock bodega',
+  'existencia', 'existencias', 'unidades', 'qty', 'cant', 'cant.', 'stock fisico',
+  'disponibles', 'disponible', 'saldo', 'inventario'
+];
+const STOCK_NAME_HEADER_KEYS = [
+  'nombre', 'producto', 'nombre del producto', 'product name', 'productname', 'name', 'articulo', 'descripcion'
+];
+const STOCK_PRICE_HEADER_KEYS = [
+  'precio', 'price', 'pvp', 'precio unitario', 'precio venta', 'precio de venta', 'precio publico', 'precio al publico', 'valor'
+];
+const STOCK_VARIANT_HEADER_KEYS = [
+  'variante', 'tono', 'color', 'tono/variante', 'variant name', 'variant', 'opcion', 'presentacion'
+];
+
+function normalizeSpreadsheetHeaderCell(value) {
+  return String(value ?? '')
+    .replace(/^\uFEFF/, '')
+    .trim()
+    .replace(/[_\-/]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function isStockCodeHeader(normalizedHeader) {
+  return STOCK_CODE_HEADER_KEYS.includes(normalizedHeader) ||
+    /(?:^|[\s.])(cod|codigo|sku|barra|barras|referencia|ref)(?:$|[\s.])/.test(normalizedHeader);
+}
+
+function isStockQtyHeader(normalizedHeader) {
+  if (!normalizedHeader || isStockPriceHeader(normalizedHeader)) return false;
+  return STOCK_QTY_HEADER_KEYS.includes(normalizedHeader) ||
+    /(?:^|[\s.])(cant|cantidad|stock|existenc\w*|unidades|qty|saldo|disponibl\w*|inventario)(?:$|[\s.])/.test(normalizedHeader);
+}
+
+function isStockPriceHeader(normalizedHeader) {
+  return STOCK_PRICE_HEADER_KEYS.includes(normalizedHeader) ||
+    /(?:^|[\s.])(precio|price|pvp)(?:$|[\s.])/.test(normalizedHeader);
+}
+
+function isStockNameHeader(normalizedHeader) {
+  return STOCK_NAME_HEADER_KEYS.includes(normalizedHeader) ||
+    /(?:^|[\s.])(nombre|producto|articulo|descripcion|name)(?:$|[\s.])/.test(normalizedHeader);
+}
+
+function parseStockBulkPrice(rawValue) {
+  if (rawValue === undefined || rawValue === null) return null;
+  if (typeof rawValue === 'number') {
+    if (!Number.isFinite(rawValue) || rawValue < 0) return NaN;
+    return Math.round(rawValue * 100) / 100;
+  }
+  const cleaned = String(rawValue).trim();
+  if (!cleaned) return null;
+  let normalized = cleaned.replace(/(?:us\$|usd|\$)/gi, '').replace(/\s+/g, '');
+  if (!normalized) return null;
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(normalized)) {
+    normalized = normalized.replace(/,/g, '');
+  } else if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(normalized)) {
+    normalized = normalized.replace(/\./g, '').replace(',', '.');
+  } else if (/^\d+,\d+$/.test(normalized)) {
+    normalized = normalized.replace(',', '.');
+  }
+  const num = Number(normalized);
+  if (!Number.isFinite(num) || num < 0) return NaN;
+  return Math.round(num * 100) / 100;
+}
+
+function parseStockBulkQuantity(rawValue) {
+  if (rawValue === undefined || rawValue === null) return null;
+  if (typeof rawValue === 'number') {
+    if (!Number.isFinite(rawValue)) return NaN;
+    return Number.isSafeInteger(rawValue) && rawValue >= 0 ? rawValue : NaN;
+  }
+  const cleaned = String(rawValue)
+    .replace(/\u00A0/g, ' ')
+    .trim()
+    .replace(/^(?:us\$|usd|\$)\s*/i, '')
+    .replace(/\s*(?:us\$|usd|\$)$/i, '')
+    .trim();
+  if (!cleaned) return null;
+  // Formato contable de Excel para cero ("-" o "—").
+  if (/^[-—–]$/.test(cleaned)) return 0;
+  // Quita sufijos comunes de unidades (p. ej. "12 und", "12 u.", "12 unidades", "12 pzas").
+  let normalized = cleaned
+    .replace(/\s*(?:unidades|unidad|unds?\.?|uds?\.?|u\.?|pzas?\.?|pcs\.?)$/i, '')
+    .replace(/\s+/g, '');
+  if (!normalized) return null;
+  // Acepta enteros con separadores de miles y/o decimales en cero ("12", "12.00", "12,00", "1,200.00", "1.200,00", "1,200", "1.200").
+  if (/^\d{1,3}(,\d{3})+[.]0+$/.test(normalized)) normalized = normalized.replace(/,/g, '').replace(/\.0+$/, '');
+  else if (/^\d{1,3}(\.\d{3})+[,]0+$/.test(normalized)) normalized = normalized.replace(/\./g, '').replace(/,0+$/, '');
+  else if (/^\d{1,3}(,\d{3})+$/.test(normalized)) normalized = normalized.replace(/,/g, '');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(normalized)) normalized = normalized.replace(/\./g, '');
+  else if (/^\d+[.,]0+$/.test(normalized)) normalized = normalized.replace(/[.,]0+$/, '');
+  else if (/^\d+,\d+$/.test(normalized)) normalized = normalized.replace(',', '.');
+  const num = Number(normalized);
+  if (!Number.isFinite(num) || !Number.isSafeInteger(num) || num < 0) return NaN;
+  return num;
+}
+
+function splitDelimitedCsvLine(line, delimiter) {
+  const cells = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === delimiter && !inQuotes) {
+      cells.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+function parseStockUpdateSheetRows(sheet) {
+  const rawMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
+  if (!Array.isArray(rawMatrix) || !rawMatrix.length) return { rows: [], detectedHeaders: [], hasRecognizedHeaders: false };
+
+  // Compatibilidad con CSV exportado desde Excel en español (separado por ";" o tabulación).
+  const nonEmptyMatrix = rawMatrix
+    .map(row => (Array.isArray(row) ? row : []))
+    .filter(row => row.some(cell => String(cell ?? '').trim() !== ''));
+  if (!nonEmptyMatrix.length) return { rows: [], detectedHeaders: [], hasRecognizedHeaders: false };
+
+  let matrix = nonEmptyMatrix;
+  if (nonEmptyMatrix.every(row => row.length === 1 && String(row[0] ?? '').includes(';'))) {
+    matrix = nonEmptyMatrix.map(row => splitDelimitedCsvLine(String(row[0] ?? ''), ';'));
+  } else if (nonEmptyMatrix.every(row => row.length === 1 && String(row[0] ?? '').includes('\t'))) {
+    matrix = nonEmptyMatrix.map(row => splitDelimitedCsvLine(String(row[0] ?? ''), '\t'));
+  }
+
+  let headerRowIndex = -1;
+  let hasBothHeaders = false;
+  const maxScan = Math.min(matrix.length, 15);
+  for (let i = 0; i < maxScan; i++) {
+    const headers = matrix[i].map(normalizeSpreadsheetHeaderCell);
+    if (headers.some(isStockCodeHeader) && headers.some(isStockQtyHeader)) {
+      headerRowIndex = i;
+      hasBothHeaders = true;
+      break;
+    }
+  }
+  if (headerRowIndex === -1) {
+    for (let i = 0; i < maxScan; i++) {
+      const headers = matrix[i].map(normalizeSpreadsheetHeaderCell);
+      if (headers.some(isStockCodeHeader) || headers.some(isStockQtyHeader)) {
+        headerRowIndex = i;
+        break;
+      }
+    }
+  }
+
+  // Si el archivo no tiene encabezados y trae directamente [codigo, nombre, precio, stock] o [codigo, stock]:
+  if (headerRowIndex === -1 && matrix[0].length >= 4) {
+    const firstCode = String(matrix[0][0] ?? '').trim();
+    const firstPrice = parseStockBulkPrice(matrix[0][2]);
+    const firstStock = parseStockBulkQuantity(matrix[0][3]);
+    const priceValid = firstPrice === null || Number.isFinite(firstPrice);
+    if (firstCode && priceValid && firstStock !== null && Number.isSafeInteger(firstStock)) {
+      const rows = matrix.map(cells => ({
+        codigo: String(cells[0] ?? '').trim(),
+        nombre: String(cells[1] ?? '').trim(),
+        precio: String(cells[2] ?? '').trim(),
+        stock: String(cells[3] ?? '').trim(),
+        variante: String(cells[4] ?? '').trim()
+      }));
+      return {
+        rows,
+        detectedHeaders: ['(sin encabezados: Código, Nombre, Precio, Stock)'],
+        hasRecognizedHeaders: true
+      };
+    }
+  }
+  if (headerRowIndex === -1 && matrix[0].length >= 2) {
+    const firstCode = String(matrix[0][0] ?? '').trim();
+    const firstQty = parseStockBulkQuantity(matrix[0][1]);
+    if (firstCode && firstQty !== null && Number.isSafeInteger(firstQty)) {
+      const rows = matrix.map(cells => ({
+        codigo: String(cells[0] ?? '').trim(),
+        stock: String(cells[1] ?? '').trim(),
+        nombre: String(cells[2] ?? '').trim(),
+        variante: String(cells[3] ?? '').trim()
+      }));
+      return {
+        rows,
+        detectedHeaders: ['(sin encabezados: columna 1 = Código, columna 2 = Stock)'],
+        hasRecognizedHeaders: true
+      };
+    }
+  }
+
+  const effectiveHeaderIndex = headerRowIndex >= 0 ? headerRowIndex : 0;
+  const rawHeaders = matrix[effectiveHeaderIndex].map(cell => String(cell ?? '').replace(/^\uFEFF/, '').trim());
+  const detectedHeaders = rawHeaders.filter(Boolean);
+  const rows = [];
+  for (let i = effectiveHeaderIndex + 1; i < matrix.length; i++) {
+    const cells = matrix[i];
+    if (!cells.some(cell => String(cell ?? '').trim() !== '')) continue;
+    const obj = {};
+    rawHeaders.forEach((header, colIdx) => {
+      if (!header) return;
+      const cellValue = cells[colIdx] ?? '';
+      if (!(header in obj) || String(obj[header] ?? '').trim() === '') {
+        obj[header] = cellValue;
+      }
+    });
+    rows.push(obj);
+  }
+  return { rows, detectedHeaders, hasRecognizedHeaders: hasBothHeaders };
+}
+
+function detectCsvDelimiter(text) {
+  const firstLines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(line => line.trim()).slice(0, 5);
+  let semicolons = 0;
+  let commas = 0;
+  let tabs = 0;
+  for (const line of firstLines) {
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') inQuotes = !inQuotes;
+      else if (!inQuotes) {
+        if (ch === ';') semicolons++;
+        else if (ch === ',') commas++;
+        else if (ch === '\t') tabs++;
+      }
+    }
+  }
+  if (semicolons > 0 && semicolons >= commas && semicolons >= tabs) return ';';
+  if (tabs > 0 && tabs > commas) return '\t';
+  return ',';
+}
+
+function readStockWorkbookFromBytes(bytes, fileName = '') {
+  if (/\.csv$/i.test(String(fileName || ''))) {
+    let text = '';
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch (_) {
+      text = new TextDecoder('windows-1252').decode(bytes);
+    }
+    const delimiter = detectCsvDelimiter(text);
+    return XLSX.read(text, { type: 'string', raw: false, FS: delimiter });
+  }
+  return XLSX.read(bytes, { type: 'array', raw: false });
+}
+
+function pickStockRowEntry(normalizedRow, keys, headerMatcher) {
+  for (const key of keys) {
+    const lookupKey = normalizeSpreadsheetHeaderCell(key);
+    const matchedExact = Object.entries(normalizedRow).find(([k, v]) =>
+      normalizeSpreadsheetHeaderCell(k) === lookupKey && v !== undefined && v !== null && String(v).trim() !== ''
+    );
+    if (matchedExact) return { header: matchedExact[0], value: matchedExact[1] };
+  }
+  const matched = Object.entries(normalizedRow).find(([k, v]) =>
+    headerMatcher(normalizeSpreadsheetHeaderCell(k)) && v !== undefined && v !== null && String(v).trim() !== ''
+  );
+  return matched ? { header: matched[0], value: matched[1] } : { header: '', value: '' };
+}
+
+function pickStockRowValue(normalizedRow, keys, headerMatcher) {
+  return pickStockRowEntry(normalizedRow, keys, headerMatcher).value;
+}
+
 window.processStockBulkUpdate = async function() {
   if (!window.adminAccess?.require()) return;
   const fileInput = document.getElementById('stockBulkFileInput');
   if (!fileInput.files || fileInput.files.length === 0) {
-    showAdminToast("Por favor selecciona un archivo Excel (.xlsx, .xls o .csv) con Codigo y Cantidad.", 'warning');
+    showAdminToast("Por favor selecciona un archivo Excel (.xlsx, .xls o .csv) con Codigo, Nombre, Precio y Stock.", 'warning');
     return;
   }
 
@@ -1313,66 +1622,75 @@ window.processStockBulkUpdate = async function() {
   }
 
   const file = fileInput.files[0];
+  const setStockBulkStatus = (message, tone = 'info') => {
+    const el = document.getElementById('stockBulkResultStatus');
+    if (!el) return;
+    const toneClasses = {
+      success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+      warning: 'border-amber-200 bg-amber-50 text-amber-800',
+      error: 'border-red-200 bg-red-50 text-red-700',
+      info: 'border-slate-200 bg-slate-50 text-slate-700'
+    };
+    el.className = `rounded-xl border px-3 py-2 text-xs font-semibold ${toneClasses[tone] || toneClasses.info}`;
+    el.textContent = message;
+  };
+  setStockBulkStatus(`Procesando archivo "${file.name}"...`, 'info');
   const reader = new FileReader();
 
   reader.onload = async function(e) {
     const missingItems = new Map();
     try {
+      if (!Array.isArray(window.AppState.products) || window.AppState.products.length === 0) {
+        await loadProducts();
+      }
       const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: 'array' });
-      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(firstSheet);
+      const workbook = readStockWorkbookFromBytes(data, file.name);
+      const sheetNames = Array.isArray(workbook.SheetNames) ? workbook.SheetNames : [];
+      let parsedSheet = { rows: [], detectedHeaders: [], hasRecognizedHeaders: false };
+      for (const sheetName of sheetNames) {
+        const candidate = parseStockUpdateSheetRows(workbook.Sheets[sheetName]);
+        if (candidate.rows.length > 0 && candidate.hasRecognizedHeaders) {
+          parsedSheet = candidate;
+          break;
+        }
+        if (!parsedSheet.rows.length && candidate.rows.length > 0) {
+          parsedSheet = candidate;
+        }
+      }
+      const { rows, detectedHeaders } = parsedSheet;
 
       if (rows.length === 0) {
-        showAdminToast("El archivo está vacío.", 'warning');
+        showAdminToast("El archivo está vacío o no contiene filas de datos.", 'warning');
         return;
       }
       let updated = 0;
       const stockUpdates = new Map();
       const ambiguousCodes = new Set();
+      const invalidQuantityEntries = [];
+      let lastQtyHeaderUsed = '';
 
       for (const row of rows) {
-        const code = String([
-          row.Codigo,
-          row.Código,
-          row.codigo,
-          row.code,
-          row.SKU,
-          row['Código Interno'],
-          row['Product code']
-        ].find(value => value !== undefined && value !== null && String(value).trim() !== '') || '').trim().toUpperCase();
-        const rawQuantity = [
-          row.Cantidad,
-          row.cantidad,
-          row.Stock,
-          row.stock,
-          row['Stock Nuevo'],
-          row['Cantidad Nueva']
-        ].find(value => value !== undefined && value !== null && String(value).trim() !== '');
-        const quantity = Number(rawQuantity);
-        const productName = String([
-          row.Producto,
-          row.producto,
-          row.Nombre,
-          row.nombre,
-          row['Nombre del producto'],
-          row['Product name']
-        ].find(value => value !== undefined && value !== null && String(value).trim() !== '') || '').trim();
-        const variantName = String([
-          row.Variante,
-          row.variante,
-          row.Tono,
-          row.tono,
-          row.Color,
-          row.color,
-          row['Tono/Variante'],
-          row['Variant name']
-        ].find(value => value !== undefined && value !== null && String(value).trim() !== '') || '').trim();
+        const normalizedRow = normalizeImportRow(row);
+        const rawCode = pickStockRowValue(normalizedRow, STOCK_CODE_HEADER_KEYS, isStockCodeHeader);
+        const code = normalizeProductCode(rawCode);
+        const qtyEntry = pickStockRowEntry(normalizedRow, STOCK_QTY_HEADER_KEYS, isStockQtyHeader);
+        const rawQuantity = qtyEntry.value;
+        if (qtyEntry.header) lastQtyHeaderUsed = qtyEntry.header;
+        const priceEntry = pickStockRowEntry(normalizedRow, STOCK_PRICE_HEADER_KEYS, isStockPriceHeader);
+        const rawPrice = priceEntry.value;
+        const isCostPriceColumn = /\bcosto\b/.test(normalizeSpreadsheetHeaderCell(priceEntry.header));
+        const productName = String(pickStockRowValue(normalizedRow, STOCK_NAME_HEADER_KEYS, isStockNameHeader) || '').trim();
+        const variantName = String(pickImportValue(normalizedRow, STOCK_VARIANT_HEADER_KEYS) || '').trim();
 
-        if (!code || rawQuantity === undefined) continue;
+        if (!code || isSpreadsheetSummaryRow(code, productName)) continue;
+        const quantity = parseStockBulkQuantity(rawQuantity);
+        if (quantity === null) continue;
         if (!Number.isSafeInteger(quantity) || quantity < 0) {
-          throw new Error(`La cantidad del código ${code} debe ser un entero no negativo.`);
+          invalidQuantityEntries.push({ code, value: String(rawQuantity ?? '').trim() });
+          continue;
         }
+        const parsedPrice = parseStockBulkPrice(rawPrice);
+        const validPrice = parsedPrice !== null && Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : null;
 
         const codeMatches = window.AppState.products.filter(product =>
           normalizeProductCode(product.code || product.productCode) === code
@@ -1399,10 +1717,17 @@ window.processStockBulkUpdate = async function() {
         if (candidates.length !== 1) {
           if (codeMatches.length) ambiguousCodes.add(code);
           else {
+            const previousMissing = missingItems.get(code);
             const nextStock = Math.max(0, quantity);
-            const totalStock = (missingItems.get(code)?.stock || 0) + nextStock;
+            const totalStock = (previousMissing?.stock || 0) + nextStock;
             if (!Number.isSafeInteger(totalStock)) throw new Error(`El stock total del código ${code} excede el límite permitido.`);
-            missingItems.set(code, { code, stock: totalStock });
+            const pendingItem = {
+              code,
+              name: productName || previousMissing?.name || '',
+              price: validPrice !== null ? validPrice : (previousMissing?.price ?? null),
+              stock: totalStock
+            };
+            missingItems.set(code, pendingItem);
           }
           continue;
         }
@@ -1410,6 +1735,9 @@ window.processStockBulkUpdate = async function() {
         const product = candidates[0];
         const nextStock = Math.max(0, Number(quantity));
         const change = stockUpdates.get(product.id) || { product, variantStocks: new Map() };
+        if (validPrice !== null && validPrice > 0 && !isCostPriceColumn) {
+          change.price = validPrice;
+        }
         if (variantName) {
           const variants = Array.isArray(product.variants) ? product.variants : [];
           const variant = variants.find(item =>
@@ -1436,6 +1764,9 @@ window.processStockBulkUpdate = async function() {
             data.stock = change.stock;
             if (change.stock > Number(product.stock || 0)) data.lastRestockedAt = new Date().toISOString();
           }
+          if (change.price !== undefined && change.price > 0) {
+            data.price = change.price;
+          }
           if (change.variantStocks.size) {
             const increasedVariantStock = [...change.variantStocks].some(([name, value]) => {
               const oldStock = (product.variants || []).find(variant => variant.name === name)?.stock;
@@ -1457,16 +1788,40 @@ window.processStockBulkUpdate = async function() {
       await loadProducts();
       fileInput.value = '';
 
+      const invalidSummarySamples = invalidQuantityEntries.slice(0, 4).map(item => `${item.code}: "${item.value}"`).join(', ');
+      const invalidSuffix = invalidQuantityEntries.length
+        ? ` Se omitieron ${invalidQuantityEntries.length} filas con cantidad inválida (${invalidSummarySamples}).`
+        : '';
+      const ambiguousSuffix = ambiguousCodes.size
+        ? ` No se actualizaron ${ambiguousCodes.size} filas con código ambiguo; agrega el nombre del producto y/o la variante.`
+        : '';
+
       if (missingItems.size) {
         savePendingStockItems([...missingItems.values()]);
-        showAdminToast(`Se actualizaron ${updated} productos. ${missingItems.size} códigos no encontrados se agregaron a Artículos pendientes.${ambiguousCodes.size ? ` No se actualizaron ${ambiguousCodes.size} filas con código ambiguo; agrega el nombre del producto y/o la variante.` : ''}`, 'success');
+        const summaryMsg = `Se actualizaron ${updated} productos. ${missingItems.size} códigos no encontrados se agregaron a Artículos pendientes.${ambiguousSuffix}${invalidSuffix}`;
+        setStockBulkStatus(summaryMsg, 'success');
+        showAdminToast(summaryMsg, 'success');
         openAdminSection('inventory', 'inventory-pending');
+      } else if (updated === 0 && ambiguousCodes.size === 0 && invalidQuantityEntries.length > 0) {
+        const colNote = lastQtyHeaderUsed ? ` en la columna "${lastQtyHeaderUsed}"` : '';
+        const headersNote = detectedHeaders.length ? ` · Columnas detectadas: ${detectedHeaders.slice(0, 6).join(', ')}.` : '';
+        const errMsg = `No se pudo actualizar ninguna fila porque las cantidades${colNote} no son enteros válidos (${invalidSummarySamples})${headersNote}`;
+        setStockBulkStatus(errMsg, 'error');
+        showAdminToast(errMsg, 'error');
+      } else if (updated === 0 && ambiguousCodes.size === 0) {
+        const warnMsg = `No se detectaron filas válidas de Codigo, Nombre, Precio y Stock.${detectedHeaders.length ? ` Columnas detectadas: ${detectedHeaders.slice(0, 6).join(', ')}.` : ''}`;
+        setStockBulkStatus(warnMsg, 'warning');
+        showAdminToast(warnMsg, 'warning');
       } else {
-        showAdminToast(`Stock actualizado correctamente para ${updated} productos.${ambiguousCodes.size ? ` No se actualizaron ${ambiguousCodes.size} filas con código ambiguo; agrega el nombre del producto y/o la variante.` : ''}`, 'success');
+        const okMsg = `Stock actualizado correctamente para ${updated} productos.${ambiguousSuffix}${invalidSuffix}`;
+        setStockBulkStatus(okMsg, 'success');
+        showAdminToast(okMsg, 'success');
       }
     } catch (error) {
       console.error("Error actualizando stock masivo:", error);
-      showAdminToast(`No fue posible actualizar el stock: ${error?.message || 'Revisa las columnas Codigo y Cantidad.'}`, 'error');
+      const catchMsg = `No fue posible actualizar el stock: ${error?.message || 'Revisa las columnas Codigo, Nombre, Precio y Stock.'}`;
+      setStockBulkStatus(catchMsg, 'error');
+      showAdminToast(catchMsg, 'error');
       if (missingItems.size) {
         savePendingStockItems([...missingItems.values()]);
         openAdminSection('inventory', 'inventory-pending');

@@ -73,7 +73,7 @@
         ]
       },
       {
-        "source": "**/*.@(html|json)",
+        "source": "{/,/admin,/contacto,/nosotros,/politicas,**/*.@(html|json)}",
         "headers": [
           {
             "key": "Cache-Control",

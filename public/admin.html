@@ -599,11 +599,12 @@
                 </div>
               </div>
             </div>
-            <p class="text-xs text-gray-500 leading-relaxed">Usa <span class="font-semibold text-gray-700">Codigo</span> y <span class="font-semibold text-gray-700">Cantidad</span>. Si el código aparece en varios productos, agrega <span class="font-semibold text-gray-700">Nombre</span>; para cambiar el stock de un tono específico, agrega también <span class="font-semibold text-gray-700">Variante</span>.</p>
+            <p class="text-xs text-gray-500 leading-relaxed">Formato recomendado: <span class="font-semibold text-gray-700">Codigo, Nombre, Precio, Stock</span>. Actualiza stock y precio de productos existentes y envía los códigos nuevos a <span class="font-semibold text-amber-700">Artículos pendientes</span> con sus datos precargados. Para cambiar el stock de un tono específico, agrega también <span class="font-semibold text-gray-700">Variante</span>.</p>
             <input type="file" id="stockBulkFileInput" accept=".xlsx, .xls, .csv" class="block w-full text-xs text-gray-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 border border-slate-200 rounded-xl bg-slate-50">
             <button onclick="processStockBulkUpdate()" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-2.75 rounded-xl text-xs font-bold transition shadow-lg shadow-amber-500/20">
-              Actualizar stock por código
+              Actualizar stock y precio por código
             </button>
+            <p id="stockBulkResultStatus" class="hidden rounded-xl border px-3 py-2 text-xs font-semibold" role="status" aria-live="polite"></p>
           </div>
         </div>
 
