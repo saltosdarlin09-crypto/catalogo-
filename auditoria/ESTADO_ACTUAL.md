@@ -2,6 +2,7 @@
 
 - **Fecha:** 2026-12-18
 - **Rama activa:** `develop` (`main` permanece intacta en `40af7d6`)
+- **Estado de Firebase Hosting:** **PUBLICADO EN VIVO** en `https://cris-cosmeticos-accesorios.web.app` desde `develop` (`CP-20`, commit `7721ae8`, `62` archivos, solo Hosting; `firestore.rules` y Worker de empleados siguen pendientes de autorización explícita).
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
 - **Estado de pruebas:** `npm test` (`node --test`) -> **387 aprobadas, 0 fallidas, 3 omitidas** + **Emulador Firestore real (`npm run test:rules`):** **3/3 aprobadas, 0 fallidas**
 - **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito, carrusel "Descubre productos similares" y galería unificada bidireccional (**0 superposiciones, 0 desbordamientos, 0 errores JS**).

@@ -331,3 +331,27 @@
   - `npm test` (`node --test`) incluyendo `tests/informational-pages-and-locations.test.cjs`: **387 aprobadas, 0 fallidas, 3 omitidas** (emulador Firestore ya verificado 3/3 en `CP-19`, sin cambios en `firestore.rules`).
   - **Chrome headless real:** capturas visuales verificadas en `locales.html` (1440px y móvil), `contacto.html`, `nosotros.html` y `politicas.html` (0 errores JS, 0 desbordamientos).
 - **Despliegue en Firebase / cambios en Firestore:** NO ejecutados.
+
+## CP-21 — Publicación Autorizada en Firebase Hosting y Revisión Integral en Vivo (`develop`)
+- **Fecha:** 2026-12-18
+- **Rama publicada:** `develop` (`7721ae8685b89d3583adf61ea03bc1e8699dc6af`; `main` intacta en `40af7d69b5fdef6545de7aa3d0d90ce9c11110db`)
+- **Proyecto Firebase:** `cris-cosmeticos-accesorios` (`532506692798`)
+- **URL publicada:** `https://cris-cosmeticos-accesorios.web.app`
+- **Comando ejecutado:** `npx --yes firebase-tools@14 deploy --only hosting --project cris-cosmeticos-accesorios --non-interactive` (`62` archivos subidos y liberados).
+- **Alcance estricto respetado:** **solo Firebase Hosting** (NO se desplegaron `firestore.rules`, índices, Cloud Functions ni Cloudflare Workers; NO se crearon cuentas reales ni se escribió en Firestore).
+- **Verificación previa al despliegue:**
+  - `git status` limpio y sincronizado con `origin/develop` (`7721ae8`).
+  - `npm ci` + `npm run build` (`tailwindcss`) + `npm test` (`node --test`): **387 aprobadas, 0 fallidas**.
+  - Emulador real de Firestore (`firebase-tools@14` en puerto `8085`, `npm run test:rules`): **3/3 suites aprobadas, 0 fallidas, 0 omitidas**.
+- **Revisión integral en vivo sobre `https://cris-cosmeticos-accesorios.web.app` (Chrome headless CDP, solo lectura):**
+  - **Errores de consola JS / excepciones:** `0` errores (`consoleErrors: []`, `pageErrors: []`).
+  - **Desbordamiento horizontal (`overflowX`):** `false` en todas las vistas auditadas (`1440px` y móvil `390px`).
+  - **Inicio y catálogo:** logotipo oficial, banner principal, barra de familias transparente (`rgba(0, 0, 0, 0)`), marcas, «Nuevos ingresos» adaptativo, footer con logotipo sin recuadro blanco (`rgba(0, 0, 0, 0)`) y enlace «Ubicación de nuestros locales» en Ayuda, `54` productos visibles cargados desde Firestore, botón `#crisCatalogMore` eliminado y centinela `#crisCatalogSentinel` activo.
+  - **Ficha detallada, galería, favoritos y carrito:** probado en vivo con `LABIAL LOCKED MATTE ITALIA DELUXE` (`8` tonos, `15` miniaturas unificadas, `mediaPosition: static`, zoom accesible, `12` tarjetas relacionadas sin stock visual, favoritos sincronizados y carrito con apertura/cierre por fondo oscuro, limpiando estado local tras la prueba).
+  - **Menú móvil (`390px`):** 4 tarjetas blancas compactas con 4 iconos Lucide individuales y 4 flechas derechas.
+  - **Páginas informativas (`/locales`, `/contacto`, `/nosotros`, `/politicas`):** diseño Premium Minimalista unificado, ambos enlaces oficiales de Google Maps (`Cris Cosmetics` y `Cris Accesorios`) + horarios reales cargados desde Firestore (`Lunes a Sábado: 9:00h a 20:00h Domingo: 10:00h a 18:00h`), WhatsApp `593990244939`, 4 redes sociales, 0 iframes y 6 bloques limpios en políticas.
+  - **Administrador (`/admin`):** nuevo diálogo Premium Minimalista blanco/rosa cargado, `data-admin-locked="true"`, `adminView.inert === true`, botón Google + soporte «Usuario o correo electrónico», `admin-premium.css` activo y módulo de empleados indicando «Pendiente de activación» hasta desplegar su backend.
+- **Procedimiento de reversión inmediata de Hosting (en caso de necesitar volver a la versión anterior):**
+  1. Abrir Firebase Console → `cris-cosmeticos-accesorios` → **Hosting** → **Historial de lanzamientos**.
+  2. Seleccionar la versión inmediatamente anterior al lanzamiento de `CP-21` y pulsar **Revertir** (restaura la versión previa en segundos sin tocar Firestore ni el código en GitHub).
+  3. Alternativa CLI: `firebase hosting:clone cris-cosmeticos-accesorios:<VERSION_ID_ANTERIOR> cris-cosmeticos-accesorios:live`.
