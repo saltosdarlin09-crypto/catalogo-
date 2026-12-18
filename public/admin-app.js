@@ -2022,6 +2022,7 @@ window.resetOrderFilters = function() {
   document.getElementById('orderDateFrom').value = '';
   document.getElementById('orderDateTo').value = '';
   const statusFilter = document.getElementById('orderStatusFilter'); if (statusFilter) statusFilter.value = 'all';
+  window.AppState.ordersPage = 1;
   window.renderOrdersTable();
 };
 
@@ -2064,7 +2065,10 @@ window.searchSpecificOrder = async function() {
 };
 
 window.updateOrderStatus = async function(orderId, nextStatus, options = {}) {
-  if (!window.adminAccess?.require()) return;
+  const allowed = window.adminAccess?.requirePermission
+    ? window.adminAccess.requirePermission('orders', 'edit', 'Tu rol no tiene permiso para actualizar pedidos.')
+    : Boolean(window.adminAccess?.require());
+  if (!allowed) return;
   if (!orderId || !['Pendiente','Confirmado','Despachado','Entregado','Anulado'].includes(nextStatus)) return;
   try {
     // Lectura directa por identificador; solo se recorre la colección si se recibió un código de pedido.
@@ -2238,7 +2242,10 @@ window.resetAllOrders = async function() {
 
 // Solicitudes creadas por clientes: no descuentan inventario hasta confirmar en administración.
 window.confirmWhatsAppRequest = async function(requestId) {
-  if (!window.adminAccess?.require()) return;
+  const allowed = window.adminAccess?.requirePermission
+    ? window.adminAccess.requirePermission('orders', 'edit', 'Tu rol no tiene permiso para confirmar solicitudes de pedidos.')
+    : Boolean(window.adminAccess?.require());
+  if (!allowed) return;
   if (!confirm('¿Confirmar este pedido y descontar las existencias actuales? Verifica antes el pago con el cliente por WhatsApp.')) return;
   try {
     const requestRef = doc(db,'orderRequests',requestId);
@@ -2338,7 +2345,10 @@ window.confirmWhatsAppRequest = async function(requestId) {
   } catch(err) { console.error('No se pudo confirmar solicitud',err); showAdminToast('No se pudo confirmar: '+(err.message||'error de Firebase'), 'error'); }
 };
 window.rejectWhatsAppRequest = async function(requestId) {
-  if (!window.adminAccess?.require() || !confirm('¿Anular esta solicitud sin descontar inventario?')) return;
+  const allowed = window.adminAccess?.requirePermission
+    ? window.adminAccess.requirePermission('orders', 'edit', 'Tu rol no tiene permiso para anular solicitudes de pedidos.')
+    : Boolean(window.adminAccess?.require());
+  if (!allowed || !confirm('¿Anular esta solicitud sin descontar inventario?')) return;
   try { await runTransaction(db,async tx=>{
     const ref=doc(db,'orderRequests',requestId), snap=await tx.get(ref);
     if (!snap.exists() || snap.data().status!=='Pendiente') throw new Error('La solicitud ya fue gestionada.');
@@ -2381,16 +2391,39 @@ window.loadOrdersIfStale = function(maxAgeMs = 120000) {
   window.renderOrdersTable();
 };
 
+const ORDERS_PAGE_SIZE = 25;
+let lastOrdersFilterSignature = '';
+
+function buildCustomerOrderWhatsAppUrl(order) {
+  const phone = String(order?.customerPhone || '').trim();
+  if (!phone) return '';
+  const name = String(order?.customerName || '').trim();
+  const code = String(order?.code || '').trim();
+  const greeting = name ? `Hola ${name},` : 'Hola,';
+  const msg = `${greeting} te escribimos de Cris Cosmétics y Accesorios respecto a tu pedido ${code}.`;
+  return buildConfiguredWhatsAppUrl(phone, msg);
+}
+
 window.renderOrdersTable = function() {
   const tbody = document.getElementById('ordersTableBody');
   if (!tbody) return;
   const orders = Array.isArray(window.AppState.orders) ? window.AppState.orders : [];
+  const paginationBar = document.getElementById('ordersPaginationBar');
+  const paginationInfo = document.getElementById('ordersPaginationInfo');
+  const paginationPage = document.getElementById('ordersPaginationPage');
+  const prevBtn = document.getElementById('ordersPrevPageBtn');
+  const nextBtn = document.getElementById('ordersNextPageBtn');
   try {
     const codeFilter = document.getElementById('orderSearchInput').value.trim().toUpperCase();
     const monthFilter = document.getElementById('orderMonthFilter').value;
     const dateFrom = document.getElementById('orderDateFrom').value;
     const dateTo = document.getElementById('orderDateTo').value;
     const statusFilter = document.getElementById('orderStatusFilter')?.value || 'all';
+    const filterSignature = `${codeFilter}|${monthFilter}|${dateFrom}|${dateTo}|${statusFilter}`;
+    if (filterSignature !== lastOrdersFilterSignature) {
+      lastOrdersFilterSignature = filterSignature;
+      window.AppState.ordersPage = 1;
+    }
 
     const filteredOrders = orders.filter(order => {
       const createdAt = new Date(order.createdAt);
@@ -2411,11 +2444,34 @@ window.renderOrdersTable = function() {
 
     if (filteredOrders.length === 0) {
       tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-xs text-gray-400">Sin órdenes registradas con estos filtros.</td></tr>';
+      if (paginationBar) paginationBar.classList.add('hidden');
       return;
     }
 
+    const totalPages = Math.max(1, Math.ceil(filteredOrders.length / ORDERS_PAGE_SIZE));
+    const currentPage = Math.min(totalPages, Math.max(1, Number(window.AppState.ordersPage) || 1));
+    window.AppState.ordersPage = currentPage;
+    const startIdx = (currentPage - 1) * ORDERS_PAGE_SIZE;
+    const pageOrders = filteredOrders.slice(startIdx, startIdx + ORDERS_PAGE_SIZE);
+
+    if (paginationBar) {
+      paginationBar.classList.toggle('hidden', filteredOrders.length <= ORDERS_PAGE_SIZE);
+      if (paginationInfo) {
+        paginationInfo.textContent = `Mostrando ${startIdx + 1}–${startIdx + pageOrders.length} de ${filteredOrders.length} pedidos`;
+      }
+      if (paginationPage) paginationPage.textContent = `${currentPage} / ${totalPages}`;
+      if (prevBtn) {
+        prevBtn.disabled = currentPage <= 1;
+        prevBtn.onclick = () => { window.AppState.ordersPage = Math.max(1, currentPage - 1); window.renderOrdersTable(); };
+      }
+      if (nextBtn) {
+        nextBtn.disabled = currentPage >= totalPages;
+        nextBtn.onclick = () => { window.AppState.ordersPage = Math.min(totalPages, currentPage + 1); window.renderOrdersTable(); };
+      }
+    }
+
     tbody.replaceChildren();
-    filteredOrders.forEach(order => {
+    pageOrders.forEach(order => {
       const row = document.createElement('tr');
       row.className = 'hover:bg-gray-50';
       const createCell = className => {
@@ -2431,10 +2487,23 @@ window.renderOrdersTable = function() {
       const customerNameEl = document.createElement('div');
       customerNameEl.className = 'text-xs font-bold text-gray-900';
       customerNameEl.textContent = customerNameText || 'Sin datos';
-      const customerPhoneEl = document.createElement('div');
-      customerPhoneEl.className = 'text-[11px] text-gray-500';
+      const customerPhoneWrap = document.createElement('div');
+      customerPhoneWrap.className = 'flex items-center gap-1.5 text-[11px] text-gray-500';
+      const customerPhoneEl = document.createElement('span');
       customerPhoneEl.textContent = customerPhoneText || '—';
-      customerCell.append(customerNameEl, customerPhoneEl);
+      customerPhoneWrap.appendChild(customerPhoneEl);
+      const waUrl = buildCustomerOrderWhatsAppUrl(order);
+      if (waUrl && waUrl.startsWith('https://wa.me/')) {
+        const waLink = document.createElement('a');
+        waLink.href = waUrl;
+        waLink.target = '_blank';
+        waLink.rel = 'noopener noreferrer';
+        waLink.className = 'inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 hover:bg-emerald-100';
+        waLink.textContent = 'WhatsApp';
+        waLink.setAttribute('aria-label', `Contactar por WhatsApp a ${customerNameText || customerPhoneText}`);
+        customerPhoneWrap.appendChild(waLink);
+      }
+      customerCell.append(customerNameEl, customerPhoneWrap);
       const date = new Date(order.createdAt);
       createCell('px-6 py-3.5 text-xs text-gray-500').textContent =
         Number.isNaN(date.getTime()) ? 'Fecha inválida' : date.toLocaleDateString();
@@ -3951,7 +4020,10 @@ window.addSubfamilyFromProductForm = async function() {
 };
 
 window.quickStockChange = async function(id, delta) {
-  if (!window.adminAccess?.require()) return;
+  const allowed = window.adminAccess?.requirePermission
+    ? window.adminAccess.requirePermission('inventory', 'edit', 'Tu rol no tiene permiso para ajustar existencias.')
+    : Boolean(window.adminAccess?.require());
+  if (!allowed) return;
   const p = window.AppState.products.find(x => x.id === id);
   if (!p) return;
   const newStock = Math.max(0, Number(p.stock || 0) + Number(delta || 0));
@@ -3999,10 +4071,21 @@ window.openOrderDetailModal = function(order) {
     ? order.status : 'Pendiente';
   const customerNameEl = document.getElementById('modalOrderCustomerName');
   const customerPhoneEl = document.getElementById('modalOrderCustomerPhone');
+  const customerWaLink = document.getElementById('modalOrderWhatsappLink');
   const customerName = String(order?.customerName || '').trim();
   const customerPhone = String(order?.customerPhone || '').trim();
   if (customerNameEl) customerNameEl.textContent = customerName || 'No registrado';
   if (customerPhoneEl) customerPhoneEl.textContent = `WhatsApp: ${customerPhone || 'No registrado'}`;
+  if (customerWaLink) {
+    const waUrl = buildCustomerOrderWhatsAppUrl(order);
+    if (waUrl && waUrl.startsWith('https://wa.me/')) {
+      customerWaLink.href = waUrl;
+      customerWaLink.classList.remove('hidden');
+    } else {
+      customerWaLink.href = '#';
+      customerWaLink.classList.add('hidden');
+    }
+  }
 
   const itemsContainer = document.getElementById('modalOrderItems');
   itemsContainer.replaceChildren();
@@ -4241,7 +4324,10 @@ window.populateDayBannerSelector = function() {
 };
 
 window.saveDayBannerSelection = async function() {
-  if (!window.adminAccess?.require()) return;
+  const allowed = window.adminAccess?.requirePermission
+    ? window.adminAccess.requirePermission('storeDesign', 'edit', 'Tu rol no tiene permiso para modificar el banner principal.')
+    : Boolean(window.adminAccess?.require());
+  if (!allowed) return;
   const select = document.getElementById('dayBannerProductSelect');
   if (!select) return;
 

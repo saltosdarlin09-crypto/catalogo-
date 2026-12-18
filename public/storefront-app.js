@@ -251,7 +251,7 @@ function syncProductCardStates(targetProductId = null, options = {}) {
       button.dataset.inCart = 'true';
       button.classList.add('is-in-cart');
       button.innerHTML = `${lucideIconMarkup('shopping-cart')}<span>En el carrito</span>`;
-      button.setAttribute('aria-label', `${name} en el carrito. Abrir carrito`);
+      button.setAttribute('aria-label', `En el carrito: ${name}. Abrir carrito`);
       button.title = 'Abrir carrito';
       if (options.animateCart && (!wasInCart || filterId === id)) {
         triggerTransientClass(button, 'is-cart-pop', 300);
@@ -264,10 +264,10 @@ function syncProductCardStates(targetProductId = null, options = {}) {
     button.removeAttribute('title');
     const quickTone = String(button.dataset.quickTone || '').trim();
     let label = 'Agregar al carrito';
-    let ariaLabel = `Agregar ${name}`;
+    let ariaLabel = `Agregar al carrito: ${name}`;
     if (quickTone) {
       label = 'Agregar al carrito';
-      ariaLabel = `Agregar ${quickTone} de ${name}`;
+      ariaLabel = `Agregar al carrito ${quickTone} de ${name}`;
     } else if (hasVariants) {
       label = 'Elegir tono';
       ariaLabel = `Elegir tono de ${name}`;
@@ -562,7 +562,7 @@ function renderBrandMarquee() {
     }
     const brandWords = String(item.name || '').trim().split(/\s+/).filter(Boolean);
     const brandMonogram = (brandWords.length >= 2 ? brandWords[0][0] + brandWords[1][0] : String(item.name || '').trim().slice(0, 2)).toUpperCase() || '★';
-    return `<button type="button" data-brand="${encodeURIComponent(item.name)}" aria-label="${escapeHtml(item.name)}" aria-pressed="${active}"${accessibility} title="${active ? 'Quitar filtro de ' : 'Ver productos de '}${escapeHtml(item.name)}" class="brand-marquee-item ${active ? 'is-active' : ''}"><span class="brand-marquee-icon">${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="" loading="lazy">` : `<span class="brand-marquee-monogram" aria-hidden="true">${escapeHtml(brandMonogram)}</span>`}</span><span class="brand-marquee-active-bar" aria-hidden="true"></span></button>`;
+    return `<button type="button" data-brand="${encodeURIComponent(item.name)}" aria-label="${escapeHtml(item.name)}" aria-pressed="${active}"${accessibility} title="${active ? 'Quitar filtro de ' : 'Ver productos de '}${escapeHtml(item.name)}" class="brand-marquee-item ${active ? 'is-active' : ''}"><span class="brand-marquee-icon">${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="" width="110" height="50" loading="lazy">` : `<span class="brand-marquee-monogram" aria-hidden="true">${escapeHtml(brandMonogram)}</span>`}</span><span class="brand-marquee-active-bar" aria-hidden="true"></span></button>`;
   };
   const firstSet = brands.map(item => renderItem(item, 0)).join('');
   track.innerHTML = firstSet;
@@ -2535,19 +2535,44 @@ window.renderCartDrawerItems = function() {
     return;
   }
   let total = 0;
+  const catalogLoaded = Array.isArray(window.AppState.products) && window.AppState.products.length > 0;
   container.innerHTML = cart.map(item => {
-    total += Math.max(0, Number(item.price) || 0) * Math.max(0, Number(item.quantity) || 0);
+    const qty = Math.max(0, Number(item.quantity) || 0);
+    const unitPrice = Math.max(0, Number(item.price) || 0);
+    total += unitPrice * qty;
+    let availabilityNotice = '';
+    let plusDisabled = false;
+    if (catalogLoaded) {
+      const liveProd = window.AppState.products.find(row => String(row.id) === String(item.id));
+      if (!liveProd || Number(liveProd.stock) <= 0) {
+        availabilityNotice = '<p class="text-[11px] font-bold text-red-600 mt-0.5">No disponible — quítalo para continuar</p>';
+        plusDisabled = true;
+      } else {
+        const variant = (liveProd.variants || []).find(v => v.name === String(item.selectedTone || ''));
+        const maxAvail = variant && variant.stock !== undefined && variant.stock !== null && variant.stock !== '' && Number.isFinite(Number(variant.stock))
+          ? Math.min(Number(liveProd.stock), Number(variant.stock))
+          : Number(liveProd.stock);
+        if (maxAvail <= 0) {
+          availabilityNotice = '<p class="text-[11px] font-bold text-red-600 mt-0.5">Tono agotado — quítalo para continuar</p>';
+          plusDisabled = true;
+        } else if (qty > maxAvail) {
+          availabilityNotice = `<p class="text-[11px] font-bold text-amber-700 mt-0.5">Solo quedan ${maxAvail} disponibles</p>`;
+          plusDisabled = true;
+        }
+      }
+    }
     return `
       <div class="cart-item-card flex gap-3 bg-gray-50 p-2.5 rounded-xl border border-gray-100 items-center justify-between">
-        <div class="w-12 h-12 shrink-0 overflow-hidden"><img src="${escapeHtml(resolveProductImage(item.image))}" onerror="window.handleProductImageError(this)" class="w-full h-full object-cover rounded-lg"></div>
+        <div class="w-12 h-12 shrink-0 overflow-hidden"><img src="${escapeHtml(resolveProductImage(item.image))}" alt="${escapeHtml(item.name)}" width="48" height="48" onerror="window.handleProductImageError(this)" class="w-full h-full object-cover rounded-lg"></div>
         <div class="flex-1 min-w-0">
           <h4 class="text-xs font-bold text-gray-800 truncate">${escapeHtml(item.name)}</h4>
-          <p class="text-[11px] text-brand-600 font-semibold">$${Number(item.price || 0).toFixed(2)} c/u${item.selectedTone ? ` · Tono: ${escapeHtml(item.selectedTone)}` : ''}${item.selectedSize ? ` · Talla: ${escapeHtml(item.selectedSize)}` : ''}</p>
+          <p class="text-[11px] text-brand-600 font-semibold">$${unitPrice.toFixed(2)} c/u${item.selectedTone ? ` · Tono: ${escapeHtml(item.selectedTone)}` : ''}${item.selectedSize ? ` · Talla: ${escapeHtml(item.selectedSize)}` : ''}</p>
+          ${availabilityNotice}
         </div>
         <div class="cart-actions" aria-label="Modificar cantidad">
           <button type="button" class="cart-action-btn" data-cart-qty="minus" data-cart-id="${escapeHtml(item.id)}" data-cart-tone="${encodeURIComponent(item.selectedTone || '')}" data-cart-size="${encodeURIComponent(item.selectedSize || '')}" aria-label="Quitar una unidad de ${escapeHtml(item.name)}">−</button>
-          <span class="text-xs font-bold min-w-5 text-center" aria-live="polite">${Number(item.quantity || 0)}</span>
-          <button type="button" class="cart-action-btn" data-cart-qty="plus" data-cart-id="${escapeHtml(item.id)}" data-cart-tone="${encodeURIComponent(item.selectedTone || '')}" data-cart-size="${encodeURIComponent(item.selectedSize || '')}" aria-label="Agregar una unidad de ${escapeHtml(item.name)}">+</button>
+          <span class="text-xs font-bold min-w-5 text-center" aria-live="polite">${qty}</span>
+          <button type="button" class="cart-action-btn" data-cart-qty="plus" data-cart-id="${escapeHtml(item.id)}" data-cart-tone="${encodeURIComponent(item.selectedTone || '')}" data-cart-size="${encodeURIComponent(item.selectedSize || '')}" aria-label="Agregar una unidad de ${escapeHtml(item.name)}"${plusDisabled ? ' disabled' : ''}>+</button>
           <button type="button" class="cart-remove-btn" data-cart-remove data-cart-id="${escapeHtml(item.id)}" data-cart-tone="${encodeURIComponent(item.selectedTone || '')}" data-cart-size="${encodeURIComponent(item.selectedSize || '')}" aria-label="Eliminar ${escapeHtml(item.name)} del carrito" title="Eliminar producto">${lucideIconMarkup('trash-2')}<span>Eliminar</span></button>
         </div>
       </div>
@@ -3165,6 +3190,7 @@ document.addEventListener('DOMContentLoaded', () => {
       syncProductCardStates();
     }
   });
+let lastCheckoutSubmission = null;
   // Firebase Spark: la tienda pública registra solicitudes, sin modificar el stock.
   // La solicitud por WhatsApp no es una venta ni reserva existencias. El administrador la confirma.
   document.getElementById('checkoutSubmitBtn')?.addEventListener('click', async () => {
@@ -3236,9 +3262,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!Number.isFinite(total) || total <= 0 || total > 100000) {
         throw new Error('El total de la solicitud supera el límite permitido.');
       }
-      const dateToken = new Intl.DateTimeFormat('en-GB',{timeZone:'America/Guayaquil',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/\//g,'');
-      const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), n => n.toString(16).padStart(2,'0')).join('').toUpperCase();
-      const code = `SOL-${dateToken}-${randomToken()}`;
       const requestItems = validItems.map(item => {
         const product = productSnapshots.get(item.id);
         const rawImage = typeof product.image === 'string' ? product.image : '';
@@ -3253,20 +3276,44 @@ document.addEventListener('DOMContentLoaded', () => {
           image:rawImage.length <= 1500 && isValidImageUrl(rawImage) ? rawImage : ''
         };
       });
-      // No se modifica el stock desde la tienda pública. El administrador confirmará la orden.
-      const requestRef = doc(db,'orderRequests',code);
-      await setDoc(requestRef, {
-        code,
+      // Control contra pedidos duplicados: si la misma solicitud exacta acaba de guardarse (< 2 min),
+      // se reutiliza su código existente para reabrir WhatsApp sin crear otro documento en Firestore.
+      const orderFingerprint = JSON.stringify({
         customerName: customerCheck.name,
         customerPhone: customerCheck.phone,
-        createdAt:new Date().toISOString(),
-        total:Number(total.toFixed(2)),
-        status:'Pendiente',
-        source:'whatsapp',
-        stockDeducted:false,
-        stockRestored:false,
-        items:requestItems
+        total: Number(total.toFixed(2)),
+        items: requestItems.map(i => [i.id, i.quantity, i.price, i.selectedTone])
       });
+      const reusedCode = (
+        lastCheckoutSubmission &&
+        lastCheckoutSubmission.fingerprint === orderFingerprint &&
+        typeof lastCheckoutSubmission.code === 'string' &&
+        (Date.now() - Number(lastCheckoutSubmission.savedAt || 0)) < 120000
+      ) ? lastCheckoutSubmission.code : '';
+      const dateToken = new Intl.DateTimeFormat('en-GB',{timeZone:'America/Guayaquil',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/\//g,'');
+      const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), n => n.toString(16).padStart(2,'0')).join('').toUpperCase();
+      const code = `SOL-${dateToken}-${randomToken()}`;
+      if (!reusedCode) {
+        // No se modifica el stock desde la tienda pública. El administrador confirmará la orden.
+        const requestRef = doc(db,'orderRequests',code);
+        await setDoc(requestRef, {
+          code,
+          customerName: customerCheck.name,
+          customerPhone: customerCheck.phone,
+          createdAt:new Date().toISOString(),
+          total:Number(total.toFixed(2)),
+          status:'Pendiente',
+          source:'whatsapp',
+          stockDeducted:false,
+          stockRestored:false,
+          items:requestItems
+        });
+        lastCheckoutSubmission = {
+          fingerprint: orderFingerprint,
+          code,
+          savedAt: Date.now()
+        };
+      }
       const lines = requestItems.map((item,i) => [
         `${i+1}. ${item.quantity} x ${item.name}`,
         `Código: ${item.code}`,
@@ -3275,7 +3322,9 @@ document.addEventListener('DOMContentLoaded', () => {
         `Precio unitario: $${item.price.toFixed(2)}`,
         `Subtotal: $${(item.price*item.quantity).toFixed(2)}`
       ].join(' | ')).join('\n');
-      const message = `Hola, deseo gestionar mi pedido de Cris Cosmétics y Accesorios.\nNúmero de orden: ${code}\nCliente: ${customerCheck.name}\nWhatsApp: ${customerCheck.phone}\n\nDetalle de productos:\n${lines}\n\nTotal: $${total.toFixed(2)}\n\nSolicitud pendiente de confirmación en la tienda. Por favor indíquenme cómo realizar el pago.`;
+      const message = reusedCode
+        ? `Hola, deseo gestionar mi pedido de Cris Cosmétics y Accesorios.\nNúmero de orden: ${reusedCode}\nCliente: ${customerCheck.name}\nWhatsApp: ${customerCheck.phone}\n\nDetalle de productos:\n${lines}\n\nTotal: $${total.toFixed(2)}\n\nSolicitud pendiente de confirmación en la tienda. Por favor indíquenme cómo realizar el pago.`
+        : `Hola, deseo gestionar mi pedido de Cris Cosmétics y Accesorios.\nNúmero de orden: ${code}\nCliente: ${customerCheck.name}\nWhatsApp: ${customerCheck.phone}\n\nDetalle de productos:\n${lines}\n\nTotal: $${total.toFixed(2)}\n\nSolicitud pendiente de confirmación en la tienda. Por favor indíquenme cómo realizar el pago.`;
       const url = buildWhatsAppUrl(STORE_WHATSAPP_PHONE, message);
       if (!url.startsWith('https://wa.me/')) throw new Error('El número de WhatsApp configurado no es válido.');
       // Preservar carrito hasta que el cliente lo elimine; abrir WhatsApp no confirma la compra.

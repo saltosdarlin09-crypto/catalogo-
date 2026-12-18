@@ -2,9 +2,9 @@
 
 - **Fecha:** 2026-12-18
 - **Rama activa:** `develop` (`main` permanece intacta en `40af7d6`)
-- **Estado de Firebase Hosting y servicios activos:** **PUBLICADO EN VIVO** en `https://cris-cosmeticos-accesorios.web.app` desde `develop` (`CP-22`: Firebase Hosting + `firestore.rules` RBAC/checkout + Cloudflare Worker `https://cris-admin-users.saltosdarlin09.workers.dev`; **costo $0/mes** en Firebase Spark + Cloudflare Workers Free, sin Blaze ni facturación).
+- **Estado de Firebase Hosting y servicios activos:** **PUBLICADO EN VIVO** en `https://cris-cosmeticos-accesorios.web.app` desde `develop` (`CP-22` + fix de icono único en menú móvil `eda35a6`; `CP-23` validado en `develop` y **pendiente de autorización de despliegue**; **costo $0/mes** en Firebase Spark + Cloudflare Workers Free, sin Blaze ni facturación).
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **394 aprobadas, 0 fallidas, 3 omitidas** + **Emulador Firestore real (`npm run test:rules`):** **3/3 aprobadas, 0 fallidas** + **Worker en vivo (10/10 E2E aprobadas)**
+- **Estado de pruebas:** `npm test` (`node --test`) -> **400 aprobadas, 0 fallidas, 3 omitidas** + **Emulador Firestore real (`npm run test:rules`):** **3/3 aprobadas, 0 fallidas** + **Worker en vivo (10/10 E2E aprobadas)**
 - **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito, carrusel "Descubre productos similares" y galería unificada bidireccional (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
@@ -82,6 +82,9 @@
       - Worker `cris-admin-users` desplegado en Cloudflare Workers Free (`https://cris-admin-users.saltosdarlin09.workers.dev`) con secretos configurados vía `scripts/configure-admin-users-worker.mjs`, `OWNER_UID` verificado y `public/admin-users-config.js` conectado (10/10 pruebas E2E reales en producción aprobadas y cuenta temporal limpiada).
       - Validación obligatoria y secuencial en el checkout (`1. Nombre del cliente` → `2. Número de WhatsApp` → `3. Continuar por WhatsApp`) en frontend (`public/store-contact.js`, `public/index.html`, `public/storefront-app.js`, `public/storefront.css`), autocompletado editable en `localStorage`, registro y visualización segura en el historial de pedidos del administrador (`public/admin.html`, `public/admin-app.js`) y validación backend RE2 obligatoria en `firestore.rules`.
 
+  17. **Auditoría técnica integral, rendimiento Lighthouse y correcciones (`CP-23`, en `develop` sin publicar):**
+      - Eliminados iconos duplicados en menú móvil (`eda35a6`) y aplicados ajustes en `develop`: control antiduplicados en checkout, alerta de agotados en carrito, botón directo de WhatsApp y paginación en historial de pedidos admin, guardias RBAC consistentes en UI, caché `no-cache` en `/locales`, deduplicación CORS del logotipo (`logoBoundsInflight`), `<h1>` semántico, `aria-label` faltantes, `defer` en `home-enhancements.js` y mejora de CLS escritorio (`0.170 -> 0.069`) y TBT móvil (`280 ms -> 130 ms`).
+
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`
 - `tests/favorites-cart-sync.test.cjs`
@@ -94,3 +97,4 @@
 - `tests/firestore-rules-emulator-rbac.test.cjs`
 - `tests/informational-pages-and-locations.test.cjs`
 - `tests/checkout-customer-validation.test.cjs`
+- `tests/audit-integral-cp23.test.cjs`

@@ -114,9 +114,8 @@
   </script>
   <style>
     #dailyProductsSection .premium-featured-frame:has(> #featuredProductsTrack:empty) { aspect-ratio: var(--cris-hero-aspect, 1.88); }
-    @media (min-width: 640px) { #dailyProductsSection .premium-featured-frame:has(> #featuredProductsTrack:empty) { aspect-ratio: var(--cris-hero-aspect, 2.74); } }
-    @media (min-width: 768px) { #dailyProductsSection .premium-featured-frame:has(> #featuredProductsTrack:empty) { aspect-ratio: var(--cris-hero-aspect, 3.95); } }
-    @media (min-width: 1280px) { #dailyProductsSection .premium-featured-frame:has(> #featuredProductsTrack:empty) { aspect-ratio: var(--cris-hero-aspect, 3.75); } }
+    @media (min-width: 1px) { #dailyProductsSection .premium-featured-frame:has(> #featuredProductsTrack:empty) { aspect-ratio: var(--cris-hero-aspect, 2.336); } }
+    #brandMarqueeTrack:empty { min-height: 56px; }
     /* Mismo alto que las tarjetas de categoría mientras llega el inventario. */
     #homeCategoryTrack:empty { min-height: 100px; }
   </style>
@@ -152,7 +151,7 @@
 
   <link rel="stylesheet" href="./storefront.css">
   <link rel="stylesheet" href="./home-enhancements.css?v=20261205">
-  <link rel="stylesheet" href="./product-detail.css?v=20261215f"><script src="./home-enhancements.js?v=20261205"></script><script src="./store-logo.js?v=8" defer></script>
+  <link rel="stylesheet" href="./product-detail.css?v=20261215f"><script src="./home-enhancements.js?v=20261205" defer></script><script src="./store-logo.js?v=8" defer></script>
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col font-sans">
   <div id="orderSuccessOverlay" class="hidden" aria-live="polite" aria-label="Pedido enviado con éxito">
@@ -206,7 +205,7 @@
 
         <div class="flex flex-1 items-center justify-center min-w-0">
           <a href="/" class="brand-logo-link" aria-label="Ir a la página principal">
-            <img id="brandLogoImg" data-logo-pending="true" alt="Cris Cosmétics y Accesorios" class="w-full h-full object-contain logo-img">
+            <img id="brandLogoImg" width="330" height="82" data-logo-pending="true" alt="Cris Cosmétics y Accesorios" class="w-full h-full object-contain logo-img">
           </a>
         </div>
 
@@ -346,6 +345,7 @@
 
   <!-- VISTA CLIENTE -->
   <main id="clientView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+    <h1 class="sr-only">Cris Cosmétics y Accesorios — Tienda Oficial de Cosméticos, Accesorios y Tecnología</h1>
     <!-- Sección: Nuevos ingresos -->
     <section id="newArrivalsSection" class="premium-arrivals-section hidden" data-arrivals-count="0" data-arrivals-mode="single" data-arrivals-overflow="false" aria-label="Nuevos ingresos">
       <div class="cris-arrivals-header">
@@ -394,7 +394,7 @@
     <div class="footer-shell">
       <div class="footer-grid">
         <section class="footer-brand-panel footer-panel" aria-label="Nuestra tienda y redes sociales">
-          <div class="footer-logo-wrap"><img id="footerLogoImg" data-logo-pending="true" alt="Logo de Cris Cosmétics y Accesorios" class="footer-logo-image" loading="lazy"></div>
+          <div class="footer-logo-wrap"><img id="footerLogoImg" width="228" height="84" data-logo-pending="true" alt="Logo de Cris Cosmétics y Accesorios" class="footer-logo-image" loading="lazy"></div>
           <p id="footerDescription" class="footer-description"></p>
           <div id="footerSocialLinks" class="footer-social-row" aria-label="Redes sociales"></div>
         </section>
@@ -572,7 +572,7 @@
               <svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Agregar al carrito</span>
             </button>
             <div class="product-detail-secondary-actions">
-              <button id="productDetailFavoriteBtn" type="button" aria-pressed="false" class="cris-detail-favorite"></button>
+              <button id="productDetailFavoriteBtn" type="button" aria-pressed="false" aria-label="Guardar en favoritos" class="cris-detail-favorite"></button>
               <button id="productDetailShareBtn" type="button" class="rounded-xl border border-green-200 bg-green-50 text-green-700 hover:bg-green-100"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg><span>Compartir</span></button>
               <button id="productDetailCopyLinkBtn" type="button" class="rounded-xl border border-pink-200 bg-pink-50 text-pink-800 hover:bg-pink-100"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Copiar enlace</span></button>
             </div>
@@ -645,7 +645,7 @@
   <script type="module" src="./storefront-app.js"></script>
   <div id="crisStoreToast" class="cris-store-toast" role="status" aria-live="polite" hidden></div>
   <div id="iosInstallBanner" class="ios-install-banner" role="region" aria-label="Agregar aplicación a pantalla de inicio" hidden>
-    <img src="/apple-touch-icon.png" alt="" width="40" height="40" class="ios-install-banner-icon">
+    <img src="/apple-touch-icon.png" alt="" width="40" height="40" loading="lazy" class="ios-install-banner-icon">
     <div class="ios-install-banner-copy">
       <strong>Instalar Cris Cosmétics</strong>
       <span id="installBannerSubtitle">Agrégala a tu pantalla de inicio en iPhone o iPad</span>
@@ -656,7 +656,7 @@
   <div id="iosInstallModal" class="ios-install-modal" role="dialog" aria-modal="true" aria-labelledby="iosInstallModalTitle" hidden>
     <div class="ios-install-sheet">
       <div class="ios-install-sheet-head">
-        <img src="/apple-touch-icon.png" alt="" width="48" height="48" class="ios-install-banner-icon">
+        <img src="/apple-touch-icon.png" alt="" width="48" height="48" loading="lazy" class="ios-install-banner-icon">
         <div>
           <h3 id="iosInstallModalTitle">Agregar a pantalla de inicio</h3>
           <p id="installModalSubtitle">Accede a la tienda como una app desde tu iPhone o iPad</p>

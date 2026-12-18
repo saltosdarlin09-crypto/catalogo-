@@ -204,3 +204,17 @@
    - **Menú informativo móvil con puntos decorativos idénticos (`.mobile-secondary-link::before`):** reemplazado por 4 tarjetas blancas compactas con iconos Lucide individuales y flecha derecha discreta.
    - **Deduplicación de teléfonos repetidos en `store-contact.js`:** normalizados y deduplicados teléfonos separados por `,`, `;`, `/` o salto de línea.
 2. **Verificación:** `npm run build` OK; `npm test` -> **387 aprobadas, 0 fallidas, 3 omitidas**; Chrome headless verificado en las 4 páginas informativas (PC y móvil) con 0 errores JS y 0 desbordamientos. Pendientes legales del propietario registrados en `auditoria/PENDIENTES_LEGALES_PRIVACIDAD.md`.
+
+---
+
+## P. Auditoría técnica integral en producción y correcciones verificadas (CP-23)
+1. **Hallazgos detectados y corregidos en `develop` (sin publicar aún en producción):**
+   - **AUD-01 (ALTO — Checkout duplicado):** `public/storefront-app.js` ahora evita crear documentos `orderRequests` duplicados al pulsar repetidamente «Continuar por WhatsApp» o regresar desde WhatsApp con el mismo carrito/datos en una ventana de 2 min (`lastCheckoutSubmission`).
+   - **AUD-02 (ALTO — Agotados en carrito):** `renderCartDrawerItems()` alerta visualmente si un producto/tono guardado en `aura_cart` quedó agotado, eliminado o con menos stock y deshabilita `+`.
+   - **AUD-03 (ALTO — Historial de pedidos Admin):** añadidos contacto directo por WhatsApp (`buildCustomerOrderWhatsAppUrl` con `target="_blank" rel="noopener noreferrer"`) en tabla y modal de detalle (`#modalOrderWhatsappLink`), y paginación en cliente (`ORDERS_PAGE_SIZE = 25`, `#ordersPaginationBar`) sin lecturas extra a Firestore.
+   - **AUD-04 (MEDIO — RBAC UI consistente):** añadidos guardias `requirePermission()` en `updateOrderStatus`, `confirmWhatsAppRequest`, `rejectWhatsAppRequest`, `quickStockChange` y `saveDayBannerSelection` en `public/admin-app.js`.
+   - **AUD-05 (MEDIO — Caché `/locales`):** añadido `/locales` al bloque `no-cache, no-store, must-revalidate` en `firebase.json` (antes se servía con `max-age=3600`).
+   - **AUD-06 (MEDIO — Rendimiento / CLS / Duplicados):** deduplicación CORS en vuelo (`logoBoundsInflight` en `public/storefront-media-fit.js`), `defer` en `home-enhancements.js`, `width`/`height` en logos y marcas, `loading="lazy"` en iconos ocultos de instalación, `#brandMarqueeTrack:empty { min-height: 56px; }` y reserva `aspect-ratio: 2.336`. Resultado medido en Lighthouse: escritorio `86 -> 90` (CLS `0.170 -> 0.069`), móvil TBT `280 ms -> 130 ms` (CLS móvil aún pendiente de ajuste fino en iteración posterior).
+   - **AUD-07 / AUD-08 (MEDIO/BAJO — SEO & A11y):** añadido `<h1 class="sr-only">` en `public/index.html`, corregido `label-content-name-mismatch` en botones del carrito y añadidos `aria-label` iniciales en `#productDetailFavoriteBtn` y el botón de cierre de marca en `public/admin.html`.
+   - **AUD-09 (BAJO — CSP):** `Content-Security-Policy` permanece pendiente hasta migrar manejadores `onclick` inline.
+2. **Verificación:** `npm run build` OK; `npm test` -> **400 aprobadas, 0 fallidas, 3 omitidas** (nueva suite `tests/audit-integral-cp23.test.cjs`); Emulador real de Firestore (`npm run test:rules`, puerto `8085`) -> **3/3 aprobadas, 0 fallidas**. **Sin despliegue a producción** (pendiente de autorización).

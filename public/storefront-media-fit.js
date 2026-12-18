@@ -7,6 +7,7 @@
   function start() {
     for (const img of document.querySelectorAll('#brandLogoImg, #footerLogoImg, #loaderLogoImg')) setup(img);
   }
+  const logoBoundsInflight = new Map();
   // Márgenes ya calculados por dirección: el análisis de píxeles y la sonda CORS se hacen una sola vez por logo.
   const logoBoundsCache = new Map();
   function setup(img) {
@@ -43,7 +44,6 @@
           l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);count++;
         }
         if(count>=12 && r>=l && b>=t) {
-          // Small safety margin retains antialiasing and fine lettering.
           bounds={l:Math.max(0,l-4)/w,r:Math.min(w,r+5)/w,t:Math.max(0,t-4)/h,b:Math.min(h,b+5)/h};
           apply();
         }
@@ -57,10 +57,18 @@
       const key=img.currentSrc || img.src;
       if (logoBoundsCache.has(key)) { bounds=logoBoundsCache.get(key); apply(); return; }
       if (inspect(img,token)) { logoBoundsCache.set(key,bounds); return; }
-      // Cloudinary may permit anonymous CORS. If not, keep contain without zoom.
+      const pending = logoBoundsInflight.get(key);
+      if (pending) {
+        pending.push(() => { if (token === generation && logoBoundsCache.has(key)) { bounds = logoBoundsCache.get(key); apply(); } });
+        return;
+      }
+      const waiters = [];
+      logoBoundsInflight.set(key, waiters);
       const probe=new Image();
       probe.crossOrigin='anonymous';
       probe.onload=()=>{ if (inspect(probe,token)) logoBoundsCache.set(key,bounds); };
+      probe.addEventListener('load', () => { logoBoundsInflight.delete(key); waiters.forEach(fn => fn()); });
+      probe.onerror=()=>{ logoBoundsInflight.delete(key); };
       probe.src=key;
     }
     img.addEventListener('load',refresh);

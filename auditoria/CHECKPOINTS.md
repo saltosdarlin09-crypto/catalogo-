@@ -394,3 +394,22 @@
   - **Emulador real de Firestore (`npm run test:rules`, puerto `8085`):** **3/3 suites aprobadas, 0 fallidas** (incluye rechazos backend para `customerName` vacío/numérico/símbolos y `customerPhone` inválido + escalamiento RBAC).
   - Desplegados en `cris-cosmeticos-accesorios`: `firestore:rules` y `hosting` (`https://cris-cosmeticos-accesorios.web.app`).
   - **Chrome headless en vivo (`https://cris-cosmeticos-accesorios.web.app`):** orden secuencial verificado, foco automático al nombre, mensajes exactos, botón deshabilitado/habilitado, autocompletado editable de `localStorage`, `/admin.html` con columna Cliente y Worker conectado, **0 errores de consola**.
+
+## CP-23 — Auditoría Técnica Integral, Rendimiento (Lighthouse), Hardening y Correcciones (`develop`)
+- **Fecha:** 2026-12-18
+- **Rama activa:** `develop` (`main` intacta en `40af7d69b5fdef6545de7aa3d0d90ce9c11110db`)
+- **Despliegue en producción:** **NO ejecutado** (requiere autorización explícita del propietario; costo mensual mantenido en **$0/mes**).
+- **Auditoría ejecutada:**
+  - Análisis estático integral de `public/` (`0` handlers inline faltantes, `0` enlaces `target="_blank"` inseguros, `0` referencias locales rotas, `0` `eval()`/`new Function()`).
+  - Verificación real en Chrome headless sobre `/`, `/locales`, `/contacto`, `/nosotros`, `/politicas`, `/admin.html` y 6 resoluciones (`320, 375, 390, 768, 1024, 1440 px`): `0` errores consola, `0` excepciones, `0` HTTP `>= 400`, `0` desbordamientos horizontales.
+  - Medición real de Lighthouse móvil (base: Perf `63`, A11y `100`, BP `100`, SEO `100`, TBT `280 ms`, CLS `0.283`) y escritorio (base: Perf `86`, A11y `100`, BP `100`, SEO `100`, TBT `20 ms`, CLS `0.170`).
+- **Correcciones aplicadas en `develop`:**
+  - `public/storefront-app.js`: prevención de pedidos duplicados por huella en memoria (`lastCheckoutSubmission`), aviso visual de agotados/eliminados en el carrito, corrección WCAG 2.5.3 en botones de carrito y `width`/`height` en logos de marcas.
+  - `public/admin.html` y `public/admin-app.js`: botón directo de contacto por WhatsApp en tabla y detalle de pedidos (`#modalOrderWhatsappLink`), paginación del historial (`ORDERS_PAGE_SIZE = 25`, `#ordersPaginationBar`), guardias RBAC `requirePermission()` en acciones de escritura y `aria-label` en cierre del editor de marca.
+  - `firebase.json`: añadido `/locales` al encabezado `no-cache, no-store, must-revalidate`.
+  - `public/index.html` y `public/storefront-media-fit.js`: `<h1 class="sr-only">`, `aria-label` inicial en `#productDetailFavoriteBtn`, `defer` en `home-enhancements.js`, `width`/`height` en logotipos, `loading="lazy"` en iconos de instalación, reserva `#brandMarqueeTrack:empty` y `aspect-ratio: 2.336`, y deduplicación CORS `logoBoundsInflight`.
+- **Resultados posteriores a las correcciones:**
+  - `npm run build`: **OK**.
+  - `npm test` (incluye `tests/audit-integral-cp23.test.cjs`): **400 aprobadas, 0 fallidas, 3 omitidas**.
+  - Emulador real de Firestore (`npm run test:rules`, puerto `8085`): **3/3 aprobadas, 0 fallidas**.
+  - Re-medición Lighthouse sobre `develop` local: escritorio **Performance `90` (+4)**, **CLS `0.069` (-59%)**, **TBT `10 ms` (-50%)**; móvil **TBT `130 ms` (-54%)** (CLS móvil documentado como mejora pendiente de iteración específica).
