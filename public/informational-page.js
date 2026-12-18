@@ -134,6 +134,16 @@ function renderLocationsInto(containerId, locations, options = {}) {
       li.append(createLucideSvg('clock'), Object.assign(document.createElement('span'), { textContent: loc.hours }));
       metaList.appendChild(li);
     }
+    if (loc.phone) {
+      const li = document.createElement('li');
+      li.className = 'cris-info-meta-item';
+      const tel = document.createElement('a');
+      tel.href = `tel:${loc.phone.replace(/[^\d+]/g, '')}`;
+      tel.className = 'font-bold text-pink-700 hover:underline';
+      tel.textContent = loc.phone;
+      li.append(createLucideSvg('phone'), tel);
+      metaList.appendChild(li);
+    }
     if (metaList.childElementCount > 0) {
       card.appendChild(metaList);
     }

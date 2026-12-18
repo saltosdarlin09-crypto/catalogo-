@@ -1,7 +1,7 @@
 export const STORE_WHATSAPP_PHONE = '0990244939';
 
 export const OFFICIAL_STORE_ADDRESS = 'Av. 9 de Octubre y Miguel Gamboa, 220150 Francisco de Orellana';
-export const OFFICIAL_STORE_HOURS = 'Lunes a sábado de 9:00 AM a 8:00 PM';
+export const OFFICIAL_STORE_HOURS = 'Lunes a Sábado: 9:00h a 20:00h · Domingo: 10:00h a 18:00h';
 
 export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
   Object.freeze({
@@ -10,8 +10,9 @@ export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
     name: 'Cris Cosmetics',
     address: OFFICIAL_STORE_ADDRESS,
     hours: OFFICIAL_STORE_HOURS,
+    phone: '+593 99 024 4939',
     maps: 'https://maps.app.goo.gl/rEkGrsqE12Lbjcky6',
-    whatsapp: '',
+    whatsapp: 'https://wa.me/593990244939',
     instagram: '',
     facebook: '',
     tiktok: '',
@@ -23,8 +24,9 @@ export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
     name: 'Cris Accesorios',
     address: OFFICIAL_STORE_ADDRESS,
     hours: OFFICIAL_STORE_HOURS,
+    phone: '+593 99 065 2654',
     maps: 'https://maps.app.goo.gl/yWzAgPygqB73odz69',
-    whatsapp: '',
+    whatsapp: 'https://wa.me/593990652654',
     instagram: '',
     facebook: '',
     tiktok: '',
@@ -35,8 +37,8 @@ export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
 const DEFAULT_STORE_CONTACT = {
   description: 'Cris Cosmétics y Accesorios ofrece productos de belleza, joyería y accesorios en El Coca.',
   location: OFFICIAL_STORE_ADDRESS,
-  phone: '099 024 4939',
-  phones: ['099 024 4939'],
+  phone: '+593 99 024 4939',
+  phones: ['+593 99 024 4939', '+593 99 065 2654'],
   whatsappPhone: STORE_WHATSAPP_PHONE,
   hours: OFFICIAL_STORE_HOURS,
   instagram: 'https://instagram.com/criscosmeticos',
@@ -196,6 +198,7 @@ function sanitizeConfiguredLocation(raw) {
   const name = String(raw.name || '').trim().slice(0, 100);
   const address = String(raw.address || '').trim().slice(0, 400);
   const hours = String(raw.hours || '').trim().slice(0, 300);
+  const phone = String(raw.phone || raw.telefono || '').trim().slice(0, 40);
   const maps = sanitizePublicWebUrl(raw.maps);
   const whatsapp = sanitizePublicWebUrl(raw.whatsapp);
   const instagram = sanitizePublicWebUrl(raw.instagram);
@@ -205,7 +208,7 @@ function sanitizeConfiguredLocation(raw) {
     ? raw.photos.map(sanitizePublicWebUrl).filter(Boolean).slice(0, 12)
     : [];
   if (!name && !maps) return null;
-  return { name, address, hours, maps, whatsapp, instagram, facebook, tiktok, photos };
+  return { name, address, hours, phone, maps, whatsapp, instagram, facebook, tiktok, photos };
 }
 
 /**
@@ -236,8 +239,9 @@ export function mergeStoreLocations(configuredLocations = []) {
       name: cfg.name || official.name,
       address: cfg.address || official.address || '',
       hours: cfg.hours || official.hours || '',
+      phone: cfg.phone || official.phone || '',
       maps: cfg.maps || official.maps,
-      whatsapp: cfg.whatsapp || '',
+      whatsapp: cfg.whatsapp || official.whatsapp || '',
       instagram: cfg.instagram || '',
       facebook: cfg.facebook || '',
       tiktok: cfg.tiktok || '',
@@ -297,8 +301,10 @@ export function normalizeStoreContactSettings(storefront = {}, tienda = {}) {
   const primaryTikTokLabel = String(firstValue(storeSocial.tiktok?.label, 'TikTok') || 'TikTok');
   const secondaryTikTokLabel = String(firstValue(storeSocial.tiktokSecondary?.label, 'TikTok secundario') || 'TikTok secundario');
   const pick = (canonical, existing, fallback) => firstValue(canonical, existing, fallback);
-  const rawPhones = firstValue(
-    tienda.telefonos, oldContact.telefonos, tiendaFooter.phones, storefrontFooter.phones,
+  const explicitMultiPhones = firstValue(
+    tienda.telefonos, oldContact.telefonos, tiendaFooter.phones, storefrontFooter.phones
+  );
+  const rawPhones = explicitMultiPhones ?? firstValue(
     tienda.telefono, oldContact.telefono, tiendaFooter.phone, storefrontFooter.phone
   );
   const seenPhoneKeys = new Set();
@@ -311,6 +317,15 @@ export function normalizeStoreContactSettings(storefront = {}, tienda = {}) {
       seenPhoneKeys.add(key);
       return true;
     });
+  if (!explicitMultiPhones) {
+    for (const defaultPhone of DEFAULT_STORE_CONTACT.phones) {
+      const key = normalizeEcuadorPhone(defaultPhone) || defaultPhone.replace(/\D/g, '') || defaultPhone;
+      if (!seenPhoneKeys.has(key)) {
+        seenPhoneKeys.add(key);
+        phones.push(defaultPhone);
+      }
+    }
+  }
   const rawPhone = firstValue(
     tienda.telefono, oldContact.telefono, tiendaFooter.phone, storefrontFooter.phone,
     phones[0], DEFAULT_STORE_CONTACT.phone
@@ -323,7 +338,7 @@ export function normalizeStoreContactSettings(storefront = {}, tienda = {}) {
     description: String(pick(tienda.descripcion, tiendaFooter.description, storefrontFooter.description) || DEFAULT_STORE_CONTACT.description),
     location: String(pick(tienda.direccion, oldContact.direccion, tiendaFooter.location, storefrontFooter.location) || DEFAULT_STORE_CONTACT.location),
     phone: String(rawPhone),
-    phones: phones.length ? phones : [String(rawPhone)],
+    phones: phones.length ? phones : [...DEFAULT_STORE_CONTACT.phones],
     whatsappPhone: DEFAULT_STORE_CONTACT.whatsappPhone,
     hours: String(pick(tienda.horarioAtencion, oldContact.horario, tiendaFooter.businessHours, storefrontFooter.businessHours) || DEFAULT_STORE_CONTACT.hours),
     instagram: primaryInstagramUrl,

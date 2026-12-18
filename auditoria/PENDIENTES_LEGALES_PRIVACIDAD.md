@@ -30,6 +30,8 @@ Cuando desees enriquecer cada tarjeta desde **Administrador → Diseño de tiend
 
 - [x] **Dirección exacta escrita de Local 1 (Cris Cosmetics):** `Av. 9 de Octubre y Miguel Gamboa, 220150 Francisco de Orellana`.
 - [x] **Dirección exacta escrita de Local 2 (Cris Accesorios):** `Av. 9 de Octubre y Miguel Gamboa, 220150 Francisco de Orellana`.
-- [x] **Horario de atención oficial de ambos locales:** `Lunes a sábado de 9:00 AM a 8:00 PM`.
+- [x] **Horario de atención oficial de todos los locales:** `Lunes a Sábado: 9:00h a 20:00h · Domingo: 10:00h a 18:00h`.
 - [x] **Fotografías propias de la fachada de ambos locales:** integradas (`public/local-cris-cosmetics.jpg` y `public/local-cris-accesorios.jpg`) en `locales.html`, `contacto.html`, `nosotros.html` y `store-contact.js`.
-- [x] **Canal único de WhatsApp confirmado:** el mismo número **`099 024 4939`** (`https://wa.me/593990244939`) funciona de forma unificada para ambos locales, pedidos y atención al cliente.
+- [x] **Teléfonos y WhatsApp por local confirmados:**
+  - **Local 1 (`Cris Cosmetics`):** `+593 99 024 4939` (`https://wa.me/593990244939`, también canal principal del carrito).
+  - **Local 2 (`Cris Accesorios`):** `+593 99 065 2654` (`https://wa.me/593990652654`).
