@@ -161,3 +161,10 @@ test('etiqueta discreta "Última unidad" solo cuando stock efectivo === 1 y sin 
   assert.match(swJs, /const CACHE_NAME = 'cris-store-shell-v6';/);
   assert.doesNotMatch(swJs, /res\.cloudinary\.com/);
 });
+
+test('menú móvil muestra un único icono Lucide por elemento sin pseudo-elementos duplicados', () => {
+  const storefrontCss = fs.readFileSync(path.join(root, 'public', 'storefront.css'), 'utf8');
+  assert.doesNotMatch(storefrontCss, /#mobileCategoryMenu\s*>\s*button[^\{]*::before/);
+  assert.doesNotMatch(storefrontCss, /#mobileCategoryMenu\s*>\s*details\s*>\s*summary::before/);
+  assert.match(storefrontCss, /#mobileCategoryMenu\s+\.cris-mobile-nav-icon\s*\{/);
+});

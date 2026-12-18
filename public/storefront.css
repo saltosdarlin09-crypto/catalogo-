@@ -991,22 +991,6 @@
   box-shadow: 0 8px 20px rgba(15, 23, 42, .035);
   transition: background-color .2s ease, border-color .2s ease;
 }
-#mobileCategoryMenu > button::before {
-  content: '✦';
-  display: inline-flex;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #fce7f3;
-  color: #be185d;
-  font-size: .82rem;
-}
-#mobileCategoryMenu > button:first-child::before { content: '⌂'; font-size: 1.45rem; }
-#mobileCategoryMenu > button:nth-child(2)::before { content: '★'; }
-#mobileCategoryMenu > button:nth-child(3)::before { content: '♥'; }
 #mobileCategoryMenu > button:hover { background: #fff7fb; border-color: #f9a8d4; }
 #mobileCategoryMenu > details {
   border: 1px solid #f1dce7;
@@ -1025,19 +1009,17 @@
   list-style: none;
 }
 #mobileCategoryMenu > details > summary::-webkit-details-marker { display: none; }
-#mobileCategoryMenu > details > summary::before {
-  content: '✦';
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+#mobileCategoryMenu > details[open] > summary { background: #fff7fb; }
+#mobileCategoryMenu .cris-mobile-nav-icon {
   width: 32px;
   height: 32px;
+  padding: 7px;
+  box-sizing: border-box;
   flex: 0 0 32px;
-  border-radius: 50%;
-  background: #fce7f3;
-  color: #be185d;
+  border-radius: 9999px;
+  background: #fdf0f6;
+  color: #d81b67;
 }
-#mobileCategoryMenu > details[open] > summary { background: #fff7fb; }
 #mobileCategoryMenu > details > button {
   display: block;
   border-top: 1px solid #fdf2f8;
