@@ -1,4 +1,6 @@
 import { initializeAdminAccess } from "./admin-access.js";
+import { resolveAdminUsersApiUrl } from "./admin-users-config.js";
+import { initializeAdminUsersUI } from "./admin-users-ui.js";
 import { canonicalImageKey, getCatalogImageUrls } from "./catalog-images.js";
 import { normalizeSearchValue, matchesProductSearch, escapeHtml, getDefaultSubfamilies, lucideIconMarkup, getCategoryAutoLogoUri } from "./catalog-shared.js";
 import { createImageUploader, getCloudinaryPublicId, isValidCloudinaryImageUrl, isValidImageUrl, optimizeCloudinaryImageUrl } from "./cloudinary-image-storage.js";
@@ -16,6 +18,16 @@ const db = getFirestore(app);
 const uploadImageToCloudinary = createImageUploader();
 const uploadOriginalPhotoToCloudinary = createImageUploader({preserveOriginal: true, includeMetadata: true});
 window.adminAccess = initializeAdminAccess(app);
+window.adminAccess.configure?.({
+  getApiBaseUrl: resolveAdminUsersApiUrl,
+  loadStaffProfile: async uid => {
+    const snap = await getDoc(doc(db, 'staffProfiles', String(uid || '')));
+    return snap.exists() ? { uid: String(uid || ''), ...snap.data() } : null;
+  },
+  onPermissionDenied: message => showAdminToast(message || 'Tu cuenta no tiene permiso para realizar esta acción.', 'warning')
+});
+const adminUsersUI = initializeAdminUsersUI();
+window.adminUsersUI = adminUsersUI;
 async function deleteCloudinaryProductImage(productId, imageUrl) {
   if (!window.adminAccess?.require()) throw new Error('Debes iniciar sesión como administrador.');
   if (!CLOUDINARY_DELETE_WORKER_URL) {
@@ -756,8 +768,40 @@ function subscribeProductsRealtime() {
 window.handleProductSubmit = async function(e) {
   e.preventDefault();
   if (!window.adminAccess?.require()) return;
+  const editIdPre = document.getElementById('editProductId')?.value || '';
+  const stockOnlyMode = Boolean(window.adminAccess?.isStockOnlyEditor?.());
+  if (!editIdPre && !window.adminAccess.requirePermission('products', 'create', 'Tu rol no tiene permiso para crear productos nuevos.')) return;
+  if (editIdPre && !stockOnlyMode && !window.adminAccess.requirePermission('products', 'edit', 'Tu rol no tiene permiso para editar productos.')) return;
   // Evita guardados duplicados por doble clic o Enter mientras hay un guardado en curso.
   if (document.getElementById('saveProdBtn')?.disabled) return;
+  if (stockOnlyMode && editIdPre) {
+    const saveBtn = document.getElementById('saveProdBtn');
+    const stockVal = parseInt(document.getElementById('formProdStock').value, 10);
+    if (!Number.isSafeInteger(stockVal) || stockVal < 0) {
+      const feedback = document.getElementById('productSaveFeedback');
+      if (feedback) { feedback.textContent = 'Ingresa un stock entero no negativo.'; feedback.classList.remove('hidden'); }
+      return;
+    }
+    saveBtn.disabled = true;
+    saveBtn.innerText = 'Actualizando stock...';
+    try {
+      await updateDoc(doc(db, 'products', editIdPre), {
+        stock: stockVal,
+        lastRestockedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+      await loadProducts();
+      document.dispatchEvent(new CustomEvent('cris:product-saved', { detail: { id: editIdPre } }));
+      showAdminToast('Stock actualizado correctamente (modo solo inventario).', 'success');
+    } catch (stockErr) {
+      console.error('Error actualizando solo stock:', stockErr);
+      showAdminToast(stockErr?.message || 'No se pudo actualizar el stock.', 'error');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.innerText = 'Guardar cambios del producto';
+    }
+    return;
+  }
   if (window.productImageEditor?.busy || (window.productImageEditor && !window.productImageEditor.prepare())) return;
   window.productImageEditor?.lock(true);
   const saveBtn = document.getElementById('saveProdBtn');
@@ -1627,6 +1671,7 @@ function pickStockRowValue(normalizedRow, keys, headerMatcher) {
 
 window.processStockBulkUpdate = async function() {
   if (!window.adminAccess?.require()) return;
+  if (window.adminAccess.requirePermission && !window.adminAccess.requirePermission('inventory', 'edit', 'Tu rol no tiene permiso para actualizar stock masivo.')) return;
   const fileInput = document.getElementById('stockBulkFileInput');
   if (!fileInput.files || fileInput.files.length === 0) {
     showAdminToast("Por favor selecciona un archivo Excel (.xlsx, .xls o .csv) con Codigo, Nombre, Precio y Stock.", 'warning');
@@ -2153,6 +2198,10 @@ window.showCustomInputModal = function({ title, message, defaultValue = '', pass
 
 window.resetAllOrders = async function() {
   if (!window.adminAccess?.require()) return;
+  if (!window.adminAccess.isOwner) {
+    showAdminToast('Solo el propietario puede reiniciar todas las órdenes.', 'warning');
+    return;
+  }
   const typed = await window.showCustomInputModal({
     title: 'Confirmar reinicio de órdenes',
     message: 'Esta acción eliminará todas las órdenes registradas y reiniciará el contador. Escribe CONFIRMAR para continuar.',
@@ -3892,7 +3941,7 @@ window.quickStockChange = async function(id, delta) {
 };
 
 window.deleteProduct = async function(id) {
-  if (!window.adminAccess?.require()) return;
+  if (!window.adminAccess?.requirePermission?.('products', 'delete', 'Tu rol no tiene permiso para eliminar productos.')) return;
   if (!confirm("¿Estás seguro de eliminar este producto?")) return;
   const product = (window.AppState.products || []).find(item => item.id === id);
   try {
@@ -3963,6 +4012,7 @@ window.openOrderDetailModal = function(order) {
 };
 
 window.saveCurrentOrderStatus = async function() {
+  if (!window.adminAccess?.requirePermission?.('orders', 'edit', 'Tu rol no tiene permiso para modificar pedidos.')) return;
   if (!window.currentOrderDetail) return;
   const nextStatus = document.getElementById('modalOrderStatusSelect').value;
   const orderId = window.currentOrderDetail.id || window.currentOrderDetail.code;
@@ -4328,6 +4378,10 @@ function markAdminNavItem(tab, sectionId = '', filter) {
 // Punto único de navegación del menú: vista, sección y filtro opcional (sin lecturas adicionales).
 window.openAdminView = function(tab, sectionId = '', filter) {
   if (!window.adminAccess?.require()) return;
+  if (window.adminAccess.canAccessRoute && !window.adminAccess.canAccessRoute(tab, sectionId, filter)) {
+    showAdminToast('Tu cuenta no tiene permiso para acceder a esta sección.', 'warning');
+    return;
+  }
   if (tab === 'orders') {
     const statusFilter = document.getElementById('orderStatusFilter');
     if (statusFilter && filter) statusFilter.value = filter;
@@ -4345,6 +4399,11 @@ window.openAdminView = function(tab, sectionId = '', filter) {
 };
 
 window.openAdminSection = function(tab, sectionId) {
+  if (!window.adminAccess?.require()) return;
+  if (window.adminAccess.canAccessRoute && !window.adminAccess.canAccessRoute(tab, sectionId)) {
+    showAdminToast('Tu cuenta no tiene permiso para acceder a esta sección.', 'warning');
+    return;
+  }
   closeAdminSidebar();
   showAdminTab(tab);
   markAdminNavItem(tab, sectionId);
@@ -4355,17 +4414,38 @@ window.openAdminSection = function(tab, sectionId) {
   if (tab === 'settings') {
     document.querySelectorAll('#adminTabSettings .settings-card').forEach(card => card.classList.toggle('hidden', card.id !== sectionId));
     if (sectionId === 'settings-categories') renderCategoryLogosAdmin();
+    if (sectionId === 'settings-security') adminUsersUI?.renderSecurityHub?.();
   }
   window.requestAnimationFrame(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 };
 
 window.showAdminTab = function(tab) {
   if (!window.adminAccess?.require()) return;
+  if (window.adminAccess.canAccessRoute && !window.adminAccess.canAccessRoute(tab)) {
+    showAdminToast('Tu cuenta no tiene permiso para acceder a este módulo.', 'warning');
+    return;
+  }
   closeAdminSidebar();
+  const titles = {
+    dashboard: 'Panel administrativo',
+    orders: 'Pedidos y solicitudes',
+    inventory: 'Productos e inventario',
+    settings: 'Diseño y configuración',
+    users: 'Usuarios y permisos'
+  };
+  const crumbs = {
+    dashboard: 'Inicio',
+    orders: 'Pedidos',
+    inventory: 'Productos e inventario',
+    settings: 'Configuración',
+    users: 'Usuarios y permisos'
+  };
   const sectionLabel = document.getElementById('adminV2Section');
-  if (sectionLabel) sectionLabel.textContent = ({dashboard:'Panel administrativo',orders:'Pedidos y solicitudes',inventory:'Productos e inventario',settings:'Diseño y configuración'})[tab] || 'Panel administrativo';
-  ['dashboard', 'orders', 'inventory', 'settings'].forEach(t => {
-    document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tab);
+  if (sectionLabel) sectionLabel.textContent = titles[tab] || 'Panel administrativo';
+  const crumbLabel = document.getElementById('adminBreadcrumbSection');
+  if (crumbLabel) crumbLabel.textContent = crumbs[tab] || 'Inicio';
+  ['dashboard', 'orders', 'inventory', 'settings', 'users'].forEach(t => {
+    document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`)?.classList.toggle('hidden', t !== tab);
   });
   document.querySelectorAll('[data-admin-nav]').forEach(button => button.classList.toggle('is-active', button.dataset.adminNav === tab));
   document.querySelectorAll('#adminSidebar [data-admin-go].is-active, #adminSidebar [data-admin-submenu-toggle].is-active').forEach(button => button.classList.remove('is-active'));
@@ -4375,10 +4455,15 @@ window.showAdminTab = function(tab) {
     renderPendingStockItems();
   }
   if (tab === 'dashboard') window.loadOrdersIfStale();
+  if (tab === 'users') adminUsersUI?.onTabOpened?.('users');
 };
 
 window.saveAdminSettings = async function() {
   if (!window.adminAccess?.require()) return;
+  if (!window.adminAccess.can('storeDesign', 'edit') && !window.adminAccess.can('settings', 'edit')) {
+    showAdminToast('Tu rol no tiene permiso para modificar la configuración de la tienda.', 'warning');
+    return;
+  }
   const saveBtn = document.getElementById('saveSettingsBtn');
   const storeName = document.getElementById('settingStoreName')?.value?.trim() || 'Cris Cosmétics y Accesorios';
   if (saveBtn && saveBtn.dataset.busy === 'true') return;

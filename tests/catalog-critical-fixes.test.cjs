@@ -19,7 +19,7 @@ test('checkout is pending and never decrements stock from public client',()=>{
  assert.match(index,/Color\/tono: \$\{validItems\[i\]\.selectedTone\}/);
  assert.match(index,/Talla: \$\{validItems\[i\]\.selectedSize\}/);
  assert.doesNotMatch(index,/transaction\.update\(productRef/);
- assert.match(rules,/allow write: if isAdmin\(\);/);
+ assert.match(rules,/match \/products\/\{productId\}[\s\S]*?allow create: if isAdmin\(\) \|\| staffCan\('products', 'create'\);[\s\S]*?allow update: if isAdmin\(\) \|\| staffCan\('products', 'edit'\) \|\| isStockOnlyProductUpdate\(\);/);
 });
 test('image CDN independent of Firestore file storage, no untrusted URL',async()=>{
  const {isValidImageUrl,optimizeCloudinaryImageUrl}=await import('../public/cloudinary-image-storage.js');

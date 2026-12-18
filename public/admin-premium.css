@@ -1,0 +1,1548 @@
+/*
+ * CRIS Cosmétics y Accesorios — Sistema Visual Premium Minimalista del Administrador (CP-19)
+ * Afecta exclusivamente al panel administrativo (#adminView y #adminLoginDialog).
+ * Paleta oficial: blanco limpio, rosa pastel suave, fucsia corporativo (#d81b67), gris oscuro legible.
+ */
+
+:root {
+  --cris-adm-bg: #fdfbfc;
+  --cris-adm-surface: #ffffff;
+  --cris-adm-blush: #fff5f9;
+  --cris-adm-blush-2: #fce7f1;
+  --cris-adm-blush-3: #f9d5e6;
+  --cris-adm-border: #f3dce7;
+  --cris-adm-border-strong: #e9c2d5;
+  --cris-adm-primary: #d81b67;
+  --cris-adm-primary-hover: #b81456;
+  --cris-adm-primary-soft: rgba(216, 27, 103, 0.12);
+  --cris-adm-ink: #1f2430;
+  --cris-adm-ink-2: #4b5563;
+  --cris-adm-muted: #6b7280;
+  --cris-adm-ok-bg: #ecfdf5;
+  --cris-adm-ok-ink: #047857;
+  --cris-adm-ok-border: #a7f3d0;
+  --cris-adm-warn-bg: #fffbeb;
+  --cris-adm-warn-ink: #b45309;
+  --cris-adm-warn-border: #fde68a;
+  --cris-adm-danger-bg: #fef2f2;
+  --cris-adm-danger-ink: #b91c1c;
+  --cris-adm-danger-border: #fecaca;
+  --cris-adm-radius-sm: 10px;
+  --cris-adm-radius: 16px;
+  --cris-adm-radius-lg: 20px;
+  --cris-adm-shadow-xs: 0 1px 2px rgba(31, 36, 48, 0.04);
+  --cris-adm-shadow-sm: 0 4px 16px rgba(157, 16, 75, 0.05), 0 1px 3px rgba(31, 36, 48, 0.04);
+  --cris-adm-shadow-md: 0 12px 32px rgba(157, 16, 75, 0.08), 0 2px 8px rgba(31, 36, 48, 0.04);
+}
+
+/* ==================== 1. LIENZO PRINCIPAL Y SUPERFICIES ==================== */
+#adminView {
+  background: var(--cris-adm-bg) !important;
+  color: var(--cris-adm-ink) !important;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cris-pink: var(--cris-adm-primary);
+  --cris-wine: #9d104b;
+  --cris-blush: var(--cris-adm-blush-2);
+  --cris-bg: var(--cris-adm-bg);
+  --cris-text: var(--cris-adm-ink);
+  --cris-muted: var(--cris-adm-muted);
+}
+
+#adminView,
+#adminView *,
+#adminView *::before,
+#adminView *::after {
+  box-sizing: border-box;
+}
+
+#adminView .admin-shell,
+#adminView .admin-main {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+#adminView .admin-main {
+  padding: clamp(12px, 2.2vw, 28px);
+  max-width: 1480px;
+  margin-inline: auto;
+  overflow-x: clip;
+}
+
+#adminView .bg-white,
+#adminView .seller-panel,
+#adminView .settings-card,
+#adminView .admin-product-card,
+#adminView .admin-inventory-card,
+#adminView .admin-v2-collapsible {
+  background: var(--cris-adm-surface) !important;
+  border: 1px solid var(--cris-adm-border) !important;
+  border-radius: var(--cris-adm-radius) !important;
+  box-shadow: var(--cris-adm-shadow-sm) !important;
+}
+
+#adminView .bg-white:hover,
+#adminView [class*="rounded-2xl"]:hover,
+#adminView [class*="rounded-3xl"]:hover {
+  transform: none !important;
+  box-shadow: var(--cris-adm-shadow-sm) !important;
+}
+
+/* Neutraliza bloques recargados o degradados fuertes en tarjetas heredadas */
+#adminView .bg-gradient-to-br {
+  background-image: none !important;
+  background-color: var(--cris-adm-surface) !important;
+  border-color: var(--cris-adm-border) !important;
+  box-shadow: var(--cris-adm-shadow-sm) !important;
+}
+
+/* ==================== 2. BARRA LATERAL PREMIUM MINIMALISTA ==================== */
+#adminView .admin-sidebar {
+  background: var(--cris-adm-surface) !important;
+  color: var(--cris-adm-ink) !important;
+  border-right: 1px solid var(--cris-adm-border) !important;
+  box-shadow: 2px 0 18px rgba(157, 16, 75, 0.03) !important;
+}
+
+#adminView .admin-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px 14px;
+  color: var(--cris-adm-ink) !important;
+  border-bottom: 1px solid var(--cris-adm-border);
+  margin-bottom: 10px;
+}
+
+#adminView .admin-sidebar-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--cris-adm-blush) !important;
+  border: 1px solid var(--cris-adm-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+  color: var(--cris-adm-primary);
+  font-weight: 800;
+}
+
+#adminView .admin-sidebar-brand strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--cris-adm-ink);
+  letter-spacing: -0.01em;
+}
+
+#adminView .admin-sidebar-brand small {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cris-adm-primary) !important;
+}
+
+#adminView .admin-v2-collapse {
+  color: var(--cris-adm-ink-2) !important;
+  background: var(--cris-adm-blush) !important;
+  border: 1px solid var(--cris-adm-border) !important;
+  border-radius: 10px !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#adminView .admin-v2-collapse:hover {
+  background: var(--cris-adm-blush-2) !important;
+  color: var(--cris-adm-primary) !important;
+}
+
+#adminView .admin-sidebar-nav {
+  padding: 6px 12px 14px;
+  gap: 4px;
+}
+
+#adminView .admin-sidebar-nav > button {
+  color: var(--cris-adm-ink-2) !important;
+  background: transparent !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#adminView .cris-lucide {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+  opacity: 1;
+}
+
+#adminView .admin-sidebar-nav > button .cris-lucide,
+#adminView .admin-sidebar-nav > button .cris-lucide-icon,
+#adminView .admin-sidebar-nav > button > i:first-child {
+  color: #8f4769 !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+  transition: color 0.15s ease;
+}
+
+#adminView .admin-sidebar-nav > button:hover {
+  background: var(--cris-adm-blush) !important;
+  color: var(--cris-adm-primary) !important;
+}
+
+#adminView .admin-sidebar-nav > button:hover .cris-lucide,
+#adminView .admin-sidebar-nav > button:hover .cris-lucide-icon,
+#adminView .admin-sidebar-nav > button:hover > i:first-child,
+#adminView .admin-sidebar-nav > button.is-active .cris-lucide,
+#adminView .admin-sidebar-nav > button.is-active .cris-lucide-icon,
+#adminView .admin-sidebar-nav > button.is-active > i:first-child {
+  color: var(--cris-adm-primary) !important;
+  stroke: var(--cris-adm-primary) !important;
+}
+
+#adminView .admin-sidebar-nav > button.is-active {
+  background: var(--cris-adm-blush-2) !important;
+  color: var(--cris-adm-primary) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 3px 0 0 var(--cris-adm-primary);
+}
+
+#adminView .admin-sidebar-submenu {
+  margin: 2px 0 8px 18px !important;
+  padding-left: 12px !important;
+  border-left: 1.5px solid var(--cris-adm-border) !important;
+  gap: 2px !important;
+}
+
+#adminView .admin-sidebar-submenu button {
+  color: var(--cris-adm-ink-2) !important;
+  background: transparent !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  padding: 7px 10px !important;
+  border-radius: 9px !important;
+}
+
+#adminView .admin-sidebar-submenu button:hover {
+  background: var(--cris-adm-blush) !important;
+  color: var(--cris-adm-primary) !important;
+}
+
+#adminView .admin-sidebar-submenu button.is-active {
+  background: var(--cris-adm-blush-2) !important;
+  color: var(--cris-adm-primary) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 2.5px 0 0 var(--cris-adm-primary) !important;
+}
+
+#adminView .admin-nav-count:not(:empty) {
+  background: var(--cris-adm-blush-2) !important;
+  color: var(--cris-adm-primary) !important;
+  border: 1px solid var(--cris-adm-border-strong);
+}
+
+#adminView .admin-sidebar-footer {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid var(--cris-adm-border);
+  background: var(--cris-adm-blush);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#adminView .admin-sidebar-footer a,
+#adminView .admin-sidebar-footer button {
+  color: var(--cris-adm-ink-2) !important;
+  background: var(--cris-adm-surface) !important;
+  border: 1px solid var(--cris-adm-border) !important;
+  border-radius: 11px !important;
+  padding: 9px 12px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+#adminView .admin-sidebar-footer a:hover,
+#adminView .admin-sidebar-footer button:hover {
+  background: var(--cris-adm-blush-2) !important;
+  color: var(--cris-adm-primary) !important;
+  border-color: var(--cris-adm-border-strong) !important;
+}
+
+/* Ocultación limpia de módulos restringidos por permiso */
+#adminView [data-perm-hidden="true"] {
+  display: none !important;
+}
+
+/* ==================== 3. ENCABEZADO SUPERIOR COMPACTO ==================== */
+#adminView .admin-main .admin-mobile-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--cris-adm-border) !important;
+  border-radius: var(--cris-adm-radius) !important;
+  padding: 12px 16px !important;
+  box-shadow: var(--cris-adm-shadow-sm) !important;
+  margin-bottom: 20px !important;
+}
+
+#adminView .admin-sidebar-toggle {
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--cris-adm-blush);
+  border: 1px solid var(--cris-adm-border);
+  color: var(--cris-adm-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#adminView .admin-toolbar-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+}
+
+#adminView .admin-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cris-adm-muted);
+}
+
+#adminView .admin-breadcrumb-sep {
+  color: var(--cris-adm-border-strong);
+}
+
+#adminView #adminV2Section {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--cris-adm-ink);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+#adminView .admin-v2-search {
+  border: 1px solid var(--cris-adm-border) !important;
+  border-radius: 999px !important;
+  background: var(--cris-adm-blush) !important;
+  max-width: 360px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#adminView .admin-v2-search:focus-within {
+  background: var(--cris-adm-surface) !important;
+  border-color: var(--cris-adm-primary) !important;
+  box-shadow: 0 0 0 3px var(--cris-adm-primary-soft);
+}
+
+#adminView .admin-v2-search input {
+  background: transparent;
+  padding: 8px 14px !important;
+  color: var(--cris-adm-ink);
+}
+
+#adminView .admin-v2-search button {
+  color: var(--cris-adm-primary) !important;
+  padding: 8px 14px !important;
+}
+
+#adminView .admin-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+#adminView .admin-topbar-store-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--cris-adm-border);
+  background: var(--cris-adm-surface);
+  color: var(--cris-adm-ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+#adminView .admin-topbar-store-link:hover {
+  background: var(--cris-adm-blush);
+  border-color: var(--cris-adm-border-strong);
+  color: var(--cris-adm-primary);
+}
+
+/* Menú de cuenta conectada */
+#adminView .admin-account-menu {
+  position: relative;
+}
+
+#adminView .admin-account-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--cris-adm-border);
+  background: var(--cris-adm-blush);
+  cursor: pointer;
+  list-style: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#adminView .admin-account-trigger::-webkit-details-marker {
+  display: none;
+}
+
+#adminView .admin-account-trigger:hover {
+  border-color: var(--cris-adm-border-strong);
+  background: var(--cris-adm-blush-2);
+}
+
+#adminView .admin-account-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--cris-adm-primary);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+#adminView .admin-account-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.15;
+}
+
+#adminView .admin-account-meta strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cris-adm-ink);
+  max-width: 135px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#adminView .admin-account-meta small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--cris-adm-primary);
+}
+
+#adminView .admin-account-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(250px, 86vw);
+  background: var(--cris-adm-surface);
+  border: 1px solid var(--cris-adm-border);
+  border-radius: 14px;
+  box-shadow: var(--cris-adm-shadow-md);
+  padding: 8px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#adminView .admin-account-dropdown-head {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--cris-adm-border);
+  margin-bottom: 4px;
+}
+
+#adminView .admin-account-dropdown-head strong {
+  display: block;
+  font-size: 13px;
+  color: var(--cris-adm-ink);
+}
+
+#adminView .admin-account-dropdown-head small {
+  display: block;
+  font-size: 11px;
+  color: var(--cris-adm-muted);
+  word-break: break-word;
+}
+
+#adminView .admin-account-dropdown button,
+#adminView .admin-account-dropdown a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cris-adm-ink-2);
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+#adminView .admin-account-dropdown button:hover,
+#adminView .admin-account-dropdown a:hover {
+  background: var(--cris-adm-blush);
+  color: var(--cris-adm-primary);
+}
+
+#adminView .admin-account-dropdown .is-logout {
+  color: var(--cris-adm-danger-ink);
+}
+
+#adminView .admin-account-dropdown .is-logout:hover {
+  background: var(--cris-adm-danger-bg);
+  color: var(--cris-adm-danger-ink);
+}
+
+/* ==================== 4. BANNER DE CAMBIO DE CONTRASEÑA TEMPORAL ==================== */
+#adminView .admin-must-change-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border-radius: var(--cris-adm-radius);
+  border: 1px solid var(--cris-adm-warn-border);
+  background: var(--cris-adm-warn-bg);
+  color: var(--cris-adm-warn-ink);
+}
+
+#adminView .admin-must-change-banner.hidden {
+  display: none !important;
+}
+
+/* ==================== 5. ENCABEZADOS DE SECCIÓN Y KPIs ==================== */
+#adminView .admin-section-intro {
+  background: var(--cris-adm-surface) !important;
+  border: 1px solid var(--cris-adm-border) !important;
+  border-radius: var(--cris-adm-radius) !important;
+  padding: 18px 20px !important;
+  box-shadow: var(--cris-adm-shadow-sm) !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+#adminView .admin-section-eyebrow,
+#adminView .admin-v2-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+  color: var(--cris-adm-primary) !important;
+}
+
+#adminView .admin-section-intro h2,
+#adminView .admin-v2-heading h2 {
+  font-size: clamp(20px, 2.2vw, 26px) !important;
+  font-weight: 800 !important;
+  color: var(--cris-adm-ink) !important;
+  letter-spacing: -0.02em;
+}
+
+#adminView .admin-section-intro p,
+#adminView .admin-v2-heading p {
+  font-size: 13px !important;
+  color: var(--cris-adm-muted) !important;
+}
+
+#adminView .admin-section-symbol {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--cris-adm-blush) !important;
+  border: 1px solid var(--cris-adm-border);
+  color: var(--cris-adm-primary) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+#adminView .admin-v2-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 185px), 1fr));
+  gap: 12px;
+}
+
+#adminView .admin-kpi {
+  border: 1px solid var(--cris-adm-border) !important;
+  border-left: 3.5px solid var(--cris-adm-primary) !important;
+  border-radius: var(--cris-adm-radius) !important;
+  background: var(--cris-adm-surface) !important;
+  padding: 16px 18px !important;
+  box-shadow: var(--cris-adm-shadow-xs) !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+#adminView .admin-kpi:hover {
+  border-color: var(--cris-adm-border-strong) !important;
+  box-shadow: var(--cris-adm-shadow-md) !important;
+  transform: none !important;
+}
+
+#adminView .admin-kpi-ok {
+  border-left-color: #10b981 !important;
+}
+
+#adminView .admin-kpi-warn {
+  border-left-color: #f59e0b !important;
+}
+
+#adminView .admin-kpi-danger {
+  border-left-color: #ef4444 !important;
+}
+
+#adminView .admin-v2-actions button {
+  background: var(--cris-adm-blush) !important;
+  color: var(--cris-adm-primary) !important;
+  border: 1px solid var(--cris-adm-border) !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  min-height: 46px !important;
+  transition: all 0.15s ease !important;
+}
+
+#adminView .admin-v2-actions button:hover:not(:disabled) {
+  background: var(--cris-adm-primary) !important;
+  color: #ffffff !important;
+  border-color: var(--cris-adm-primary) !important;
+}
+
+/* ==================== 6. BOTONES, INPUTS, PESTAÑAS Y TABLAS ==================== */
+#adminView .cris-btn-primary,
+#adminView .settings-primary,
+#adminView #saveSettingsBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--cris-adm-primary);
+  background: var(--cris-adm-primary) !important;
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#adminView .cris-btn-primary:hover:not(:disabled),
+#adminView .settings-primary:hover:not(:disabled),
+#adminView #saveSettingsBtn:hover:not(:disabled) {
+  background: var(--cris-adm-primary-hover) !important;
+  box-shadow: 0 6px 18px rgba(216, 27, 103, 0.22);
+}
+
+#adminView .cris-btn-secondary,
+#adminView .settings-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--cris-adm-border-strong) !important;
+  background: var(--cris-adm-surface) !important;
+  color: var(--cris-adm-ink) !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+#adminView .cris-btn-secondary:hover:not(:disabled),
+#adminView .settings-secondary:hover:not(:disabled) {
+  background: var(--cris-adm-blush) !important;
+  color: var(--cris-adm-primary) !important;
+  border-color: var(--cris-adm-primary) !important;
+}
+
+#adminView .cris-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--cris-adm-danger-border);
+  background: var(--cris-adm-danger-bg);
+  color: var(--cris-adm-danger-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#adminView .cris-btn-danger:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+#adminView input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#adminView select,
+#adminView textarea {
+  border-color: var(--cris-adm-border) !important;
+  border-radius: 11px !important;
+}
+
+#adminView input:not([type="checkbox"]):not([type="radio"]):focus,
+#adminView select:focus,
+#adminView textarea:focus {
+  border-color: var(--cris-adm-primary) !important;
+  box-shadow: 0 0 0 3px var(--cris-adm-primary-soft) !important;
+  outline: none !important;
+}
+
+#adminView .admin-editor-tabs {
+  background: var(--cris-adm-blush) !important;
+  border: 1px solid var(--cris-adm-border);
+  padding: 5px !important;
+  border-radius: 14px !important;
+  gap: 6px !important;
+}
+
+#adminView .admin-editor-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px !important;
+  border-radius: 10px !important;
+  color: var(--cris-adm-ink-2) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  transition: all 0.15s ease;
+}
+
+#adminView .admin-editor-tabs button[aria-selected="true"] {
+  background: var(--cris-adm-surface) !important;
+  color: var(--cris-adm-primary) !important;
+  box-shadow: 0 2px 8px rgba(216, 27, 103, 0.12) !important;
+}
+
+#adminView .admin-editor-step-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cris-adm-border);
+}
+
+#adminView .admin-step-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--cris-adm-border);
+  background: var(--cris-adm-blush);
+  color: var(--cris-adm-primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#adminView .admin-step-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#adminView .inventory-responsive-table thead {
+  background: var(--cris-adm-blush) !important;
+  color: var(--cris-adm-ink-2) !important;
+}
+
+#adminView .inventory-responsive-table thead th:last-child {
+  background: var(--cris-adm-blush) !important;
+}
+
+#adminView .cris-lucide-icon {
+  width: 17px;
+  height: 17px;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* ==================== 7. MÓDULO USUARIOS Y PERMISOS ==================== */
+#adminTabUsers .users-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+}
+
+#adminTabUsers .users-stat-card {
+  background: var(--cris-adm-surface);
+  border: 1px solid var(--cris-adm-border);
+  border-radius: var(--cris-adm-radius);
+  padding: 16px 18px;
+  box-shadow: var(--cris-adm-shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#adminTabUsers .users-stat-card small {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--cris-adm-muted);
+}
+
+#adminTabUsers .users-stat-card strong {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--cris-adm-ink);
+  line-height: 1.15;
+}
+
+#adminTabUsers .users-stat-card span {
+  font-size: 11.5px;
+  color: var(--cris-adm-muted);
+}
+
+#adminTabUsers .users-service-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  border-radius: var(--cris-adm-radius);
+  border: 1px solid var(--cris-adm-border-strong);
+  background: var(--cris-adm-blush);
+  color: var(--cris-adm-ink);
+}
+
+#adminTabUsers .users-service-banner.is-online {
+  border-color: var(--cris-adm-ok-border);
+  background: var(--cris-adm-ok-bg);
+  color: var(--cris-adm-ok-ink);
+}
+
+#adminTabUsers .users-panel-card {
+  background: var(--cris-adm-surface);
+  border: 1px solid var(--cris-adm-border);
+  border-radius: var(--cris-adm-radius);
+  box-shadow: var(--cris-adm-shadow-sm);
+  overflow: hidden;
+}
+
+#adminTabUsers .users-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--cris-adm-border);
+  background: var(--cris-adm-blush);
+}
+
+#adminTabUsers .users-panel-head h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--cris-adm-ink);
+  margin: 0;
+}
+
+#adminTabUsers .users-panel-head p {
+  font-size: 12px;
+  color: var(--cris-adm-muted);
+  margin: 2px 0 0;
+}
+
+#adminTabUsers .users-table-wrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+#adminTabUsers .users-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+#adminTabUsers .users-table th {
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cris-adm-muted);
+  background: #fffafc;
+  border-bottom: 1px solid var(--cris-adm-border);
+}
+
+#adminTabUsers .users-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #f8edf2;
+  color: var(--cris-adm-ink);
+  vertical-align: middle;
+}
+
+#adminView .users-username-code {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--cris-adm-blush);
+  border: 1px solid var(--cris-adm-border);
+  color: var(--cris-adm-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#adminView .users-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cris-adm-blush-2);
+  color: var(--cris-adm-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#adminView .users-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+#adminView .users-status-pill.is-active {
+  background: var(--cris-adm-ok-bg);
+  color: var(--cris-adm-ok-ink);
+  border: 1px solid var(--cris-adm-ok-border);
+}
+
+#adminView .users-status-pill.is-inactive {
+  background: var(--cris-adm-danger-bg);
+  color: var(--cris-adm-danger-ink);
+  border: 1px solid var(--cris-adm-danger-border);
+}
+
+#adminTabUsers .users-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+#adminTabUsers .users-row-actions button {
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--cris-adm-border);
+  background: var(--cris-adm-surface);
+  color: var(--cris-adm-ink-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#adminTabUsers .users-row-actions button:hover {
+  background: var(--cris-adm-blush);
+  color: var(--cris-adm-primary);
+  border-color: var(--cris-adm-border-strong);
+}
+
+/* Plantillas de roles */
+#adminTabUsers .users-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  padding: 18px 20px;
+}
+
+#adminTabUsers .users-role-card {
+  border: 1px solid var(--cris-adm-border);
+  border-radius: 14px;
+  padding: 15px;
+  background: var(--cris-adm-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#adminTabUsers .users-role-card.is-owner {
+  background: var(--cris-adm-blush);
+  border-color: var(--cris-adm-border-strong);
+}
+
+#adminTabUsers .users-role-card h4 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--cris-adm-ink);
+  margin: 0;
+}
+
+#adminTabUsers .users-role-card p {
+  font-size: 12px;
+  color: var(--cris-adm-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* Matriz interactiva de permisos (escritorio + móvil sin desbordamiento) */
+#adminTabUsers .perm-matrix-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--cris-adm-border);
+  background: #fffafc;
+}
+
+#adminTabUsers .perm-matrix-wrap {
+  padding: 16px 20px;
+}
+
+#adminTabUsers .perm-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#adminTabUsers .perm-matrix-table th {
+  padding: 10px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cris-adm-muted);
+  border-bottom: 1px solid var(--cris-adm-border);
+  text-align: center;
+}
+
+#adminTabUsers .perm-matrix-table th:first-child {
+  text-align: left;
+}
+
+#adminTabUsers .perm-matrix-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #f8edf2;
+  text-align: center;
+}
+
+#adminTabUsers .perm-matrix-table td:first-child {
+  text-align: left;
+}
+
+#adminTabUsers .perm-matrix-module strong {
+  display: block;
+  font-size: 13px;
+  color: var(--cris-adm-ink);
+}
+
+#adminTabUsers .perm-matrix-module small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--cris-adm-muted);
+}
+
+#adminTabUsers .perm-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+#adminTabUsers .perm-checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--cris-adm-primary);
+  cursor: pointer;
+}
+
+#adminTabUsers .perm-checkbox-label span {
+  display: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cris-adm-ink-2);
+}
+
+#adminTabUsers .perm-na {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+#adminTabUsers .perm-matrix-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--cris-adm-border);
+  background: var(--cris-adm-blush);
+}
+
+/* Modal / Formulario de Nuevo Usuario */
+#adminTabUsers .users-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+#adminTabUsers .users-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#adminTabUsers .users-form-field--full {
+  grid-column: 1 / -1;
+}
+
+#adminTabUsers .users-form-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cris-adm-ink);
+}
+
+#adminTabUsers .users-form-field input,
+#adminTabUsers .users-form-field select {
+  padding: 10px 12px;
+  border: 1px solid var(--cris-adm-border);
+  border-radius: 11px;
+  background: var(--cris-adm-surface);
+  font-size: 13.5px;
+  color: var(--cris-adm-ink);
+}
+
+/* ==================== 8. CONFIGURACIÓN -> ACCESO SEGURO ==================== */
+#settings-security .security-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+#settings-security .security-tile {
+  border: 1px solid var(--cris-adm-border);
+  border-radius: 14px;
+  background: var(--cris-adm-blush);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#settings-security .security-tile.is-white {
+  background: var(--cris-adm-surface);
+}
+
+#settings-security .security-tile h5 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--cris-adm-ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#settings-security .security-tile p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--cris-adm-muted);
+  line-height: 1.5;
+}
+
+#settings-security .security-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+#settings-security .security-password-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--cris-adm-blush);
+  border: 1px solid var(--cris-adm-border);
+}
+
+#settings-security .security-password-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cris-adm-ink);
+}
+
+#settings-security .security-password-form input {
+  padding: 9px 12px;
+  background: var(--cris-adm-surface);
+  border: 1px solid var(--cris-adm-border);
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* ==================== 9. PANTALLA DE LOGIN PREMIUM MINIMALISTA ==================== */
+body[data-admin-locked] {
+  background: linear-gradient(160deg, #fff5f9 0%, #ffffff 55%, #fce7f1 100%) !important;
+}
+
+#adminLoginDialog {
+  background: var(--cris-adm-surface) !important;
+  color: var(--cris-adm-ink) !important;
+  border: 1px solid var(--cris-adm-border-strong) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 24px 64px rgba(157, 16, 75, 0.14), 0 4px 16px rgba(31, 36, 48, 0.06) !important;
+}
+
+#adminLoginDialog::backdrop {
+  background: rgba(253, 242, 248, 0.92) !important;
+  backdrop-filter: blur(6px);
+}
+
+#adminLoginDialog .admin-auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--cris-adm-blush-2);
+  color: var(--cris-adm-primary) !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase;
+}
+
+#adminLoginDialog h2 {
+  color: var(--cris-adm-ink) !important;
+  margin-top: 8px !important;
+}
+
+#adminLoginDialog .admin-auth-subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--cris-adm-muted);
+}
+
+#adminLoginDialog .admin-auth-field label {
+  color: var(--cris-adm-ink) !important;
+}
+
+#adminLoginDialog input[type="email"],
+#adminLoginDialog input[type="password"],
+#adminLoginDialog input[type="text"] {
+  background: var(--cris-adm-blush) !important;
+  border: 1px solid var(--cris-adm-border-strong) !important;
+  color: var(--cris-adm-ink) !important;
+  border-radius: 12px !important;
+}
+
+#adminLoginDialog input:focus {
+  background: var(--cris-adm-surface) !important;
+  border-color: var(--cris-adm-primary) !important;
+  box-shadow: 0 0 0 3px var(--cris-adm-primary-soft) !important;
+}
+
+#adminLoginDialog .admin-auth-password-wrap {
+  background: var(--cris-adm-blush) !important;
+  border: 1px solid var(--cris-adm-border-strong) !important;
+  border-radius: 12px !important;
+}
+
+#adminLoginDialog .admin-auth-password-wrap:focus-within {
+  background: var(--cris-adm-surface) !important;
+  border-color: var(--cris-adm-primary) !important;
+  box-shadow: 0 0 0 3px var(--cris-adm-primary-soft) !important;
+}
+
+#adminLoginDialog .admin-auth-password-wrap input {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+#adminLoginDialog .admin-auth-eye {
+  background: transparent !important;
+  border-left: 1px solid var(--cris-adm-border) !important;
+  color: var(--cris-adm-muted) !important;
+}
+
+#adminLoginDialog .admin-auth-eye:hover {
+  color: var(--cris-adm-primary) !important;
+  background: var(--cris-adm-blush-2) !important;
+}
+
+#adminLoginDialog .admin-auth-remember {
+  color: var(--cris-adm-ink-2) !important;
+}
+
+#adminLoginDialog .admin-auth-remember input[type="checkbox"] {
+  accent-color: var(--cris-adm-primary) !important;
+}
+
+#adminLoginDialog #adminLoginError {
+  color: var(--cris-adm-danger-ink) !important;
+  font-weight: 600;
+}
+
+#adminLoginDialog .admin-auth-primary {
+  background: var(--cris-adm-primary) !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 20px rgba(216, 27, 103, 0.24);
+}
+
+#adminLoginDialog .admin-auth-primary:hover {
+  background: var(--cris-adm-primary-hover) !important;
+}
+
+#adminLoginDialog .admin-auth-divider {
+  color: var(--cris-adm-muted) !important;
+}
+
+#adminLoginDialog .admin-auth-divider::before,
+#adminLoginDialog .admin-auth-divider::after {
+  background: var(--cris-adm-border) !important;
+}
+
+#adminLoginDialog .admin-auth-google {
+  background: var(--cris-adm-surface) !important;
+  border: 1px solid var(--cris-adm-border-strong) !important;
+  color: var(--cris-adm-ink) !important;
+  border-radius: 12px !important;
+}
+
+#adminLoginDialog .admin-auth-google:hover {
+  background: var(--cris-adm-blush) !important;
+  border-color: var(--cris-adm-primary) !important;
+}
+
+#adminLoginDialog .admin-auth-back {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cris-adm-primary) !important;
+  text-decoration: none;
+}
+
+#adminLoginDialog .admin-auth-back:hover {
+  text-decoration: underline;
+}
+
+/* ==================== 10. ADAPTACIÓN RESPONSIVE (320px - 1440px) ==================== */
+@media (max-width: 767px) {
+  #adminView .admin-main {
+    padding: 12px;
+  }
+
+  #adminView .admin-main .admin-mobile-toolbar {
+    padding: 10px 12px !important;
+    gap: 8px;
+  }
+
+  #adminView .admin-toolbar-label {
+    min-width: 0;
+    flex: 1 1 120px;
+  }
+
+  #adminView .admin-v2-search {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  #adminView .admin-topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+
+  #adminView .admin-v2-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+
+  #adminView .admin-kpi {
+    padding: 12px !important;
+  }
+
+  #adminTabUsers .users-hero-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #adminTabUsers .users-panel-head,
+  #adminTabUsers .perm-matrix-toolbar,
+  #adminTabUsers .perm-matrix-wrap,
+  #adminTabUsers .perm-matrix-footer,
+  #adminTabUsers .users-roles-grid {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  #adminTabUsers .perm-matrix-toolbar select {
+    min-width: 0 !important;
+    width: 100%;
+  }
+
+  #adminTabUsers .users-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  /* Matriz de permisos adaptada a tarjetas móviles sin scroll horizontal */
+  #adminTabUsers .perm-matrix-table thead {
+    display: none;
+  }
+
+  #adminTabUsers .perm-matrix-table,
+  #adminTabUsers .perm-matrix-table tbody,
+  #adminTabUsers .perm-matrix-table tr,
+  #adminTabUsers .perm-matrix-table td {
+    display: block;
+    width: 100%;
+  }
+
+  #adminTabUsers .perm-matrix-table tr {
+    border: 1px solid var(--cris-adm-border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: var(--cris-adm-surface);
+  }
+
+  #adminTabUsers .perm-matrix-table td {
+    border: 0;
+    padding: 6px 2px;
+    text-align: left;
+  }
+
+  #adminTabUsers .perm-matrix-table td:not(:first-child) {
+    display: inline-flex;
+    width: auto;
+    margin-right: 10px;
+  }
+
+  #adminTabUsers .perm-checkbox-label {
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--cris-adm-border);
+    background: var(--cris-adm-blush);
+  }
+
+  #adminTabUsers .perm-checkbox-label span {
+    display: inline;
+  }
+
+  /* Tabla de empleados en tarjetas legibles para celular */
+  #adminTabUsers .users-table thead {
+    display: none;
+  }
+
+  #adminTabUsers .users-table,
+  #adminTabUsers .users-table tbody,
+  #adminTabUsers .users-table tr,
+  #adminTabUsers .users-table td {
+    display: block;
+    width: 100%;
+  }
+
+  #adminTabUsers .users-table tr {
+    border: 1px solid var(--cris-adm-border);
+    border-radius: 14px;
+    margin: 12px;
+    width: calc(100% - 24px);
+    padding: 12px;
+    background: var(--cris-adm-surface);
+  }
+
+  #adminTabUsers .users-table td {
+    border: 0;
+    padding: 5px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  #adminTabUsers .users-table td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--cris-adm-muted);
+  }
+
+  #adminTabUsers .users-row-actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  #adminView .admin-account-meta {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  #adminView .admin-v2-kpis,
+  #adminTabUsers .users-hero-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #adminView *,
+  #adminLoginDialog * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

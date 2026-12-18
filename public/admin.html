@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="./admin-access.css">
   <link rel="stylesheet" href="./home-admin.css?v=20261205">
   <link rel="stylesheet" href="./admin-v2.css?v=20261205">
+  <link rel="stylesheet" href="./admin-premium.css">
   <script src="./home-enhancements.js?v=20261205"></script>
 </head>
 <body data-admin-locked data-admin-page="true" class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col font-sans">
@@ -58,71 +59,100 @@
     <div class="admin-shell">
       <aside id="adminSidebar" class="admin-sidebar" aria-label="Navegación administrativa">
         <div class="admin-sidebar-brand"><span class="admin-sidebar-logo"><span id="adminSidebarLogoFallback">C</span><img id="adminSidebarLogoImg" class="hidden" alt="Logo del local"></span><div><strong id="adminSidebarStoreName">Cris Cosmétics y Accesorios</strong><small>Panel administrativo</small></div></div>
-        <button type="button" id="adminDesktopCollapse" class="admin-v2-collapse" aria-label="Contraer menú lateral" aria-expanded="true"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
+        <button type="button" id="adminDesktopCollapse" class="admin-v2-collapse" aria-label="Contraer menú lateral" aria-expanded="true"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></button>
         <nav class="admin-sidebar-nav">
-          <button type="button" data-admin-nav="dashboard" onclick="showAdminTab('dashboard')"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Inicio</span></button>
+          <button type="button" data-admin-nav="dashboard" data-perm-module="dashboard" onclick="showAdminTab('dashboard')"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Inicio</span></button>
           <button type="button" data-admin-submenu-toggle="products" aria-expanded="false" aria-controls="adminSubmenuProducts"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Productos</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
           <div id="adminSubmenuProducts" data-admin-group="products" class="admin-sidebar-submenu hidden">
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list">Gestionar productos</button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-product-create">Crear producto</button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="variants">Variantes y tonos</button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-photo-bulk">Fotografías (carga masiva)</button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="nophoto">Sin fotografías <span id="adminNavNoPhotoCount" class="admin-nav-count"></span></button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-product-duplicates">Productos duplicados</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-perm-module="products" data-perm-alt-module="inventory">Gestionar productos</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-product-create" data-perm-module="products" data-perm-action="create">Crear producto</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="variants" data-perm-module="products">Variantes y tonos</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-photo-bulk" data-perm-module="products" data-perm-action="edit">Fotografías (carga masiva)</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="nophoto" data-perm-module="products">Sin fotografías <span id="adminNavNoPhotoCount" class="admin-nav-count"></span></button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-product-duplicates" data-perm-module="products" data-perm-action="edit">Productos duplicados</button>
           </div>
           <button type="button" data-admin-submenu-toggle="stock" aria-expanded="false" aria-controls="adminSubmenuStock"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/><path d="m7 16.5-4.74-2.85"/><path d="m7 16.5 5-3"/><path d="M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"/><path d="m17 16.5-5-3"/><path d="m17 16.5 4.74-2.85"/><path d="M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"/><path d="M12 8 7.26 5.15"/><path d="m12 8 4.74-2.85"/><path d="M12 13.5V8"/></svg><span>Inventario</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
           <div id="adminSubmenuStock" data-admin-group="stock" class="admin-sidebar-submenu hidden">
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="all">Existencias</button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-stock-update">Actualizar stock</button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="out">Agotados</button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="low">Pocas unidades</button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-import">Importar / exportar</button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-pending">Artículos pendientes <span id="pendingStockCount" class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800">0</span></button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="all" data-perm-module="inventory">Existencias</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-stock-update" data-perm-module="inventory" data-perm-action="edit">Actualizar stock</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="out" data-perm-module="inventory">Agotados</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="low" data-perm-module="inventory">Pocas unidades</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-import" data-perm-module="inventory" data-perm-action="edit">Importar / exportar</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-pending" data-perm-module="inventory" data-perm-action="edit">Artículos pendientes <span id="pendingStockCount" class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800">0</span></button>
           </div>
           <button type="button" data-admin-submenu-toggle="orders" aria-expanded="false" aria-controls="adminSubmenuOrders"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/></svg><span>Pedidos</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
           <div id="adminSubmenuOrders" data-admin-group="orders" class="admin-sidebar-submenu hidden">
-            <button type="button" data-admin-go="orders" data-admin-filter="all">Todos los pedidos</button>
-            <button type="button" data-admin-go="orders" data-admin-filter="request">Por confirmar (WhatsApp)</button>
-            <button type="button" data-admin-go="orders" data-admin-filter="Pendiente">Recibidos</button>
-            <button type="button" data-admin-go="orders" data-admin-filter="Entregado">Atendidos</button>
+            <button type="button" data-admin-go="orders" data-admin-filter="all" data-perm-module="orders">Todos los pedidos</button>
+            <button type="button" data-admin-go="orders" data-admin-filter="request" data-perm-module="orders">Por confirmar (WhatsApp)</button>
+            <button type="button" data-admin-go="orders" data-admin-filter="Pendiente" data-perm-module="orders">Recibidos</button>
+            <button type="button" data-admin-go="orders" data-admin-filter="Entregado" data-perm-module="orders">Atendidos</button>
           </div>
-          <button type="button" data-admin-submenu-toggle="design" aria-expanded="false" aria-controls="adminSubmenuDesign"><i class="fa-solid fa-palette" aria-hidden="true"></i><span>Diseño de tienda</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
+          <button type="button" data-admin-submenu-toggle="design" aria-expanded="false" aria-controls="adminSubmenuDesign"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Diseño de tienda</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
           <div id="adminSubmenuDesign" data-admin-group="design" class="admin-sidebar-submenu hidden">
-            <button type="button" data-admin-go="settings" data-admin-target="settings-banners">Promociones y destacados</button>
-            <button type="button" data-admin-go="settings" data-admin-target="settings-hero-photos">Banner principal</button>
-            <button type="button" data-admin-go="settings" data-admin-target="settings-home-design">Página de inicio y locales</button>
-            <button type="button" data-admin-go="settings" data-admin-target="settings-brand">Identidad del local</button>
-            <button type="button" data-admin-go="settings" data-admin-target="settings-brands">Logotipos de marcas</button>
-            <button type="button" data-admin-go="settings" data-admin-target="settings-categories">Categorías (logos y orden)</button>
-            <button type="button" data-admin-go="settings" data-admin-target="settings-footer">Pie de página</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-banners" data-perm-module="storeDesign">Promociones y destacados</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-hero-photos" data-perm-module="storeDesign">Banner principal</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-home-design" data-perm-module="storeDesign">Página de inicio y locales</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-brand" data-perm-module="storeDesign">Identidad del local</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-brands" data-perm-module="storeDesign">Logotipos de marcas</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-categories" data-perm-module="storeDesign">Categorías (logos y orden)</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-footer" data-perm-module="storeDesign">Pie de página</button>
           </div>
-          <button type="button" data-admin-go="settings" data-admin-target="settings-reports" class="admin-nav-single"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Reportes</span></button>
+          <button type="button" data-admin-go="settings" data-admin-target="settings-reports" data-perm-module="reports" class="admin-nav-single"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span>Reportes</span></button>
+          <button type="button" data-admin-submenu-toggle="users" data-perm-module="users" aria-expanded="false" aria-controls="adminSubmenuUsers"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Usuarios y permisos</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
+          <div id="adminSubmenuUsers" data-admin-group="users" class="admin-sidebar-submenu hidden">
+            <button type="button" data-admin-go="users" data-admin-target="users-list" data-perm-module="users">Gestionar empleados</button>
+            <button type="button" data-admin-go="users" data-admin-target="users-roles" data-perm-module="users">Roles</button>
+            <button type="button" data-admin-go="users" data-admin-target="users-matrix" data-perm-module="users">Permisos por módulo</button>
+            <button type="button" data-admin-go="users" data-admin-target="users-list" data-perm-module="users">Estado de cuentas</button>
+          </div>
           <button type="button" data-admin-submenu-toggle="config" aria-expanded="false" aria-controls="adminSubmenuConfig"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Configuración</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
           <div id="adminSubmenuConfig" data-admin-group="config" class="admin-sidebar-submenu hidden">
-            <button type="button" data-admin-go="settings" data-admin-target="settings-contact">Datos de contacto</button>
-            <button type="button" data-admin-go="settings" data-admin-target="settings-social">Redes sociales</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-contact" data-perm-module="settings">Datos de contacto</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-social" data-perm-module="settings">Redes sociales</button>
             <button type="button" data-admin-go="settings" data-admin-target="settings-security">Acceso seguro</button>
           </div>
-          <button type="button" data-admin-submenu-toggle="tools" aria-expanded="false" aria-controls="adminSubmenuTools"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i><span>Herramientas avanzadas</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
+          <button type="button" data-admin-submenu-toggle="tools" aria-expanded="false" aria-controls="adminSubmenuTools"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Herramientas avanzadas</span><i class="fa-solid fa-chevron-down admin-nav-chevron" aria-hidden="true"></i></button>
           <div id="adminSubmenuTools" data-admin-group="tools" class="admin-sidebar-submenu hidden">
-            <button type="button" data-admin-go="dashboard" data-admin-target="crisDiagnostics">Diagnóstico del sistema</button>
-            <button type="button" data-admin-go="settings" data-admin-target="settings-image-migration">Mantenimiento y copia de seguridad</button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="review">Inconsistencias de datos</button>
-            <button type="button" data-admin-go="inventory" data-admin-target="inventory-product-duplicates">Fusión de duplicados</button>
+            <button type="button" data-admin-go="dashboard" data-admin-target="crisDiagnostics" data-perm-module="tools">Diagnóstico del sistema</button>
+            <button type="button" data-admin-go="settings" data-admin-target="settings-image-migration" data-perm-module="tools">Mantenimiento y copia de seguridad</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-list" data-admin-filter="review" data-perm-module="tools">Inconsistencias de datos</button>
+            <button type="button" data-admin-go="inventory" data-admin-target="inventory-product-duplicates" data-perm-module="tools">Fusión de duplicados</button>
           </div>
         </nav>
         <div class="admin-sidebar-footer"><a href="./index.html"><i class="fa-solid fa-store" aria-hidden="true"></i><span>Ver tienda</span></a><button type="button" id="adminSidebarLogoutBtn"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Cerrar sesión</span></button></div>
       </aside>
       <button type="button" id="adminSidebarBackdrop" class="admin-sidebar-backdrop" aria-label="Cerrar menú"></button>
       <main class="admin-main premium-admin-main space-y-6">
-      <div class="admin-mobile-toolbar">
+      <header class="admin-mobile-toolbar" aria-label="Encabezado administrativo">
         <button type="button" id="adminSidebarToggle" class="admin-sidebar-toggle" aria-controls="adminSidebar" aria-expanded="false" aria-label="Abrir menú de administración">
           <i id="adminSidebarToggleIcon" class="fa-solid fa-bars" aria-hidden="true"></i>
           <span>Menú</span>
         </button>
-        <div class="admin-toolbar-label"><strong id="adminV2Section">Panel administrativo</strong><span>Gestiona tu tienda en un solo lugar</span></div><form id="adminV2Search" class="admin-v2-search" role="search"><label for="adminV2SearchInput" class="admin-v2-sr">Buscar productos</label><input id="adminV2SearchInput" type="search" placeholder="Buscar productos por nombre, código o marca"><button type="submit" aria-label="Buscar"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button></form><a href="./index.html" class="admin-toolbar-store-link" aria-label="Abrir la tienda"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i><span>Ver tienda</span></a>
+        <div class="admin-toolbar-label">
+          <nav class="admin-breadcrumb" aria-label="Ruta de navegación"><span>CRIS Admin</span><span class="admin-breadcrumb-sep" aria-hidden="true">/</span><span id="adminBreadcrumbSection">Inicio</span></nav>
+          <strong id="adminV2Section">Panel administrativo</strong>
+        </div>
+        <form id="adminV2Search" class="admin-v2-search" role="search"><label for="adminV2SearchInput" class="admin-v2-sr">Buscar productos</label><input id="adminV2SearchInput" type="search" placeholder="Buscar productos por nombre, código o marca"><button type="submit" aria-label="Buscar"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button></form>
+        <div class="admin-topbar-actions">
+          <a href="./index.html" class="admin-topbar-store-link" aria-label="Abrir la tienda"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i><span>Ver tienda</span></a>
+          <details id="adminAccountMenu" class="admin-account-menu">
+            <summary class="admin-account-trigger" aria-label="Menú de cuenta">
+              <span id="adminAccountAvatar" class="admin-account-avatar" aria-hidden="true">CR</span>
+              <span class="admin-account-meta"><strong id="adminAccountName">Propietario CRIS</strong><small id="adminAccountRole">Propietario</small></span>
+            </summary>
+            <div class="admin-account-dropdown">
+              <div class="admin-account-dropdown-head"><strong id="adminAccountDropName">Propietario CRIS</strong><small id="adminAccountDropId">Cuenta verificada</small></div>
+              <button type="button" id="adminAccountSecurityBtn">Acceso seguro</button>
+              <button type="button" id="adminAccountUsersBtn" data-perm-module="users">Usuarios y permisos</button>
+              <button type="button" id="adminLogoutBtn" class="is-logout">Cerrar sesión</button>
+            </div>
+          </details>
+        </div>
+      </header>
+      <div id="adminMustChangeBanner" class="admin-must-change-banner hidden" role="alert">
+        <div><strong>Contraseña temporal pendiente:</strong> cambia tu contraseña ahora para proteger tu acceso.</div>
+        <button type="button" id="adminMustChangeBtn" class="cris-btn-primary">Cambiar contraseña</button>
       </div>
-      <button type="button" id="adminLogoutBtn" class="hidden">Cerrar sesión</button>
 
       <div id="adminTabDashboard" class="premium-admin-dashboard space-y-5">
         <div class="admin-v2-heading"><div><p class="admin-v2-eyebrow">Inicio</p><h2>Resumen de la tienda</h2><p>Indicadores calculados con los datos ya cargados. Pulsa uno para ver el listado filtrado.</p></div></div>
@@ -286,6 +316,9 @@
               <button id="cancelEditBtn" onclick="resetProductForm()" class="hidden text-[11px] text-red-600 font-semibold hover:underline">Cancelar</button>
             </div>
 
+            <div id="productStockOnlyNotice" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800" role="status">
+              Modo solo inventario: puedes actualizar stock y existencias sin modificar precios ni datos comerciales.
+            </div>
             <form id="productForm" class="admin-product-form grid grid-cols-1 gap-4 text-xs" onsubmit="handleProductSubmit(event)">
               <input type="hidden" id="editProductId" value="">
               
@@ -766,8 +799,9 @@
             <section id="settings-security" class="settings-card settings-wide" aria-labelledby="settings-security-title">
               <div class="settings-card-heading">
                 <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
-                <div><h4 id="settings-security-title">Acceso seguro</h4><p>El panel protege el catálogo mediante inicio de sesión con correo y contraseña o cuenta Google autorizada, validando permisos de administrador en Firebase.</p></div>
+                <div><h4 id="settings-security-title">Acceso seguro</h4><p>El panel protege el catálogo mediante inicio de sesión con usuario de empleado, correo y contraseña o cuenta Google autorizada, validando roles y permisos en Firebase.</p></div>
               </div>
+              <div id="settingsSecurityContent"></div>
             </section>
           </div>
         <div class="settings-save-bar">
@@ -777,6 +811,105 @@
           </div>
           <button type="button" onclick="saveAdminSettings()" id="saveSettingsBtn">Guardar cambios</button>
         </div>
+      </div>
+
+      <!-- Tab Usuarios y Permisos (exclusivo del propietario) -->
+      <div id="adminTabUsers" class="hidden space-y-6" data-perm-module="users">
+        <div class="admin-section-intro">
+          <div>
+            <span class="admin-section-eyebrow">CONTROL DE ACCESO</span>
+            <h2>Usuarios y permisos</h2>
+            <p>Crea cuentas de empleados con usuario y contraseña, asigna roles y controla exactamente qué módulos pueden ver o editar.</p>
+          </div>
+          <button type="button" id="usersOpenCreateBtn" class="cris-btn-primary">+ Nuevo usuario</button>
+        </div>
+
+        <div id="usersServiceBanner" class="users-service-banner" role="status" aria-live="polite"></div>
+
+        <div class="users-hero-grid">
+          <div class="users-stat-card"><small>Empleados registrados</small><strong id="usersStatTotal">0</strong><span>Cuentas administradas por el propietario</span></div>
+          <div class="users-stat-card"><small>Cuentas activas</small><strong id="usersStatActive">0</strong><span>Con acceso habilitado</span></div>
+          <div class="users-stat-card"><small>Desactivadas</small><strong id="usersStatInactive">0</strong><span>Sin acceso al panel</span></div>
+          <div class="users-stat-card"><small>Servicio seguro</small><strong id="usersStatBackend">Pendiente</strong><span>Cloudflare Worker + Firebase Auth</span></div>
+        </div>
+
+        <section id="usersCreatePanel" class="users-panel-card hidden" aria-labelledby="usersCreateTitle">
+          <div class="users-panel-head">
+            <div><h3 id="usersCreateTitle">Nuevo usuario de empleado</h3><p>El empleado entrará con su nombre de usuario y una contraseña temporal que deberá cambiar.</p></div>
+            <button type="button" id="usersCreateCancelBtn" class="cris-btn-secondary">Cerrar</button>
+          </div>
+          <form id="usersCreateForm" class="users-form-grid" novalidate>
+            <div class="users-form-field"><label for="newUserDisplayName">Nombre completo</label><input id="newUserDisplayName" type="text" required placeholder="Ej.: María Pérez"></div>
+            <div class="users-form-field"><label for="newUserUsername">Nombre de usuario</label><input id="newUserUsername" type="text" required autocomplete="off" placeholder="Ej.: ventas01"></div>
+            <div class="users-form-field">
+              <label for="newUserRole">Rol inicial</label>
+              <select id="newUserRole">
+                <option value="sales">Ventas</option>
+                <option value="inventory">Inventario (solo stock)</option>
+                <option value="catalog_editor">Editor de catálogo</option>
+                <option value="ops_admin">Administrador operativo</option>
+                <option value="custom">Personalizado</option>
+              </select>
+            </div>
+            <div class="users-form-field"><label for="newUserActive">Estado inicial</label><label class="flex items-center gap-2 pt-2 text-xs font-semibold"><input id="newUserActive" type="checkbox" checked class="h-4 w-4 accent-pink-600"> Cuenta activa al crear</label></div>
+            <div class="users-form-field"><label for="newUserPassword">Contraseña temporal</label><input id="newUserPassword" type="password" required autocomplete="new-password" placeholder="Mínimo 8 caracteres, letras y números"></div>
+            <div class="users-form-field"><label for="newUserPasswordConfirm">Confirmar contraseña</label><input id="newUserPasswordConfirm" type="password" required autocomplete="new-password" placeholder="Repite la contraseña"></div>
+            <div class="users-form-field users-form-field--full">
+              <p id="usersCreateStatus" class="text-xs font-semibold hidden" role="status" aria-live="polite"></p>
+              <div class="flex flex-wrap gap-2 mt-1"><button type="submit" id="usersCreateSubmitBtn" class="cris-btn-primary">Crear cuenta de empleado</button></div>
+            </div>
+          </form>
+        </section>
+
+        <section id="users-list" class="users-panel-card scroll-mt-6" aria-labelledby="usersListTitle">
+          <div class="users-panel-head">
+            <div><h3 id="usersListTitle">Empleados y estado de cuentas</h3><p>Solo el propietario puede ver, editar, desactivar o revocar sesiones de empleados.</p></div>
+            <div class="flex flex-wrap gap-2">
+              <input id="usersSearchInput" type="search" placeholder="Buscar empleado o usuario..." aria-label="Buscar empleados" class="px-3 py-1.5 text-xs bg-white border">
+              <select id="usersStatusFilter" aria-label="Filtrar estado" class="px-3 py-1.5 text-xs bg-white border"><option value="all">Todos</option><option value="active">Activos</option><option value="inactive">Desactivados</option></select>
+            </div>
+          </div>
+          <p id="usersActionStatus" class="px-5 pt-3 text-xs font-semibold hidden" role="status" aria-live="polite"></p>
+          <div class="users-table-wrap">
+            <table class="users-table">
+              <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th style="text-align:right">Acciones</th></tr></thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="users-roles" class="users-panel-card scroll-mt-6" aria-labelledby="usersRolesTitle">
+          <div class="users-panel-head"><div><h3 id="usersRolesTitle">Plantillas de roles</h3><p>Aplica un perfil predefinido y personaliza cada casilla si necesitas ajustes puntuales.</p></div></div>
+          <div id="usersRoleTemplatesGrid" class="users-roles-grid"></div>
+        </section>
+
+        <section id="users-matrix" class="users-panel-card scroll-mt-6" aria-labelledby="usersMatrixTitle">
+          <div class="users-panel-head"><div><h3 id="usersMatrixTitle">Matriz de permisos por módulo</h3><p>Configura exactamente qué puede ver, crear, editar, eliminar o exportar cada empleado.</p></div></div>
+          <div class="perm-matrix-toolbar">
+            <select id="permMatrixUserSelect" aria-label="Seleccionar empleado" class="px-3 py-2 text-xs bg-white border flex-1 min-w-[200px]"></select>
+            <select id="permMatrixRoleSelect" aria-label="Plantilla de rol" class="px-3 py-2 text-xs bg-white border">
+              <option value="ops_admin">Administrador operativo</option>
+              <option value="catalog_editor">Editor de catálogo</option>
+              <option value="inventory">Inventario</option>
+              <option value="sales">Ventas</option>
+              <option value="custom">Personalizado</option>
+            </select>
+            <button type="button" id="permMatrixResetBtn" class="cris-btn-secondary">Restablecer a plantilla</button>
+          </div>
+          <div class="perm-matrix-wrap">
+            <table class="perm-matrix-table">
+              <thead><tr><th>Módulo</th><th>Ver</th><th>Crear</th><th>Editar</th><th>Eliminar</th><th>Exportar</th></tr></thead>
+              <tbody id="permMatrixTableBody"></tbody>
+            </table>
+          </div>
+          <div class="perm-matrix-footer">
+            <p id="permMatrixStatus" class="text-xs font-semibold hidden" role="status" aria-live="polite"></p>
+            <div class="flex flex-wrap gap-2 ml-auto">
+              <button type="button" id="permMatrixCancelBtn" class="cris-btn-secondary" disabled>Cancelar cambios</button>
+              <button type="button" id="permMatrixSaveBtn" class="cris-btn-primary" disabled>Guardar permisos</button>
+            </div>
+          </div>
+        </section>
       </div>
 
 
@@ -851,12 +984,13 @@
       <div class="admin-auth-header">
         <p class="admin-auth-brand">Cris Cosmétics · Admin</p>
         <h2 id="adminLoginTitle">Entre a su cuenta</h2>
-        <p id="adminLoginDescription" class="sr-only">Ingresa con tu correo electrónico y contraseña o con tu cuenta Google autorizada.</p>
+        <p class="admin-auth-subtitle">Propietario con Google/correo o empleado con nombre de usuario</p>
+        <p id="adminLoginDescription" class="sr-only">Ingresa con tu usuario o correo electrónico y contraseña, o con tu cuenta Google de propietario.</p>
       </div>
       <form id="adminLoginForm" novalidate>
         <div class="admin-auth-field">
-          <label for="adminLoginEmail">Correo electrónico<span class="admin-auth-required" aria-hidden="true">*</span></label>
-          <input id="adminLoginEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="tu-correo@ejemplo.com" required>
+          <label for="adminLoginEmail">Usuario o correo electrónico<span class="admin-auth-required" aria-hidden="true">*</span></label>
+          <input id="adminLoginEmail" name="email" type="text" autocomplete="username" placeholder="ventas01 o tu-correo@ejemplo.com" required>
         </div>
         <div class="admin-auth-field">
           <label for="adminLoginPassword">Contraseña<span class="admin-auth-required" aria-hidden="true">*</span></label>
@@ -898,6 +1032,7 @@
   <script src="./product-variants.js"></script>
   <script src="./bulk-photo-import.js"></script>
   <script src="./product-duplicate-tools.js"></script>
+  <script src="./admin-rbac.js"></script>
   <script src="./admin-product-editor-ux.js?v=20261205" defer></script>
   <script type="module" src="./admin-app.js"></script>
 </body>

@@ -27,8 +27,9 @@ test('checkout genera solicitudes nuevas sin autenticación de cliente', () => {
  assert.match(html,/const code = `SOL-\$\{dateToken\}-\$\{randomToken\(\)\}`/);
  assert.doesNotMatch(html,/signInAnonymously|clientUid|cris_pending_whatsapp_order/);
  const rules=read('firestore.rules');
- assert.match(rules,/allow create: if \(request\.auth == null \|\| isAdmin\(\)\)/);
+ assert.match(rules,/allow create: if \(request\.auth == null \|\| isAdmin\(\) \|\| staffCan\('orders', 'create'\)\)/);
  assert.doesNotMatch(rules,/clientUid|sign_in_provider.*anonymous/);
- assert.match(rules,/allow get: if isAdmin\(\)/);
- assert.match(rules,/allow list, update, delete: if isAdmin\(\)/);
+ assert.match(rules,/allow get, list: if isAdmin\(\) \|\| staffCan\('orders', 'view'\);/);
+ assert.match(rules,/allow update: if isAdmin\(\) \|\| staffCan\('orders', 'edit'\);/);
+ assert.match(rules,/allow delete: if isAdmin\(\) \|\| staffCan\('orders', 'delete'\);/);
 });

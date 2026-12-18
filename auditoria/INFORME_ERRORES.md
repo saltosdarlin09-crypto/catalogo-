@@ -179,3 +179,16 @@
    - **Impedimento:** El entorno local no tiene configuradas credenciales administrativas (`GOOGLE_APPLICATION_CREDENTIALS`, `FIREBASE_AUTH_TOKEN`, `FIREBASE_TOKEN` ni `gcloud`), y `firebase-tools` no ofrece actualización parcial de campos Firestore. Conforme a las reglas de seguridad, se detuvieron todas las escrituras sin alterar `firestore.rules`.
    - **Preparación completada:** respaldo histórico local guardado en `auditoria/respaldos-locales/` (ignorado por Git) y soporte de `GOOGLE_APPLICATION_CREDENTIALS` añadido a `scripts/cleanup-incorrect-photo.mjs`.
    - **Verificación:** `npm run build` OK; `npm test` -> **371 aprobadas, 0 fallidas, 2 omitidas**.
+
+---
+
+## N. Rediseño visual del Administrador y control de acceso RBAC (CP-19)
+1. **Hallazgos corregidos durante la verificación en Chrome headless y pruebas:**
+   - **Iconos SVG Lucide atenuados en la barra lateral:** las reglas heredadas de la barra oscura dejaban el trazo de `.cris-lucide` con bajo contraste sobre el nuevo menú blanco/rosa pastel; corregido en `public/admin-premium.css` con `stroke: currentColor; stroke-width: 1.9; color: #8f4769` (`#d81b67` al enfocar/seleccionar) e icono Lucide inline en `#adminDesktopCollapse`.
+   - **Desbordamiento en móvil estrecho (`320–390 px`):** `.admin-section-intro` sin `flex-wrap: wrap` y cuadrículas de KPIs con ancho mínimo fijo; corregido en `public/admin-premium.css` con envoltura flexible, `box-sizing: border-box` y adaptación a 2 columnas (`<= 767px`) / 1 columna (`<= 360px`) más tarjetas verticales para la tabla de empleados y la matriz de permisos.
+   - **Pills de estado en `#settings-security`:** `.users-status-pill` y `.users-role-pill` ampliados a `#adminView` para conservar estilo consistente tanto en **Usuarios y permisos** como en **Configuración → Acceso seguro**.
+   - **Compatibilidad de mocks existentes (`processStockBulkUpdate` / `initializeAdminAccess`):** preservada 100 % compatibilidad mediante `access.configure(...)` y comprobación defensiva de `requirePermission`.
+2. **Verificación final:**
+   - `npm run build` OK; `npm test` -> **381 aprobadas, 0 fallidas, 3 omitidas**; Emulador real de Firestore (`npm run test:rules` en puerto `8085`) -> **3/3 suites aprobadas, 0 fallidas, 0 omitidas**.
+   - Auditoría de privacidad automatizada: **0 claves privadas, 0 contraseñas reales y 0 directorios de empleados** en `public/`.
+   - Tienda pública intacta (0 archivos públicos de escaparate modificados).

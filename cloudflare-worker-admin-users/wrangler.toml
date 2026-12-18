@@ -1,0 +1,19 @@
+name = "cris-admin-users"
+main = "src/index.js"
+compatibility_date = "2026-04-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "cris-cosmeticos-accesorios"
+OWNER_EMAIL = "saltosdarlin09@gmail.com"
+ALLOWED_ORIGINS = "https://cris-cosmeticos-accesorios.web.app,https://cris-cosmeticos-accesorios.firebaseapp.com"
+
+# Opcional: define OWNER_UID como variable o secreto tras confirmar el UID exacto del propietario en Firebase Auth.
+# Secretos obligatorios mediante `wrangler secret put`:
+#   FIREBASE_WEB_API_KEY
+#   FIREBASE_SERVICE_ACCOUNT_EMAIL
+#   FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY
+#
+# Opcional para rate limiting distribuido entre nodos (Cloudflare Workers KV Free):
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "<TU_KV_NAMESPACE_ID>"

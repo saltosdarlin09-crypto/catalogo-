@@ -11,7 +11,8 @@
   - `public/product-newness.js`: detección de productos nuevos (ventana de novedades).
   - `public/storefront-media-fit.js`: ajuste no destructivo de logotipos y miniaturas.
   - `public/storefront.css`, `public/home-enhancements.css`, `public/product-detail.css`, `public/tailwind.css`, `public/fontawesome-store.css`.
-- **Panel administrativo (`public/admin.html`):** módulo independiente con Firebase Auth (`admin-app.js`, `admin-access.js`, `product-image-editor.js`).
+- **Panel administrativo (`public/admin.html`):** módulo independiente Premium Minimalista con Firebase Auth + RBAC granular (`admin-app.js`, `admin-access.js`, `admin-rbac.js`, `admin-users-ui.js`, `admin-users-config.js`, `admin-premium.css`, `admin-product-editor-ux.js`, `product-image-editor.js`).
+- **Backend seguro de empleados (`cloudflare-worker-admin-users/`):** Cloudflare Worker Free ($0/mes, compatible con Firebase Spark) para login por `usuario + contraseña` (`signInWithCustomToken`), gestión exclusiva del Propietario y cambio de contraseña de empleados (pendiente de despliegue autorizado).
 
 ## Identidad visual corporativa
 - Paleta oficial: blanco puro `#ffffff`, rosa muy suave `#fff5f8` / `#fdf2f8` / `#fce7f3`, rosa corporativo `#d81b67` / `#db2777` / `#be185d`, bordes suaves `#f3e8ef` / `#fbcfe8`, tinta oscura `#1f2937` / `#241a30`.

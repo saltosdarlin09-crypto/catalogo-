@@ -14,10 +14,12 @@
   const DRAFT_MAX_AGE = 14 * 24 * 60 * 60 * 1000;
   const FIELDS = ['formProdName', 'formProdCode', 'formProdFamily', 'formProdSubfamily', 'formProdBrand', 'formProdDescription', 'formProdPrice', 'formProdStock', 'formProdPriority', 'formProdSizes'];
   const TABS = [
-    ['general', 'General', 'fa-tag'],
-    ['pricing', 'Precio e inventario', 'fa-dollar-sign'],
-    ['variants', 'Variantes y tonos', 'fa-palette'],
+    ['general', 'Información general', 'fa-tag'],
+    ['pricing', 'Precios', 'fa-dollar-sign'],
+    ['inventory', 'Inventario', 'fa-boxes-stacked'],
     ['photos', 'Fotografías', 'fa-images'],
+    ['variants', 'Variantes y tonos', 'fa-palette'],
+    ['extra', 'Configuración adicional', 'fa-sliders'],
     ['preview', 'Vista previa', 'fa-eye']
   ];
   const state = { dirty: false, baseline: null, productId: '', saveTimer: 0, activeTab: 'general' };
@@ -25,11 +27,16 @@
 
   // ---------- Pestañas (agrupan los campos existentes sin moverlos del formulario) ----------
   const wrapperOf = id => byId(id)?.closest('.admin-form-field--full, .admin-form-row');
+  const priceStockRow = wrapperOf('formProdPrice');
+  const priceCol = byId('formProdPrice')?.parentElement;
+  const stockCol = byId('formProdStock')?.parentElement;
   const panels = {
-    general: [wrapperOf('formProdName'), wrapperOf('formProdCode'), wrapperOf('formProdSubfamily'), wrapperOf('formProdDescription'), wrapperOf('formProdFeatured')],
-    pricing: [wrapperOf('formProdPrice')],
+    general: [wrapperOf('formProdName'), wrapperOf('formProdCode'), wrapperOf('formProdSubfamily'), wrapperOf('formProdDescription')],
+    pricing: [priceCol && priceStockRow && priceCol !== priceStockRow ? priceCol : priceStockRow],
+    inventory: [stockCol && priceStockRow && stockCol !== priceStockRow ? stockCol : priceStockRow],
+    photos: [wrapperOf('formProdImageFiles')],
     variants: [wrapperOf('formProdVariantsEnabled'), wrapperOf('formProdSizes')],
-    photos: [wrapperOf('formProdImageFiles')]
+    extra: [wrapperOf('formProdFeatured')]
   };
   Object.entries(panels).forEach(([panel, elements]) => elements.forEach(element => element?.setAttribute('data-editor-panel', panel)));
 
@@ -112,6 +119,9 @@
       button.tabIndex = active ? 0 : -1;
     });
     form.querySelectorAll('[data-editor-panel]').forEach(element => element.classList.toggle('admin-editor-hidden', element.dataset.editorPanel !== key));
+    if (priceStockRow && priceCol && stockCol && priceCol !== priceStockRow) {
+      priceStockRow.classList.toggle('admin-editor-hidden', key !== 'pricing' && key !== 'inventory');
+    }
     const idx = TABS.findIndex(([k]) => k === key);
     prevStepBtn.disabled = idx <= 0;
     prevStepBtn.textContent = idx > 0 ? `← ${TABS[idx - 1][1]}` : '← Anterior';

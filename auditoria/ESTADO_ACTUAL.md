@@ -1,9 +1,9 @@
 # ESTADO ACTUAL — CRIS COSMÉTICS Y ACCESORIOS
 
-- **Fecha:** 2026-12-17
+- **Fecha:** 2026-12-18
 - **Rama activa:** `develop` (`main` permanece intacta en `40af7d6`)
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **371 aprobadas, 0 fallidas, 2 omitidas** (pruebas dependientes del emulador local de Firestore)
+- **Estado de pruebas:** `npm test` (`node --test`) -> **381 aprobadas, 0 fallidas, 3 omitidas** + **Emulador Firestore real (`npm run test:rules`):** **3/3 aprobadas, 0 fallidas**
 - **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito, carrusel "Descubre productos similares" y galería unificada bidireccional (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
@@ -66,6 +66,12 @@
       - `scripts/cleanup-incorrect-photo.mjs` actualizado con soporte oficial de `GOOGLE_APPLICATION_CREDENTIALS` y respaldos históricos locales en `auditoria/respaldos-locales/` (ignorado en `.gitignore`).
       - **Escrituras en Firestore:** **0 ejecutadas** (bloqueadas correctamente por falta de credenciales administrativas locales; `firestore.rules` sin cambios).
 
+  14. **Rediseño completo Premium Minimalista del Administrador + Usuarios, Roles y Permisos seguros (`CP-19`):**
+      - Rediseño integral del panel administrativo (`public/admin.html`, `public/admin-premium.css`, `public/admin-product-editor-ux.js`, `public/admin-users-ui.js`) con paleta blanca/rosa pastel/fucsia corporativo, barra lateral reorganizada (9 grupos con **Usuarios y permisos**), encabezado compacto con ruta y menú de cuenta, editor de productos de 6 pestañas y nueva sección **Acceso seguro** (cero cambios en la tienda pública).
+      - Modelo RBAC centralizado (`public/admin-rbac.js`), login de empleados `usuario + contraseña` vía Firebase Custom Token (`public/admin-access.js`) y backend protegido $0/mes (`cloudflare-worker-admin-users/`) sin activar Blaze.
+      - Reglas granulares de Firestore (`firestore.rules`, autorizadas con `firestore-rules-author`) validadas en vivo en el **Emulador de Firestore (3/3 suites aprobadas)**, incluyendo protección a nivel de campo para modo solo-stock y bloqueo total de `staffUsernames`.
+      - Guía de arquitectura, costos y activación en `auditoria/ARQUITECTURA_USUARIOS_PERMISOS.md` (sin desplegar ni crear cuentas reales).
+
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`
 - `tests/favorites-cart-sync.test.cjs`
@@ -74,3 +80,5 @@
 - `tests/integral-unification-validation.test.cjs`
 - `tests/photo-isolation-and-autoload.test.cjs`
 - `tests/new-arrivals-adaptive.test.cjs`
+- `tests/admin-rbac-and-redesign.test.cjs`
+- `tests/firestore-rules-emulator-rbac.test.cjs`

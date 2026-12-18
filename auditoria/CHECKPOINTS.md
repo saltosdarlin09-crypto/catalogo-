@@ -281,3 +281,28 @@
 - **Respaldo histórico local generado:** `auditoria/respaldos-locales/respaldo-imagen-1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds-2026-12-18T04-57-47-461Z.json`.
 - **Verificación ejecutada:** `node --check scripts/cleanup-incorrect-photo.mjs` OK; `npm run build` (`tailwindcss`) OK; `npm test` (`node --test`) -> **371 aprobadas, 0 fallidas, 2 omitidas** (emulador Firestore).
 - **Despliegue en Firebase / escrituras en Firestore:** NO ejecutados.
+
+## CP-19 — Rediseño Premium Minimalista del Administrador + Usuarios, Roles y Permisos Seguros (`develop`)
+- **Fecha:** 2026-12-18
+- **Rama:** `develop` (`main` intacta en `40af7d6`)
+- **SHA inicial:** `18b893c`
+- **Alcance exclusivo:** panel administrativo (`public/admin.html`, CSS/JS del admin, `firestore.rules` y `cloudflare-worker-admin-users/`). **Cero cambios en la tienda pública (`public/index.html`, `storefront-*`, `home-enhancements.*`, `product-detail.css`).**
+- **Parte A — Rediseño Visual Premium Minimalista:**
+  - Nueva capa visual unificada `public/admin-premium.css` (fondo blanco limpio, superficies rosa pastel `#fff5f9`/`#fce7f1`, fucsia corporativo `#d81b67`, texto gris oscuro legible, sombras discretas, iconografía Lucide consistente, sin bloques fucsias oscuros ni degradados agresivos).
+  - Barra lateral reorganizada (9 grupos incluyendo **Usuarios y permisos**), colapsable en escritorio y deslizable en móvil, con visibilidad dinámica según permisos efectivos.
+  - Encabezado superior compacto con título, ruta de navegación (`breadcrumb`), buscador administrativo, enlace a la tienda y menú de cuenta conectada (avatar, nombre, rol, Acceso seguro y Cerrar sesión).
+  - Editor de productos organizado en **6 pestañas** (`Información general`, `Precios`, `Inventario`, `Fotografías`, `Variantes y tonos`, `Configuración adicional`) + `Vista previa`, conservando todos los campos, borradores locales, Cloudinary, aislamiento de fotos (`CP-15`) y carga masiva.
+  - Pantalla de inicio de sesión (`#adminLoginDialog`) y sección **Configuración → Acceso seguro** rediseñadas en blanco y rosa pastel (con vista específica para Propietario y formulario real de cambio de contraseña para empleados).
+- **Parte B — Sistema Seguro de Propietario, Empleados, Roles y Permisos:**
+  - Modelo RBAC centralizado `public/admin-rbac.js` con 9 módulos, 6 plantillas de rol (`Propietario`, `Administrador operativo`, `Editor de catálogo`, `Inventario`, `Ventas`, `Personalizado`), validación de nombres de usuario + bloqueo de nombres reservados (`root`, `system`, `admin`, `owner`, `propietario`, etc.), política de contraseñas y modo solo-inventario.
+  - Backend protegido `cloudflare-worker-admin-users/` ($0/mes sobre Firebase Spark + Cloudflare Workers Free, sin activar Blaze): login `POST /auth/username-login` con rate limiting, error genérico anti-enumeración y emisión de Firebase Custom Token oficial (`signInWithCustomToken`); CRUD/revocación/desactivación exclusivos del Propietario; cambio de contraseña propio `POST /staff/me/password`.
+  - Módulo UI `public/admin-users-ui.js` (tabla de empleados, creación de usuarios, tarjetas de roles, matriz interactiva responsive escritorio/móvil y aviso honesto cuando el Worker aún no está activado — nunca simula guardados).
+  - Reglas de Firestore actualizadas mediante especialista (`firestore-rules-author`): `isOwner()` protegido, `isActiveStaff()`, `staffCan(module, action)` prohibiendo `users`, `isStockOnlyProductUpdate()` a nivel de campo en `products`, `staffProfiles` de solo lectura propia y `staffUsernames` totalmente cerrado a navegadores (`allow read, write: if false`).
+- **Validación ejecutada:**
+  - `node --check` en todos los módulos nuevos/editados + Worker: **OK**.
+  - `npm run build` (`tailwindcss`): **OK**.
+  - `npm test` (`node --test`): **381 aprobadas, 0 fallidas, 3 omitidas** (las 3 del emulador ejecutadas por separado).
+  - **Emulador real de Firestore (`firebase-tools@14 emulators:exec --only firestore` en puerto `8085`):** **3/3 suites aprobadas, 0 fallidas, 0 omitidas** (`firestore-rules-emulator.test.cjs`, `firestore-rules-emulator-extended.test.cjs`, `firestore-rules-emulator-rbac.test.cjs`).
+  - **Chrome headless real:** inspección visual de login, dashboard, editor de 6 pestañas, Usuarios y permisos (incluyendo matriz responsive) y Acceso seguro en escritorio, tablet y móvil.
+- **Documentación creada/actualizada:** `auditoria/ARQUITECTURA_USUARIOS_PERMISOS.md`, `PROJECT_CONTEXT.md`, `auditoria/CHECKPOINTS.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/INFORME_ERRORES.md`, `auditoria/DECISIONES_TECNICAS.md`.
+- **Pendiente de autorización explícita del propietario:** despliegue de Firebase Hosting, despliegue de `firestore.rules`, despliegue de `cloudflare-worker-admin-users` y creación de cuentas reales de empleados.
