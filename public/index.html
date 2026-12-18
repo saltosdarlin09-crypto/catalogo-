@@ -243,11 +243,27 @@
           </div>
         </div>
         <nav id="mobileCategoryMenu" aria-label="Navegación móvil" class="flex w-full flex-col gap-2 p-4 pb-6"></nav>
-        <nav class="mobile-menu-secondary-nav flex flex-col gap-2 border-t border-pink-100 p-4 text-sm font-semibold" aria-label="Páginas informativas">
-          <a href="./nosotros.html" class="mobile-secondary-link">Sobre nosotros</a>
-          <a href="./contacto.html" class="mobile-secondary-link">Contáctanos</a>
-          <a href="./locales.html" class="mobile-secondary-link">Ubicación de nuestros locales</a>
-          <a href="./politicas.html" class="mobile-secondary-link">Políticas de privacidad</a>
+        <nav class="mobile-menu-secondary-nav flex flex-col gap-2.5 border-t border-pink-100 p-4 text-sm font-semibold" aria-label="Páginas informativas">
+          <a href="./nosotros.html" class="mobile-secondary-link">
+            <span class="mobile-secondary-icon" aria-hidden="true"><svg class="cris-lucide" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg></span>
+            <span class="mobile-secondary-label">Sobre nosotros</span>
+            <svg class="cris-lucide mobile-secondary-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+          <a href="./contacto.html" class="mobile-secondary-link">
+            <span class="mobile-secondary-icon" aria-hidden="true"><svg class="cris-lucide" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+            <span class="mobile-secondary-label">Contáctanos</span>
+            <svg class="cris-lucide mobile-secondary-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+          <a href="./locales.html" class="mobile-secondary-link">
+            <span class="mobile-secondary-icon" aria-hidden="true"><svg class="cris-lucide" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <span class="mobile-secondary-label">Ubicación de nuestros locales</span>
+            <svg class="cris-lucide mobile-secondary-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
+          <a href="./politicas.html" class="mobile-secondary-link">
+            <span class="mobile-secondary-icon" aria-hidden="true"><svg class="cris-lucide" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="mobile-secondary-label">Políticas de privacidad</span>
+            <svg class="cris-lucide mobile-secondary-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
         </nav>
       </aside>
     </div>
@@ -398,6 +414,7 @@
           <h3 class="footer-title"><svg class="cris-lucide" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg> Ayuda</h3>
           <nav class="footer-link-list" aria-label="Enlaces de ayuda">
             <a id="footerAboutLink" href="./nosotros.html">Sobre nosotros</a>
+            <a id="footerLocationsLink" href="./locales.html">Ubicación de nuestros locales</a>
             <a id="footerContactLink" href="./contacto.html">Contáctanos</a>
             <a id="footerPrivacyLink" href="./politicas.html">Políticas de privacidad</a>
             <button id="installAppBtn" type="button" hidden class="text-left font-bold text-pink-800 hover:underline">Instalar aplicación</button>

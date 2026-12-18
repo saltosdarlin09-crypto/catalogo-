@@ -1,0 +1,575 @@
+/*
+ * CRIS Cosmétics y Accesorios — Sistema Visual Unificado de Páginas Informativas (CP-20)
+ * Compartido por: locales.html, contacto.html, nosotros.html y politicas.html.
+ * Paleta oficial CRIS: blanco limpio, rosa pastel suave y fucsia corporativo (#d81b67).
+ */
+
+:root {
+  --info-bg: #fff9fc;
+  --info-surface: #ffffff;
+  --info-blush: #fff2f8;
+  --info-blush-2: #fce7f1;
+  --info-border: #f3dce7;
+  --info-border-strong: #eabed3;
+  --info-primary: #d81b67;
+  --info-primary-hover: #b81456;
+  --info-primary-soft: rgba(216, 27, 103, 0.14);
+  --info-ink: #1f2430;
+  --info-ink-2: #475569;
+  --info-muted: #64748b;
+  --info-whatsapp: #16a34a;
+  --info-whatsapp-hover: #15803d;
+  --info-radius: 20px;
+  --info-radius-sm: 14px;
+  --info-shadow: 0 8px 28px rgba(157, 16, 75, 0.06), 0 1px 3px rgba(31, 36, 48, 0.04);
+  --info-shadow-hover: 0 14px 36px rgba(157, 16, 75, 0.11), 0 2px 6px rgba(31, 36, 48, 0.05);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
+
+body.cris-info-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #fff8fb 0%, #ffffff 42%, #fff6fa 100%);
+  color: var(--info-ink);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cris-info-lucide {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
+/* ==================== ENCABEZADO UNIFICADO ==================== */
+.cris-info-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--info-border);
+}
+
+.cris-info-header-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cris-info-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--info-ink);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.cris-info-brand img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.cris-info-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cris-info-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--info-ink-2);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.cris-info-nav a:hover {
+  background: var(--info-blush);
+  color: var(--info-primary);
+  border-color: var(--info-border);
+}
+
+.cris-info-nav a[aria-current="page"] {
+  background: var(--info-blush-2);
+  color: var(--info-primary);
+  border-color: var(--info-border-strong);
+  font-weight: 700;
+}
+
+.cris-info-page a:focus-visible,
+.cris-info-page button:focus-visible {
+  outline: 2.5px solid var(--info-primary);
+  outline-offset: 2px;
+}
+
+/* ==================== CONTENEDOR PRINCIPAL Y HERO ==================== */
+.cris-info-main {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 48px) 16px clamp(36px, 5vw, 64px);
+  flex: 1 0 auto;
+}
+
+.cris-info-hero {
+  background: var(--info-surface);
+  border: 1px solid var(--info-border);
+  border-radius: var(--info-radius);
+  padding: clamp(22px, 4vw, 40px);
+  box-shadow: var(--info-shadow);
+  text-align: center;
+}
+
+.cris-info-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--info-blush-2);
+  color: var(--info-primary);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cris-info-hero h1 {
+  margin: 14px 0 0;
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--info-ink);
+}
+
+.cris-info-hero-lead {
+  margin: 14px auto 0;
+  max-width: 680px;
+  font-size: clamp(15px, 1.8vw, 17px);
+  color: var(--info-ink-2);
+}
+
+.cris-info-status {
+  margin: 12px auto 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--info-primary);
+  min-height: 1.2em;
+}
+
+.cris-info-status:empty {
+  display: none;
+}
+
+.cris-info-status.is-warn {
+  color: #b45309;
+}
+
+/* ==================== TARJETAS Y CUADRÍCULAS ==================== */
+.cris-info-section {
+  margin-top: 26px;
+}
+
+.cris-info-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cris-info-section-head h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.5vw, 24px);
+  font-weight: 800;
+  color: var(--info-ink);
+  letter-spacing: -0.015em;
+}
+
+.cris-info-section-head p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--info-muted);
+}
+
+.cris-info-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cris-info-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cris-info-card {
+  background: var(--info-surface);
+  border: 1px solid var(--info-border);
+  border-radius: var(--info-radius);
+  padding: clamp(18px, 3vw, 26px);
+  box-shadow: var(--info-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cris-info-card.is-soft {
+  background: var(--info-blush);
+}
+
+.cris-info-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cris-info-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--info-blush-2);
+  border: 1px solid var(--info-border);
+  color: var(--info-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.cris-info-card h2,
+.cris-info-card h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--info-ink);
+  line-height: 1.25;
+}
+
+.cris-info-slot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--info-blush-2);
+  color: var(--info-primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.cris-info-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cris-info-meta-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14.5px;
+  color: var(--info-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.cris-info-meta-item .cris-info-lucide {
+  color: var(--info-primary);
+  margin-top: 3px;
+}
+
+.cris-location-photos {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 4px;
+}
+
+.cris-location-photos img {
+  width: min(100%, 300px);
+  height: 200px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--info-border);
+  background: var(--info-blush);
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+/* ==================== BOTONES ==================== */
+.cris-info-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.cris-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cris-info-btn-primary {
+  background: var(--info-primary);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(216, 27, 103, 0.22);
+}
+
+.cris-info-btn-primary:hover {
+  background: var(--info-primary-hover);
+  box-shadow: 0 10px 24px rgba(216, 27, 103, 0.28);
+}
+
+.cris-info-btn-secondary {
+  background: var(--info-blush);
+  color: var(--info-primary);
+  border-color: var(--info-border-strong);
+}
+
+.cris-info-btn-secondary:hover {
+  background: var(--info-blush-2);
+  border-color: var(--info-primary);
+}
+
+.cris-info-btn-outline {
+  background: var(--info-surface);
+  color: var(--info-ink);
+  border-color: var(--info-border-strong);
+}
+
+.cris-info-btn-outline:hover {
+  background: var(--info-blush);
+  color: var(--info-primary);
+  border-color: var(--info-primary);
+}
+
+.cris-info-btn-whatsapp {
+  background: var(--info-whatsapp);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.22);
+}
+
+.cris-info-btn-whatsapp:hover {
+  background: var(--info-whatsapp-hover);
+}
+
+/* ==================== POLÍTICAS Y LECTURA LARGA ==================== */
+.cris-policy-article {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.cris-policy-block {
+  padding: 20px 0;
+  border-top: 1px solid var(--info-border);
+}
+
+.cris-policy-block:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.cris-policy-block h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--info-ink);
+}
+
+.cris-policy-block h2 .cris-info-lucide {
+  color: var(--info-primary);
+}
+
+.cris-policy-block p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--info-ink-2);
+}
+
+.cris-policy-block ul {
+  margin: 8px 0 10px;
+  padding-left: 20px;
+  color: var(--info-ink-2);
+  font-size: 14.5px;
+}
+
+.cris-policy-block li {
+  margin-bottom: 6px;
+}
+
+.cris-info-callout {
+  background: var(--info-blush);
+  border: 1px solid var(--info-border-strong);
+  border-radius: var(--info-radius-sm);
+  padding: 16px 18px;
+  font-size: 14.5px;
+  color: var(--info-ink-2);
+}
+
+.cris-info-callout a {
+  color: var(--info-primary);
+  font-weight: 700;
+}
+
+/* ==================== PIE DE PÁGINA UNIFICADO ==================== */
+.cris-info-footer {
+  margin-top: auto;
+  background: #fdecf4;
+  border-top: 1px solid var(--info-border-strong);
+  color: #4a1530;
+}
+
+.cris-info-footer-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 32px 16px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.cris-info-footer h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #3b0f26;
+}
+
+.cris-info-footer p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #6b2649;
+  line-height: 1.55;
+}
+
+.cris-info-footer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.cris-info-footer-nav a {
+  color: #5c1b3c;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.cris-info-footer-nav a:hover {
+  color: var(--info-primary);
+  text-decoration: underline;
+}
+
+.cris-info-footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.cris-info-footer-bottom {
+  border-top: 1px solid rgba(216, 27, 103, 0.14);
+  padding: 14px 16px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #7c3558;
+}
+
+/* ==================== RESPONSIVE (320px - 1440px) ==================== */
+@media (max-width: 900px) {
+  .cris-info-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .cris-info-grid-2,
+  .cris-info-grid-3,
+  .cris-info-footer-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cris-info-header-inner {
+    justify-content: center;
+  }
+
+  .cris-info-nav {
+    justify-content: center;
+  }
+
+  .cris-info-actions .cris-info-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cris-info-page *,
+  .cris-info-page *::before,
+  .cris-info-page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

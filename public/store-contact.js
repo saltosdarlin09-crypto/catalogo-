@@ -1,8 +1,37 @@
 export const STORE_WHATSAPP_PHONE = '0990244939';
 
+export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
+  Object.freeze({
+    id: 'local-1',
+    slotLabel: 'Local 1',
+    name: 'Cris Cosmetics',
+    address: '',
+    hours: '',
+    maps: 'https://maps.app.goo.gl/rEkGrsqE12Lbjcky6',
+    whatsapp: '',
+    instagram: '',
+    facebook: '',
+    tiktok: '',
+    photos: []
+  }),
+  Object.freeze({
+    id: 'local-2',
+    slotLabel: 'Local 2',
+    name: 'Cris Accesorios',
+    address: '',
+    hours: '',
+    maps: 'https://maps.app.goo.gl/yWzAgPygqB73odz69',
+    whatsapp: '',
+    instagram: '',
+    facebook: '',
+    tiktok: '',
+    photos: []
+  })
+]);
+
 const DEFAULT_STORE_CONTACT = {
   description: 'Cris Cosmétics y Accesorios ofrece productos de belleza, joyería y accesorios en El Coca.',
-  location: 'Av. 9 de Octubre y Miguel Gamboa, El Coca, Orellana, Ecuador',
+  location: 'El Coca, Orellana, Ecuador',
   phone: '099 024 4939',
   phones: ['099 024 4939'],
   whatsappPhone: STORE_WHATSAPP_PHONE,
@@ -12,6 +41,7 @@ const DEFAULT_STORE_CONTACT = {
   tiktok: '',
   aboutUrl: './nosotros.html',
   contactUrl: './contacto.html',
+  locationsUrl: './locales.html',
   privacyUrl: './politicas.html'
 };
 
@@ -28,6 +58,7 @@ export function sanitizePublicWebUrl(value) {
   if (!raw) return '';
   try {
     const url = new URL(raw);
+    if (url.username || url.password) return '';
     return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
   } catch {
     return '';
@@ -48,6 +79,105 @@ export function buildWhatsAppUrl(phone, message = '') {
   if (!normalizedPhone) return '';
   const query = String(message || '').trim();
   return `https://wa.me/${normalizedPhone}${query ? `?text=${encodeURIComponent(query)}` : ''}`;
+}
+
+function normalizeLocationKey(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function normalizeMapsCompareUrl(value) {
+  const clean = sanitizePublicWebUrl(value);
+  if (!clean) return '';
+  return clean.replace(/\/+$/, '').toLowerCase();
+}
+
+function matchesOfficialLocation(configured, official) {
+  const cfgMaps = normalizeMapsCompareUrl(configured?.maps);
+  const offMaps = normalizeMapsCompareUrl(official.maps);
+  if (cfgMaps && offMaps && cfgMaps === offMaps) return true;
+  const cfgName = normalizeLocationKey(configured?.name);
+  const offName = normalizeLocationKey(official.name);
+  const offSlot = normalizeLocationKey(official.slotLabel);
+  if (!cfgName) return false;
+  return cfgName === offName || cfgName === offSlot || cfgName.includes(offName);
+}
+
+function sanitizeConfiguredLocation(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = String(raw.name || '').trim().slice(0, 100);
+  const address = String(raw.address || '').trim().slice(0, 400);
+  const hours = String(raw.hours || '').trim().slice(0, 300);
+  const maps = sanitizePublicWebUrl(raw.maps);
+  const whatsapp = sanitizePublicWebUrl(raw.whatsapp);
+  const instagram = sanitizePublicWebUrl(raw.instagram);
+  const facebook = sanitizePublicWebUrl(raw.facebook);
+  const tiktok = sanitizePublicWebUrl(raw.tiktok);
+  const photos = Array.isArray(raw.photos)
+    ? raw.photos.map(sanitizePublicWebUrl).filter(Boolean).slice(0, 12)
+    : [];
+  if (!name && !maps) return null;
+  return { name, address, hours, maps, whatsapp, instagram, facebook, tiktok, photos };
+}
+
+/**
+ * Combina las ubicaciones configurables desde Firestore (`homeDesign.locations`)
+ * con los dos locales oficiales verificados sin duplicar entradas equivalentes.
+ * Garantiza que ambos enlaces oficiales de Google Maps siempre estén visibles y funcionales.
+ */
+export function mergeStoreLocations(configuredLocations = []) {
+  const sanitized = (Array.isArray(configuredLocations) ? configuredLocations : [])
+    .slice(0, 12)
+    .map(sanitizeConfiguredLocation)
+    .filter(Boolean);
+
+  const usedIndices = new Set();
+  const merged = OFFICIAL_STORE_LOCATIONS.map(official => {
+    const matchIndex = sanitized.findIndex((item, idx) => !usedIndices.has(idx) && matchesOfficialLocation(item, official));
+    if (matchIndex < 0) {
+      return {
+        ...official,
+        photos: [...official.photos]
+      };
+    }
+    usedIndices.add(matchIndex);
+    const cfg = sanitized[matchIndex];
+    return {
+      id: official.id,
+      slotLabel: official.slotLabel,
+      name: cfg.name || official.name,
+      address: cfg.address || '',
+      hours: cfg.hours || '',
+      maps: cfg.maps || official.maps,
+      whatsapp: cfg.whatsapp || '',
+      instagram: cfg.instagram || '',
+      facebook: cfg.facebook || '',
+      tiktok: cfg.tiktok || '',
+      photos: cfg.photos
+    };
+  });
+
+  // Incorporar locales adicionales (3.º en adelante) si el administrador los agrega en Firestore
+  sanitized.forEach((cfg, idx) => {
+    if (usedIndices.has(idx)) return;
+    const cfgMaps = normalizeMapsCompareUrl(cfg.maps);
+    const alreadyExists = merged.some(item =>
+      (cfgMaps && normalizeMapsCompareUrl(item.maps) === cfgMaps) ||
+      (cfg.name && normalizeLocationKey(item.name) === normalizeLocationKey(cfg.name))
+    );
+    if (alreadyExists) return;
+    merged.push({
+      id: `local-${merged.length + 1}`,
+      slotLabel: `Local ${merged.length + 1}`,
+      ...cfg
+    });
+  });
+
+  return merged;
 }
 
 export function normalizeStoreContactSettings(storefront = {}, tienda = {}) {
@@ -87,13 +217,24 @@ export function normalizeStoreContactSettings(storefront = {}, tienda = {}) {
     tienda.telefonos, oldContact.telefonos, tiendaFooter.phones, storefrontFooter.phones,
     tienda.telefono, oldContact.telefono, tiendaFooter.phone, storefrontFooter.phone
   );
-  const phones = (Array.isArray(rawPhones) ? rawPhones : String(rawPhones || '').split(/[,;\n]/))
+  const seenPhoneKeys = new Set();
+  const phones = (Array.isArray(rawPhones) ? rawPhones : String(rawPhones || '').split(/[,;\n/]/))
     .map(phone => String(phone || '').trim())
-    .filter(Boolean);
+    .filter(phone => {
+      if (!phone) return false;
+      const key = normalizeEcuadorPhone(phone) || phone.replace(/\D/g, '') || phone;
+      if (seenPhoneKeys.has(key)) return false;
+      seenPhoneKeys.add(key);
+      return true;
+    });
   const rawPhone = firstValue(
     tienda.telefono, oldContact.telefono, tiendaFooter.phone, storefrontFooter.phone,
     phones[0], DEFAULT_STORE_CONTACT.phone
   );
+  const configuredHomeLocations = Array.isArray(storefront.homeDesign?.locations)
+    ? storefront.homeDesign.locations
+    : [];
+
   return {
     description: String(pick(tienda.descripcion, tiendaFooter.description, storefrontFooter.description) || DEFAULT_STORE_CONTACT.description),
     location: String(pick(tienda.direccion, oldContact.direccion, tiendaFooter.location, storefrontFooter.location) || DEFAULT_STORE_CONTACT.location),
@@ -115,8 +256,10 @@ export function normalizeStoreContactSettings(storefront = {}, tienda = {}) {
       { platform: 'tiktok', label: primaryTikTokLabel, url: primaryTikTokUrl },
       { platform: 'tiktok', label: secondaryTikTokLabel, url: secondaryTikTokUrl }
     ].filter(profile => profile.url),
+    locations: mergeStoreLocations(configuredHomeLocations),
     aboutUrl: DEFAULT_STORE_CONTACT.aboutUrl,
     contactUrl: DEFAULT_STORE_CONTACT.contactUrl,
+    locationsUrl: DEFAULT_STORE_CONTACT.locationsUrl,
     privacyUrl: DEFAULT_STORE_CONTACT.privacyUrl
   };
 }

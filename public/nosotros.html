@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sobre nosotros | Cris Cosmétics y Accesorios</title>
-  <meta name="description" content="Conoce Cris Cosmétics y Accesorios, una tienda de belleza, joyería y accesorios en El Coca, Orellana.">
+  <meta name="description" content="Conoce Cris Cosmétics y Accesorios: cosméticos, accesorios, tecnología, atención al cliente y nuestros dos locales.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://cris-cosmeticos-accesorios.web.app/nosotros">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_EC">
   <meta property="og:site_name" content="Cris Cosmétics y Accesorios">
   <meta property="og:title" content="Sobre nosotros | Cris Cosmétics y Accesorios">
-  <meta property="og:description" content="Conoce Cris Cosmétics y Accesorios, una tienda de belleza, joyería y accesorios en El Coca, Orellana.">
+  <meta property="og:description" content="Conoce Cris Cosmétics y Accesorios: cosméticos, accesorios, tecnología y nuestros dos locales.">
   <meta property="og:url" content="https://cris-cosmeticos-accesorios.web.app/nosotros">
   <meta property="og:image" content="https://cris-cosmeticos-accesorios.web.app/favicon.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Sobre nosotros | Cris Cosmétics y Accesorios">
-  <meta name="twitter:description" content="Conoce Cris Cosmétics y Accesorios, una tienda de belleza, joyería y accesorios en El Coca, Orellana.">
+  <meta name="twitter:description" content="Conoce Cris Cosmétics y Accesorios: cosméticos, accesorios, tecnología y nuestros dos locales.">
   <meta name="twitter:image" content="https://cris-cosmeticos-accesorios.web.app/favicon.png">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=20261210">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261210">
@@ -30,52 +30,155 @@
   <meta name="apple-mobile-web-app-title" content="Cris Cosmétics">
   <meta name="theme-color" content="#db2777">
   <link rel="stylesheet" href="./tailwind.css">
-  <link rel="stylesheet" href="./fontawesome-store.css"><link rel="preload" href="./fonts/fa-store-solid.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./fontawesome-store.css">
+  <link rel="stylesheet" href="./info-pages.css">
 </head>
-<body class="min-h-screen bg-pink-50 text-gray-800 flex flex-col">
-  <header class="bg-white shadow-sm">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
-      <a href="./index.html" class="flex items-center gap-3 font-black text-pink-800"><img data-store-logo src="./favicon.png" alt="" class="h-12 w-12 rounded-xl object-contain"><span>Cris Cosmétics y Accesorios</span></a>
-      <nav class="flex flex-wrap justify-end gap-x-4 gap-y-2 text-sm font-semibold">
-        <a href="./index.html" class="hover:text-pink-700">Tienda</a>
-        <a href="./nosotros.html" aria-current="page" class="text-pink-700">Nosotros</a>
-        <a href="./contacto.html" class="hover:text-pink-700">Contacto</a>
-        <a href="./politicas.html" class="hover:text-pink-700">Políticas</a>
+<body class="cris-info-page">
+  <header class="cris-info-header">
+    <div class="cris-info-header-inner">
+      <a href="./index.html" class="cris-info-brand">
+        <img data-store-logo src="./favicon.png" alt="Logo de Cris Cosmétics y Accesorios">
+        <span>Cris Cosmétics y Accesorios</span>
+      </a>
+      <nav class="cris-info-nav" aria-label="Navegación principal">
+        <a href="./index.html">Tienda</a>
+        <a href="./nosotros.html" aria-current="page">Nosotros</a>
+        <a href="./locales.html">Locales</a>
+        <a href="./contacto.html">Contacto</a>
+        <a href="./politicas.html">Políticas</a>
       </nav>
     </div>
   </header>
-  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:py-16">
-    <section class="rounded-3xl border border-pink-100 bg-white p-7 shadow-sm sm:p-12">
-      <p class="font-bold uppercase tracking-widest text-pink-600">Nuestra historia y propósito</p>
-      <h1 class="mt-2 text-3xl font-black text-gray-900 sm:text-4xl">Sobre Cris Cosmétics y Accesorios</h1>
-      <p id="storeDescription" class="mt-6 max-w-3xl text-lg leading-8 text-gray-600"></p>
-      <div class="mt-8 grid gap-5 sm:grid-cols-2">
-        <article class="rounded-2xl bg-pink-50 p-6">
-          <span class="text-2xl text-pink-600"><i class="fa-solid fa-heart"></i></span>
-          <h2 class="mt-3 text-xl font-black">Nuestra misión</h2>
-          <p class="mt-2 leading-7 text-gray-600">Acercar a nuestra comunidad productos que acompañen el cuidado personal, la expresión y el estilo, con una atención amable y cercana.</p>
+
+  <main class="cris-info-main">
+    <section class="cris-info-hero">
+      <span class="cris-info-eyebrow">
+        <svg class="cris-info-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+        Quiénes somos
+      </span>
+      <h1>Sobre Cris Cosmétics y Accesorios</h1>
+      <p id="storeDescription" class="cris-info-hero-lead"></p>
+      <div class="cris-info-actions" style="justify-content:center;margin-top:22px">
+        <a href="./index.html" class="cris-info-btn cris-info-btn-primary">Explorar productos</a>
+        <a href="./locales.html" class="cris-info-btn cris-info-btn-secondary">Nuestros locales</a>
+        <a href="./contacto.html" class="cris-info-btn cris-info-btn-outline">Contáctanos</a>
+      </div>
+    </section>
+
+    <section class="cris-info-section cris-info-grid-2" aria-label="Misión y atención">
+      <article class="cris-info-card is-soft">
+        <div class="cris-info-card-head">
+          <span class="cris-info-icon-badge" aria-hidden="true">
+            <svg class="cris-info-lucide" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </span>
+          <div><h2>Nuestra misión</h2></div>
+        </div>
+        <p class="m-0 text-slate-600">Acercar a nuestra comunidad productos que acompañen el cuidado personal, el estilo y el día a día, con una atención amable y cercana.</p>
+      </article>
+
+      <article class="cris-info-card">
+        <div class="cris-info-card-head">
+          <span class="cris-info-icon-badge" aria-hidden="true">
+            <svg class="cris-info-lucide" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+          </span>
+          <div><h2>Atención al cliente</h2></div>
+        </div>
+        <p class="m-0 text-slate-600">Atendemos tus consultas de forma directa por WhatsApp y en nuestros locales físicos. Antes de concretar cada compra confirmamos disponibilidad, tonos o tallas y la modalidad de entrega.</p>
+      </article>
+    </section>
+
+    <section class="cris-info-section" aria-labelledby="aboutCategoriesTitle">
+      <div class="cris-info-section-head">
+        <div>
+          <h2 id="aboutCategoriesTitle">Lo que encuentras en nuestra tienda</h2>
+          <p>Nuestras tres líneas principales reunidas en un mismo catálogo en línea.</p>
+        </div>
+      </div>
+      <div class="cris-info-grid-3">
+        <article class="cris-info-card">
+          <div class="cris-info-card-head">
+            <span class="cris-info-icon-badge" aria-hidden="true">
+              <svg class="cris-info-lucide" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>
+            </span>
+            <div><h3>Cosméticos</h3></div>
+          </div>
+          <p class="m-0 text-sm text-slate-600">Maquillaje, cuidado facial, capilar y productos de belleza en distintos tonos y presentaciones.</p>
         </article>
-        <article class="rounded-2xl bg-pink-50 p-6">
-          <span class="text-2xl text-pink-600"><i class="fa-solid fa-gem"></i></span>
-          <h2 class="mt-3 text-xl font-black">Belleza y accesorios</h2>
-          <p class="mt-2 leading-7 text-gray-600">Nuestro catálogo reúne cosméticos y productos de belleza, joyería y accesorios para diferentes gustos y ocasiones. La disponibilidad se confirma al realizar tu consulta.</p>
+
+        <article class="cris-info-card">
+          <div class="cris-info-card-head">
+            <span class="cris-info-icon-badge" aria-hidden="true">
+              <svg class="cris-info-lucide" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>
+            </span>
+            <div><h3>Accesorios</h3></div>
+          </div>
+          <p class="m-0 text-sm text-slate-600">Joyería, bolsos, calzado y complementos pensados para distintas ocasiones y estilos.</p>
+        </article>
+
+        <article class="cris-info-card">
+          <div class="cris-info-card-head">
+            <span class="cris-info-icon-badge" aria-hidden="true">
+              <svg class="cris-info-lucide" viewBox="0 0 24 24"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>
+            </span>
+            <div><h3>Tecnología</h3></div>
+          </div>
+          <p class="m-0 text-sm text-slate-600">Artículos prácticos y accesorios tecnológicos disponibles en nuestro catálogo según existencias.</p>
         </article>
       </div>
-      <div class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-pink-100 p-5">
-        <p class="flex items-center gap-3 font-semibold text-gray-700"><i class="fa-solid fa-location-dot text-pink-600"></i><span>Estamos en <span id="storeAddress" class="font-black"></span></span></p>
-        <a href="./contacto.html" class="rounded-full bg-pink-700 px-5 py-3 font-bold text-white hover:bg-pink-800">Contáctanos</a>
+    </section>
+
+    <section class="cris-info-section" aria-labelledby="aboutLocationsTitle">
+      <div class="cris-info-section-head">
+        <div>
+          <h2 id="aboutLocationsTitle">Nuestros locales</h2>
+          <p>Encuéntranos en <span id="storeAddress" class="font-bold text-slate-800"></span> o abre directamente cada punto en Google Maps.</p>
+        </div>
+        <a href="./locales.html" class="cris-info-btn cris-info-btn-secondary">Ver ubicaciones</a>
+      </div>
+      <div id="aboutLocationsGrid" class="cris-info-grid-2">
+        <article class="cris-info-card is-soft">
+          <div class="cris-info-card-head">
+            <span class="cris-info-icon-badge" aria-hidden="true"><svg class="cris-info-lucide" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <div><span class="cris-info-slot-pill">Local 1</span><h3>Cris Cosmetics</h3></div>
+          </div>
+          <div class="cris-info-actions">
+            <a href="https://maps.app.goo.gl/rEkGrsqE12Lbjcky6" target="_blank" rel="noopener noreferrer" class="cris-info-btn cris-info-btn-primary">Cómo llegar</a>
+          </div>
+        </article>
+        <article class="cris-info-card is-soft">
+          <div class="cris-info-card-head">
+            <span class="cris-info-icon-badge" aria-hidden="true"><svg class="cris-info-lucide" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <div><span class="cris-info-slot-pill">Local 2</span><h3>Cris Accesorios</h3></div>
+          </div>
+          <div class="cris-info-actions">
+            <a href="https://maps.app.goo.gl/yWzAgPygqB73odz69" target="_blank" rel="noopener noreferrer" class="cris-info-btn cris-info-btn-primary">Cómo llegar</a>
+          </div>
+        </article>
       </div>
     </section>
   </main>
-  <footer class="mt-10 bg-pink-100 text-pink-950">
-    <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:grid-cols-3">
-      <div><h2 class="font-black">Cris Cosmétics y Accesorios</h2><p id="storeDescriptionFooter" class="mt-2 text-sm leading-6"></p></div>
-      <nav class="flex flex-col gap-2 text-sm" aria-label="Enlaces informativos">
-        <a href="./nosotros.html" class="hover:underline">Sobre nosotros</a><a href="./contacto.html" class="hover:underline">Contáctanos</a><a href="./politicas.html" class="hover:underline">Políticas de privacidad</a><a href="./index.html" class="hover:underline">Volver a la tienda</a>
+
+  <footer class="cris-info-footer">
+    <div class="cris-info-footer-inner">
+      <div>
+        <h2>Cris Cosmétics y Accesorios</h2>
+        <p id="storeDescriptionFooter"></p>
+      </div>
+      <nav class="cris-info-footer-nav" aria-label="Enlaces informativos">
+        <a href="./nosotros.html">Sobre nosotros</a>
+        <a href="./locales.html">Ubicación de nuestros locales</a>
+        <a href="./contacto.html">Contáctanos</a>
+        <a href="./politicas.html">Políticas de privacidad</a>
+        <a href="./index.html">Volver a la tienda</a>
       </nav>
-      <div id="socialFooterLinks" class="flex flex-wrap gap-3 text-xl" aria-label="Redes sociales"></div>
+      <div>
+        <h2>Síguenos</h2>
+        <div id="socialFooterLinks" class="cris-info-footer-social" aria-label="Redes sociales"></div>
+      </div>
     </div>
+    <div class="cris-info-footer-bottom">Cris Cosmétics y Accesorios</div>
   </footer>
+
   <script type="module" src="./informational-page.js"></script>
 </body>
 </html>

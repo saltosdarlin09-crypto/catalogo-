@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-18
 - **Rama activa:** `develop` (`main` permanece intacta en `40af7d6`)
 - **Estado de compilación:** `npm run build` (`tailwindcss`) OK
-- **Estado de pruebas:** `npm test` (`node --test`) -> **381 aprobadas, 0 fallidas, 3 omitidas** + **Emulador Firestore real (`npm run test:rules`):** **3/3 aprobadas, 0 fallidas**
+- **Estado de pruebas:** `npm test` (`node --test`) -> **387 aprobadas, 0 fallidas, 3 omitidas** + **Emulador Firestore real (`npm run test:rules`):** **3/3 aprobadas, 0 fallidas**
 - **Validación en navegador real (Chrome headless):** 6 viewports (`320, 375, 390, 768, 1024, 1440 px`) verificados para vista detallada, cierre del carrito, carrusel "Descubre productos similares" y galería unificada bidireccional (**0 superposiciones, 0 desbordamientos, 0 errores JS**).
 - **Fases completadas en `develop`:**
   1. **Rediseño inteligente de la vista detallada del producto (`#productDetailModal`):**
@@ -72,6 +72,11 @@
       - Reglas granulares de Firestore (`firestore.rules`, autorizadas con `firestore-rules-author`) validadas en vivo en el **Emulador de Firestore (3/3 suites aprobadas)**, incluyendo protección a nivel de campo para modo solo-stock y bloqueo total de `staffUsernames`.
       - Guía de arquitectura, costos y activación en `auditoria/ARQUITECTURA_USUARIOS_PERMISOS.md` (sin desplegar ni crear cuentas reales).
 
+  15. **Corrección y rediseño de páginas informativas, dos locales oficiales y menú móvil (`CP-20`):**
+      - Incorporados los dos enlaces oficiales de Google Maps verificados (`Local 1 · Cris Cosmetics` y `Local 2 · Cris Accesorios`) con fusión sin duplicados frente a `homeDesign.locations` (`mergeStoreLocations` en `public/store-contact.js`).
+      - Unificada la identidad visual Premium Minimalista de `locales.html`, `contacto.html`, `nosotros.html` y `politicas.html` mediante `public/info-pages.css` (sin iframes abreviados de Google Maps, con encabezado/footer consistentes y checklist legal privado en `auditoria/PENDIENTES_LEGALES_PRIVACIDAD.md`).
+      - Rediseñado el menú informativo móvil de `public/index.html` (`public/storefront.css`) a 4 tarjetas blancas con iconos Lucide individuales y flecha derecha, añadido «Ubicación de nuestros locales» a la columna Ayuda del footer y actualizado `public/sitemap.xml`.
+
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`
 - `tests/favorites-cart-sync.test.cjs`
@@ -82,3 +87,4 @@
 - `tests/new-arrivals-adaptive.test.cjs`
 - `tests/admin-rbac-and-redesign.test.cjs`
 - `tests/firestore-rules-emulator-rbac.test.cjs`
+- `tests/informational-pages-and-locations.test.cjs`

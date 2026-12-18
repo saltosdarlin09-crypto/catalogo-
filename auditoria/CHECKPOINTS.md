@@ -306,3 +306,28 @@
   - **Chrome headless real:** inspección visual de login, dashboard, editor de 6 pestañas, Usuarios y permisos (incluyendo matriz responsive) y Acceso seguro en escritorio, tablet y móvil.
 - **Documentación creada/actualizada:** `auditoria/ARQUITECTURA_USUARIOS_PERMISOS.md`, `PROJECT_CONTEXT.md`, `auditoria/CHECKPOINTS.md`, `auditoria/ESTADO_ACTUAL.md`, `auditoria/INFORME_ERRORES.md`, `auditoria/DECISIONES_TECNICAS.md`.
 - **Pendiente de autorización explícita del propietario:** despliegue de Firebase Hosting, despliegue de `firestore.rules`, despliegue de `cloudflare-worker-admin-users` y creación de cuentas reales de empleados.
+
+## CP-20 — Corrección y Rediseño de Páginas Informativas, Ubicación de Dos Locales y Menú Móvil (`develop`)
+- **Fecha:** 2026-12-18
+- **Rama:** `develop` (`main` intacta en `40af7d6`)
+- **SHA inicial:** `8692012`
+- **Ubicaciones oficiales verificadas (Google Maps HTTP 302):**
+  - **Local 1 (`Cris Cosmetics`):** `https://maps.app.goo.gl/rEkGrsqE12Lbjcky6`
+  - **Local 2 (`Cris Accesorios`):** `https://maps.app.goo.gl/yWzAgPygqB73odz69`
+  - Sin inventar calles, horarios ni teléfonos no configurados; fusiona dinámicamente `homeDesign.locations` de Firestore mediante `mergeStoreLocations()` en `public/store-contact.js` sin duplicar locales equivalentes ni añadir lecturas extra.
+- **Unificación visual Premium Minimalista:**
+  - Nueva hoja compartida `public/info-pages.css` (encabezado sticky unificado con logo oficial, tarjetas blancas con bordes rosados suaves, botones fucsia corporativo `#d81b67`, iconos Lucide SVG y pie de página coherente en las 4 páginas).
+  - `public/locales.html` y `public/locales.js`: dos tarjetas principales independientes (`Local 1 · Cris Cosmetics` y `Local 2 · Cris Accesorios`) con botón individual «Cómo llegar», soporte dinámico para dirección, horario, fotos y redes desde Firestore, sin depender de iframes abreviados.
+  - `public/contacto.html` e `public/informational-page.js`: eliminado el iframe único genérico; muestra ambos locales con botones «Cómo llegar», enlace a `./locales.html`, teléfonos deduplicados, horarios, WhatsApp y redes sociales dinámicas; corregido el bug donde `#storeAddress` borraba su icono interno y limpiados listeners `onSnapshot` en `pagehide`.
+  - `public/nosotros.html`: organizado en Presentación (descripción real del admin), Nuestra misión, Cosméticos, Accesorios, Tecnología, Atención al cliente y Nuestros locales, con botones «Explorar productos», «Nuestros locales» y «Contáctanos», sin datos históricos ficticios.
+  - `public/politicas.html`: auditado respecto al funcionamiento real de la tienda y principios de la normativa ecuatoriana (LOPDP), sin marcadores vacíos ni afirmaciones falsas de cumplimiento integral; listado privado de pendientes jurídicos creado en `auditoria/PENDIENTES_LEGALES_PRIVACIDAD.md`.
+- **Menú informativo móvil, pie de página y SEO:**
+  - `public/index.html` y `public/storefront.css`: menú informativo móvil modernizado a 4 tarjetas blancas compactas con bordes rosados suaves, iconos Lucide individuales (`store`, `phone`, `map-pin`, `shield-check`), flecha derecha discreta y eliminación de `.mobile-secondary-link::before`.
+  - Pie de página principal (`#storeFooter`): añadido `#footerLocationsLink` («Ubicación de nuestros locales») en la columna Ayuda conservando intactas todas las demás columnas.
+  - `public/sitemap.xml`: actualizado `<lastmod>` a `2026-12-18` para las páginas modificadas; metadatos canonical/OG/Twitter/PWA verificados.
+- **Validación ejecutada:**
+  - `node --check` en `public/store-contact.js`, `public/informational-page.js`, `public/locales.js`: **OK**.
+  - `npm run build` (`tailwindcss`): **OK**.
+  - `npm test` (`node --test`) incluyendo `tests/informational-pages-and-locations.test.cjs`: **387 aprobadas, 0 fallidas, 3 omitidas** (emulador Firestore ya verificado 3/3 en `CP-19`, sin cambios en `firestore.rules`).
+  - **Chrome headless real:** capturas visuales verificadas en `locales.html` (1440px y móvil), `contacto.html`, `nosotros.html` y `politicas.html` (0 errores JS, 0 desbordamientos).
+- **Despliegue en Firebase / cambios en Firestore:** NO ejecutados.

@@ -192,3 +192,15 @@
    - `npm run build` OK; `npm test` -> **381 aprobadas, 0 fallidas, 3 omitidas**; Emulador real de Firestore (`npm run test:rules` en puerto `8085`) -> **3/3 suites aprobadas, 0 fallidas, 0 omitidas**.
    - Auditoría de privacidad automatizada: **0 claves privadas, 0 contraseñas reales y 0 directorios de empleados** en `public/`.
    - Tienda pública intacta (0 archivos públicos de escaparate modificados).
+
+---
+
+## O. Auditoría y corrección de páginas informativas, locales y menú móvil (CP-20)
+1. **Errores detectados y corregidos:**
+   - **Iframe de mapa único genérico en `contacto.html`:** impedía consultar ambos locales y cargaba un mapa externo innecesario. Reemplazado por tarjetas independientes de **Local 1 (Cris Cosmetics)** y **Local 2 (Cris Accesorios)** con botones «Cómo llegar» a los enlaces oficiales de Google Maps + acceso a `./locales.html`.
+   - **`locales.html` con CSS inline aislado y estado vacío si `homeDesign.locations` no estaba poblado:** migrado a la hoja compartida `public/info-pages.css` y a `mergeStoreLocations()` en `public/store-contact.js`, garantizando ambos locales oficiales visibles y evitando duplicados al guardar locales equivalentes desde el administrador.
+   - **Borrado accidental de icono en `#storeAddress` (`informational-page.js`):** `setText('storeAddress', ...)` sobrescribía el `<i class="fa-solid fa-location-dot">` hijo; corregido colocando `#storeAddress` en su propio `<span>` y cerrando los listeners `onSnapshot` en `pagehide`.
+   - **Inconsistencia de `id="storeDescription"` vs `id="storeDescriptionFooter"` en `politicas.html` y ausencia de «Ubicación de nuestros locales» en el footer principal:** unificados encabezados, footers y enlaces en las 4 páginas y añadido `#footerLocationsLink` a la columna Ayuda del footer de `public/index.html`.
+   - **Menú informativo móvil con puntos decorativos idénticos (`.mobile-secondary-link::before`):** reemplazado por 4 tarjetas blancas compactas con iconos Lucide individuales y flecha derecha discreta.
+   - **Deduplicación de teléfonos repetidos en `store-contact.js`:** normalizados y deduplicados teléfonos separados por `,`, `;`, `/` o salto de línea.
+2. **Verificación:** `npm run build` OK; `npm test` -> **387 aprobadas, 0 fallidas, 3 omitidas**; Chrome headless verificado en las 4 páginas informativas (PC y móvil) con 0 errores JS y 0 desbordamientos. Pendientes legales del propietario registrados en `auditoria/PENDIENTES_LEGALES_PRIVACIDAD.md`.
