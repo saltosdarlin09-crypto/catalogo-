@@ -1,18 +1,23 @@
-# Checklist Privado de Datos Pendientes — Políticas de Privacidad y Locales (CP-20)
+# Checklist Privado de Datos Pendientes — Políticas de Privacidad y Locales
 
-> Documento interno de auditoría para revisión del propietario de **CRIS Cosmétics y Accesorios**. No se publica en el catálogo (`public/`).
+> Documento interno de auditoría para revisión del propietario de **Cris Cosméticos y Accesorios**. No se publica en el catálogo (`public/`).
 
-## 1. Datos jurídicos pendientes para cumplimiento pleno de la LOPDP (Ecuador)
+## 1. Datos jurídicos y comerciales de `public/politicas.html` (actualizado el 2026-12-18)
 
-La página pública `public/politicas.html` se redactó con información veraz sobre el funcionamiento real de la tienda y **sin declarar cumplimiento integral** ni incluir marcadores vacíos o datos inventados. Antes de dar por cerrada la adecuación formal a la Ley Orgánica de Protección de Datos Personales (LOPDP), el propietario debe confirmar:
+La página pública `public/politicas.html` fue actualizada con los datos definitivos aprobados por el propietario, redactados de forma veraz y sin exponer nombres de colecciones, rutas ni estructura interna de la base de datos:
 
-- [ ] **Identificación formal del responsable del tratamiento:** nombre legal completo del titular (persona natural) o razón social (persona jurídica).
-- [ ] **RUC oficial** (si deseas mostrarlo públicamente en la política).
-- [ ] **Domicilio legal / comercial exacto** para notificaciones formales.
-- [ ] **Correo electrónico dedicado para solicitudes de privacidad y derechos LOPDP** (acceso, rectificación, eliminación, oposición, portabilidad).
-- [ ] **Plazo exacto de respuesta y plazos de conservación de registros** de pedidos/facturación (ej. conforme a normativa tributaria ecuatoriana vigente y criterio contable del negocio).
-- [ ] **Confirmación de transferencias internacionales de datos** (Firebase/Google, Cloudinary, WhatsApp/Meta) revisada por asesoría legal local si aplica.
-- [ ] **Condiciones comerciales específicas aprobadas por el propietario:** plazo exacto en días para reportar novedades/cambios, políticas de envíos fuera de El Coca y medios de pago exactos admitidos (efectivo, transferencia bancaria, etc.).
+- [x] **Nombre comercial publicado:** **Cris Cosméticos y Accesorios**.
+- [x] **Titular / Razón social / RUC:** por decisión expresa del propietario, **no se publican el nombre personal del titular ni el RUC** en la página pública `public/politicas.html` (la tienda se identifica públicamente únicamente como **Cris Cosméticos y Accesorios**).
+- [ ] **Domicilio legal / comercial exacto** para notificaciones formales (opcional en política pública si el propietario decide añadirlo luego).
+- [x] **Correo electrónico dedicado para privacidad y derechos LOPDP (acceso, rectificación, eliminación, oposición, portabilidad):** `Crisbeautyecuador@gmail.com`.
+- [x] **Plazo de respuesta a solicitudes de privacidad:** hasta **7 días** para solicitudes recibidas en `Crisbeautyecuador@gmail.com`.
+- [x] **Plazo de conservación de registros de pedidos y facturas:** durante la relación comercial y el plazo legal y tributario obligatorio vigente en Ecuador.
+- [x] **Mención general de servicios externos en la nube:** Google / Firebase (alojamiento y operación segura), Cloudinary (imágenes) y WhatsApp / Meta (atención al cliente), sin detalles técnicos internos.
+- [x] **Condiciones comerciales definitivas publicadas:**
+  - Cambios / novedades: hasta **7 días** presentando comprobante.
+  - Envíos dentro de El Coca: **delivery local** (y retiro en locales).
+  - Envíos fuera de El Coca: **cooperativa** y **Servientrega** a todo el país.
+  - Medios de pago aceptados: **efectivo** y **transferencia bancaria**.
 
 ## 2. Datos comerciales opcionales pendientes para los dos locales
 
@@ -21,7 +26,7 @@ Los dos enlaces oficiales de Google Maps ya están verificados e integrados en `
 - **Local 1 (`Cris Cosmetics`):** `https://maps.app.goo.gl/rEkGrsqE12Lbjcky6`
 - **Local 2 (`Cris Accesorios`):** `https://maps.app.goo.gl/yWzAgPygqB73odz69`
 
-Cuando desees enriquecer cada tarjeta desde **Administrador → Diseño de tienda → Página de inicio y locales (`homeDesign.locations`)**, el sistema fusionará los datos automáticamente sin duplicar los locales:
+Cuando desees enriquecer cada tarjeta desde **Administrador → Diseño de tienda → Página de inicio y locales**, el sistema fusionará los datos automáticamente sin duplicar los locales:
 
 - [ ] **Dirección exacta escrita** (calle principal, intersección y referencia) de **Local 1 (Cris Cosmetics)**.
 - [ ] **Dirección exacta escrita** (calle principal, intersección y referencia) de **Local 2 (Cris Accesorios)**.

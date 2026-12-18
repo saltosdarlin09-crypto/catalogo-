@@ -126,6 +126,12 @@ test('politicas.html cubre apartados clave de privacidad y compra sin marcadores
   }
   assert.doesNotMatch(politicas, /\[(?:COMPLETAR|PENDIENTE|RUC|CORREO|DIRECCIÓN)\]/i);
   assert.doesNotMatch(politicas, /cumple íntegramente con la LOPDP/i);
+  assert.ok(politicas.includes('Crisbeautyecuador@gmail.com'), 'Debe incluir el canal de privacidad oficial');
+  assert.ok(politicas.includes('7 días'), 'Debe incluir el plazo de 7 días');
+  assert.ok(politicas.includes('delivery'), 'Debe mencionar delivery local en El Coca');
+  assert.ok(politicas.includes('cooperativa') && politicas.includes('Servientrega'), 'Debe mencionar envíos nacionales por cooperativa y Servientrega');
+  assert.ok(politicas.includes('efectivo') && politicas.includes('transferencia bancaria'), 'Debe mencionar efectivo y transferencia bancaria');
+  assert.doesNotMatch(politicas, /orderRequests|staffProfiles|staffUsernames|catalogConfig|aura_cart|aura_favorites|Cloud Firestore|firestore\.rules/i);
 });
 
 test('index.html y storefront.css modernizan el menú informativo móvil con iconos Lucide y agregan Locales al footer', () => {
