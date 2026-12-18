@@ -15,7 +15,7 @@ export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
     instagram: '',
     facebook: '',
     tiktok: '',
-    photos: []
+    photos: ['./local-cris-cosmetics.jpg']
   }),
   Object.freeze({
     id: 'local-2',
@@ -28,7 +28,7 @@ export const OFFICIAL_STORE_LOCATIONS = Object.freeze([
     instagram: '',
     facebook: '',
     tiktok: '',
-    photos: []
+    photos: ['./local-cris-accesorios.jpg']
   })
 ]);
 
@@ -241,7 +241,7 @@ export function mergeStoreLocations(configuredLocations = []) {
       instagram: cfg.instagram || '',
       facebook: cfg.facebook || '',
       tiktok: cfg.tiktok || '',
-      photos: cfg.photos
+      photos: cfg.photos.length ? cfg.photos : [...official.photos]
     };
   });
 

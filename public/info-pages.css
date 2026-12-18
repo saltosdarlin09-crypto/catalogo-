@@ -335,13 +335,23 @@ body.cris-info-page {
 
 .cris-location-photos img {
   width: min(100%, 300px);
-  height: 200px;
+  height: 240px;
   object-fit: cover;
+  object-position: center 22%;
   border-radius: 14px;
   border: 1px solid var(--info-border);
   background: var(--info-blush);
   flex: 0 0 auto;
   scroll-snap-align: start;
+}
+
+.cris-location-photos img:only-child {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  max-height: 420px;
+  object-fit: cover;
+  object-position: center 18%;
 }
 
 /* ==================== BOTONES ==================== */

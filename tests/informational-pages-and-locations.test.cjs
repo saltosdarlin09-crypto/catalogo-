@@ -30,9 +30,11 @@ test('mergeStoreLocations conserva ambos locales oficiales sin duplicar entradas
   assert.equal(defaults[0].name, 'Cris Cosmetics');
   assert.equal(defaults[0].address, OFFICIAL_ADDRESS);
   assert.equal(defaults[0].hours, OFFICIAL_HOURS);
+  assert.deepEqual(defaults[0].photos, ['./local-cris-cosmetics.jpg']);
   assert.equal(defaults[1].name, 'Cris Accesorios');
   assert.equal(defaults[1].address, OFFICIAL_ADDRESS);
   assert.equal(defaults[1].hours, OFFICIAL_HOURS);
+  assert.deepEqual(defaults[1].photos, ['./local-cris-accesorios.jpg']);
   assert.equal(defaults[1].maps, LOCAL_2_MAPS);
 
   // Con locales equivalentes en Firestore -> enriquece sin duplicar y respeta un 3er local adicional
@@ -60,6 +62,7 @@ test('mergeStoreLocations conserva ambos locales oficiales sin duplicar entradas
   assert.deepEqual(merged[0].photos, ['https://res.cloudinary.com/demo/image/upload/local1.jpg']);
   assert.equal(merged[1].address, OFFICIAL_ADDRESS);
   assert.equal(merged[1].hours, 'Lunes a sábado 09:30 - 18:30');
+  assert.deepEqual(merged[1].photos, ['./local-cris-accesorios.jpg']);
   assert.equal(merged[2].name, 'Sucursal Norte');
 
   // Normalización de teléfonos deduplicada y sanitización de enlaces
@@ -80,6 +83,8 @@ test('locales.html y contacto.html muestran ambos locales con enlaces oficiales 
     assert.ok(html.includes(LOCAL_2_MAPS), `${name} debe incluir el enlace oficial del Local 2`);
     assert.ok(html.includes(OFFICIAL_ADDRESS), `${name} debe incluir la dirección oficial exacta`);
     assert.ok(html.includes(OFFICIAL_HOURS), `${name} debe incluir el horario oficial de atención`);
+    assert.ok(html.includes('./local-cris-cosmetics.jpg'), `${name} debe incluir la fotografía oficial de Local 1`);
+    assert.ok(html.includes('./local-cris-accesorios.jpg'), `${name} debe incluir la fotografía oficial de Local 2`);
     assert.doesNotMatch(html, /<iframe\b/i, `${name} no debe depender de iframes de Google Maps`);
   }
 

@@ -211,8 +211,8 @@ function renderContact() {
   renderSocialLinks('socialFooterLinks', settings.socialProfiles, whatsapp, true);
 
   const locations = mergeStoreLocations(config.storefront?.homeDesign?.locations);
-  renderLocationsInto('contactLocationsGrid', locations, { showPhotos: false, compact: false });
-  renderLocationsInto('aboutLocationsGrid', locations, { showPhotos: false, compact: true });
+  renderLocationsInto('contactLocationsGrid', locations, { showPhotos: true, compact: false });
+  renderLocationsInto('aboutLocationsGrid', locations, { showPhotos: true, compact: true });
 
   document.querySelectorAll('[data-store-logo]').forEach(image => {
     const logo = config.tienda.logoUrl || config.storefront.logoUrl;
