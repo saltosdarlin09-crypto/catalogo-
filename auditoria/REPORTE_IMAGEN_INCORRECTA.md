@@ -1,12 +1,19 @@
 # REPORTE DE AUDITORÍA — FOTOGRAFÍA INCORRECTA (`1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds`)
 
-- **Última reauditoría (solo lectura):** 2026-12-17 (CP-16)
+- **Última reauditoría (solo lectura):** 2026-12-17 23:57 (CP-18)
 - **Proyecto Firestore:** `cris-cosmeticos-accesorios`
 - **Enlace objetivo:** `https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds`
 - **Identificador Google Drive:** `1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds`
 - **SHA-256 verificado del archivo (HTTP 200, `image/jpeg`, 48 697 bytes):** `54dd1d072e5ce94d7dd0a07dd2acdc97e3bd9675c9403c4e39447985a0e1ec39`
-- **Respaldo completo previo a cambios (con `updateTime` de versión):** `auditoria/respaldo-imagen-1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds.json`
-- **Estado en producción:** **SIN MODIFICACIONES EJECUTADAS** (`--apply` no ejecutado; pendiente de confirmación explícita del administrador).
+- **Respaldo histórico local (fuera de Git):** `auditoria/respaldos-locales/respaldo-imagen-1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds-2026-12-18T04-57-47-461Z.json` (sin sobrescribir respaldos previos)
+- **Estado en producción:** **0 ESCRITURAS EJECUTADAS** — ejecución real detenida limpiamente porque el entorno local no cuenta con credenciales administrativas configuradas (`GOOGLE_APPLICATION_CREDENTIALS` y `FIREBASE_AUTH_TOKEN` ausentes; `gcloud` no instalado; `firestore.rules` intactas).
+
+## Hallazgo crítico sobre `AC55` (`SANDALIAS 22000`) tras intervención manual
+
+- La reauditoría confirmó que el administrador **sí editó y guardó manualmente `AC55`** (`updateTime` cambió de `2026-12-18T04:32:28.528730Z` a **`2026-12-18T04:47:49.847295Z`**).
+- Sin embargo, `AC55` **aún conserva las 3 referencias** (`image`, `images[0]`, `imageAssets[0].url`) porque el panel de administración publicado actualmente en Firebase Hosting todavía ejecuta la versión **anterior a `CP-15`** (donde `handleProductSubmit()` reinyectaba automáticamente cualquier imagen retirada desde `previousImageUrls`).
+- Sus **16 fotografías válidas de tonos (`01`–`16`)** están 100 % intactas y sin ninguna referencia incorrecta (`variantsHaveBadRef: false`).
+- La corrección que impide esa reinyección (`productImageEditor.getRemovedUrls()` + `explicitlyRemovedKeys` en `public/admin-app.js`) ya está probada y guardada en la rama `develop` (`CP-15`), pendiente de despliegue cuando se autorice.
 
 ## Resumen del escaneo y verificación binaria SHA-256
 

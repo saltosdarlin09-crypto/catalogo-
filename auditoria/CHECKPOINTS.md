@@ -264,3 +264,20 @@
   - `npm test` (`node --test`): **371 aprobadas, 0 fallidas, 2 omitidas** (emulador Firestore).
   - **Chrome headless real (48/48 escenarios aprobados, 0 fallos, 0 errores JS):** viewports `320, 375, 390, 768, 1024, 1440 px` × `0, 1, 2, 3, 4, 6, 10, 20` productos nuevos + capturas verificadas de 1, 3 y 6 productos en `1440px` y `390px` + sincronización interactiva comprobada de favoritos (corazón relleno sincronizado con catálogo sin abrir ficha) y carrito (1er clic → «En el carrito», 2.º clic → abre carrito sin duplicar unidades).
 - **Despliegue en Firebase:** NO ejecutado.
+
+## CP-18 — Reauditoría post-intervención manual de AC55, respaldo histórico local y verificación de credenciales (`develop`)
+- **Fecha:** 2026-12-17 23:58 (ECT)
+- **Rama:** `develop` (`main` intacta en `40af7d6`)
+- **SHA inicial:** `1a45fe6`
+- **Reauditoría real en vivo de Firestore (solo lectura, 870 productos):**
+  - `38 / 38` URLs candidatas verificadas por SHA-256 binario (`1` coincidencia exacta, `37` distintas, `0` pendientes de verificación, `0` coincidencias en `catalogConfig`/`configuracion`/logotipos oficiales).
+  - **5 productos todavía contienen la fotografía incorrecta** (`02326`, `AC55`, `AC56`, `02688`, `01886`; 11 referencias totales).
+  - **Hallazgo confirmado en `AC55` (`7c2JBfbPUb5GJnlb4Iyd`):** `updateTime` cambió a `2026-12-18T04:47:49.847295Z` (confirma que el administrador sí intentó quitarla manualmente), pero la versión actualmente desplegada en Firebase Hosting es anterior a `CP-15` y reinyectó automáticamente `image`, `images[0]` e `imageAssets[0].url` desde `previousImageUrls`. Sus **16 fotos válidas de tonos** permanecen 100 % intactas y limpias.
+- **Estado de escrituras en Firestore (`--apply`):**
+  - **0 escrituras ejecutadas.** Detenido limpiamente conforme a las reglas de seguridad porque no existen credenciales administrativas legítimas en el entorno local (`FIREBASE_AUTH_TOKEN`, `FIREBASE_TOKEN` y `GOOGLE_APPLICATION_CREDENTIALS` ausentes; `gcloud` no instalado; `firebase-tools` no expone actualización parcial de documentos). No se modificó `firestore.rules` ni se solicitó pegar tokens en el chat.
+- **Mejoras aplicadas al código/herramienta (`develop`):**
+  - `.gitignore`: agregado `auditoria/respaldos-locales/` para conservar respaldos históricos locales con fecha/hora sin sobrescribir copias previas ni publicar datos completos del catálogo en GitHub.
+  - `scripts/cleanup-incorrect-photo.mjs`: guarda siempre copia histórica local en `auditoria/respaldos-locales/` y agrega soporte estándar de `GOOGLE_APPLICATION_CREDENTIALS` (cuenta de servicio OAuth2 RS256 nativa sin dependencias externas ni impresión de secretos) junto con `FIREBASE_AUTH_TOKEN`.
+- **Respaldo histórico local generado:** `auditoria/respaldos-locales/respaldo-imagen-1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds-2026-12-18T04-57-47-461Z.json`.
+- **Verificación ejecutada:** `node --check scripts/cleanup-incorrect-photo.mjs` OK; `npm run build` (`tailwindcss`) OK; `npm test` (`node --test`) -> **371 aprobadas, 0 fallidas, 2 omitidas** (emulador Firestore).
+- **Despliegue en Firebase / escrituras en Firestore:** NO ejecutados.

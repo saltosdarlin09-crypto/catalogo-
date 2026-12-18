@@ -248,6 +248,51 @@ function parseSelectedProducts(args) {
   return new Set(raw.split(',').map(v => v.trim().toUpperCase()).filter(Boolean));
 }
 
+async function resolveAdminBearerToken() {
+  const directToken = String(process.env.FIREBASE_AUTH_TOKEN || '').trim();
+  if (directToken) return { token: directToken, source: 'FIREBASE_AUTH_TOKEN' };
+
+  const saPath = String(process.env.GOOGLE_APPLICATION_CREDENTIALS || '').trim();
+  if (saPath) {
+    if (!fs.existsSync(saPath)) {
+      throw new Error(`No existe el archivo indicado en GOOGLE_APPLICATION_CREDENTIALS.`);
+    }
+    const sa = JSON.parse(fs.readFileSync(saPath, 'utf8'));
+    if (!sa?.client_email || !sa?.private_key) {
+      throw new Error('El archivo GOOGLE_APPLICATION_CREDENTIALS no contiene client_email y private_key válidos.');
+    }
+    const now = Math.floor(Date.now() / 1000);
+    const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+    const claim = Buffer.from(JSON.stringify({
+      iss: sa.client_email,
+      scope: 'https://www.googleapis.com/auth/datastore',
+      aud: sa.token_uri || 'https://oauth2.googleapis.com/token',
+      iat: now,
+      exp: now + 3600
+    })).toString('base64url');
+    const unsigned = `${header}.${claim}`;
+    const signature = crypto.createSign('RSA-SHA256').update(unsigned).sign(sa.private_key, 'base64url');
+    const tokenRes = await fetch(sa.token_uri || 'https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        assertion: `${unsigned}.${signature}`
+      })
+    });
+    if (!tokenRes.ok) {
+      throw new Error(`No se pudo obtener token OAuth2 mediante GOOGLE_APPLICATION_CREDENTIALS (HTTP ${tokenRes.status}).`);
+    }
+    const tokenPayload = await tokenRes.json();
+    if (!tokenPayload?.access_token) {
+      throw new Error('OAuth2 no devolvió access_token válido.');
+    }
+    return { token: tokenPayload.access_token, source: 'GOOGLE_APPLICATION_CREDENTIALS' };
+  }
+
+  return null;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const apply = args.includes('--apply');
@@ -281,9 +326,9 @@ async function main() {
   }
 
   const timestampTag = new Date().toISOString().replace(/[:.]/g, '-');
-  const latestBackupPath = path.resolve(process.cwd(), `auditoria/respaldo-imagen-${INCORRECT_PHOTO_DRIVE_ID}.json`);
-  const timestampedBackupPath = path.resolve(process.cwd(), `auditoria/respaldo-imagen-${INCORRECT_PHOTO_DRIVE_ID}-${timestampTag}.json`);
-  fs.mkdirSync(path.dirname(latestBackupPath), { recursive: true });
+  const localBackupsDir = path.resolve(process.cwd(), 'auditoria/respaldos-locales');
+  const timestampedBackupPath = path.join(localBackupsDir, `respaldo-imagen-${INCORRECT_PHOTO_DRIVE_ID}-${timestampTag}.json`);
+  fs.mkdirSync(localBackupsDir, { recursive: true });
 
   const backupPayload = {
     generatedAt: new Date().toISOString(),
@@ -314,15 +359,13 @@ async function main() {
     }))
   };
 
-  fs.writeFileSync(latestBackupPath, JSON.stringify(backupPayload, null, 2), 'utf8');
-  if (apply) {
-    fs.writeFileSync(timestampedBackupPath, JSON.stringify(backupPayload, null, 2), 'utf8');
-  }
+  // Guarda siempre copia histórica local con fecha y hora (fuera de Git, sin sobrescribir respaldos anteriores).
+  fs.writeFileSync(timestampedBackupPath, JSON.stringify(backupPayload, null, 2), 'utf8');
 
   console.log(`Productos escaneados: ${productDocs.length}`);
   console.log(`Verificación binaria SHA-256: ${binaryReport.checkedCount}/${binaryReport.totalCandidates} candidatas comprobadas · ${binaryReport.matchedUrls.size} coincidencia(s) · ${binaryReport.pendingVerification.length} pendiente(s) de verificación`);
   console.log(`Productos afectados: ${affected.length}`);
-  console.log(`Respaldo guardado en: ${latestBackupPath}`);
+  console.log(`Respaldo histórico local guardado en: ${timestampedBackupPath}`);
   for (const { doc, result } of affected) {
     const s = result.summary;
     const statusFlags = [
@@ -341,10 +384,11 @@ async function main() {
   if (confirmArg !== CONFIRM_TOKEN) {
     throw new Error(`Confirmación inválida. Usa --confirm=${CONFIRM_TOKEN}`);
   }
-  const authToken = String(process.env.FIREBASE_AUTH_TOKEN || '').trim();
-  if (!authToken) {
-    throw new Error('Falta FIREBASE_AUTH_TOKEN (token ID de administrador autenticado en Firebase).');
+  const auth = await resolveAdminBearerToken();
+  if (!auth?.token) {
+    throw new Error('No hay credenciales administrativas disponibles en el entorno local (configura GOOGLE_APPLICATION_CREDENTIALS o FIREBASE_AUTH_TOKEN). Operación detenida sin escrituras.');
   }
+  const authToken = auth.token;
 
   const execution = { updated: [], skipped: [], failed: [] };
   for (const { doc, result } of affected) {

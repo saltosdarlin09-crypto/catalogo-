@@ -169,3 +169,13 @@
 2. **Resolución y verificación (CP-17, rama `develop`):**
    - Rediseño Premium Minimalista acotado exclusivamente a `#newArrivalsSection` con centrado automático sin desbordamiento, carrusel horizontal suave con flechas Lucide solo cuando hay desbordamiento real (`syncNewArrivalsAdaptiveLayout` + `ResizeObserver`), tarjetas uniformes con favoritos y carrito sincronizados y `arrivalsLimit` ampliado (`24` por defecto, hasta `100`).
    - `npm run build` OK; `npm test` -> **371 aprobadas, 0 fallidas, 2 omitidas**; Chrome headless 48/48 escenarios (`320–1440 px` × `0–20` productos) aprobados con 0 fallos y 0 errores JS.
+
+---
+
+## M. Intento de ejecución de limpieza de imagen incorrecta y hallazgo en `AC55` (CP-18)
+1. **Reaparición de la foto incorrecta en `AC55` tras edición manual en producción:**
+   - **Causa confirmada:** `AC55` fue editado manualmente (`updateTime: 2026-12-18T04:47:49.847295Z`), pero Firebase Hosting todavía sirve la versión de `admin-app.js` previa a `CP-15`, que reinyectaba automáticamente imágenes retiradas desde `previousImageUrls`. La corrección ya existe en `develop` (`CP-15`).
+2. **Bloqueo legítimo de escrituras en Firestore (`0` productos modificados):**
+   - **Impedimento:** El entorno local no tiene configuradas credenciales administrativas (`GOOGLE_APPLICATION_CREDENTIALS`, `FIREBASE_AUTH_TOKEN`, `FIREBASE_TOKEN` ni `gcloud`), y `firebase-tools` no ofrece actualización parcial de campos Firestore. Conforme a las reglas de seguridad, se detuvieron todas las escrituras sin alterar `firestore.rules`.
+   - **Preparación completada:** respaldo histórico local guardado en `auditoria/respaldos-locales/` (ignorado por Git) y soporte de `GOOGLE_APPLICATION_CREDENTIALS` añadido a `scripts/cleanup-incorrect-photo.mjs`.
+   - **Verificación:** `npm run build` OK; `npm test` -> **371 aprobadas, 0 fallidas, 2 omitidas**.

@@ -61,6 +61,11 @@
       - Tarjetas Premium Minimalista unificadas (etiqueta «Nuevo», botón circular Lucide `heart` sincronizado sin abrir ficha, foto proporcional con lazy loading, título a 2 líneas, precio rosa + «Última unidad», botón cápsula Lucide `shopping-bag` → `shopping-cart` «En el carrito»).
       - Validado en Chrome headless en 48 escenarios (`320, 375, 390, 768, 1024, 1440 px` × `0, 1, 2, 3, 4, 6, 10, 20` artículos) con 0 errores JS y 0 desbordamientos.
 
+  13. **Reauditoría post-intervención manual de `AC55` y bloqueo seguro por ausencia de credenciales (`CP-18`):**
+      - Reauditoría solo lectura sobre 870 productos confirmó que los 5 artículos (`02326`, `AC55`, `AC56`, `02688`, `01886`) siguen con 11 referencias; `AC55` mostró edición manual (`updateTime: 2026-12-18T04:47:49.847295Z`) pero el Admin aún desplegado en producción (pre-`CP-15`) reinyectó la foto desde `previousImageUrls`. Sus 16 fotos de tonos y los logotipos oficiales siguen 100 % intactos.
+      - `scripts/cleanup-incorrect-photo.mjs` actualizado con soporte oficial de `GOOGLE_APPLICATION_CREDENTIALS` y respaldos históricos locales en `auditoria/respaldos-locales/` (ignorado en `.gitignore`).
+      - **Escrituras en Firestore:** **0 ejecutadas** (bloqueadas correctamente por falta de credenciales administrativas locales; `firestore.rules` sin cambios).
+
 ## Pruebas nuevas agregadas
 - `tests/product-detail-redesign.test.cjs`
 - `tests/favorites-cart-sync.test.cjs`

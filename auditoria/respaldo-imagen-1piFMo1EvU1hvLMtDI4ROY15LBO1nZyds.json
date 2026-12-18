@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T04:40:15.007Z",
+  "generatedAt": "2026-12-18T04:55:45.807Z",
   "projectId": "cris-cosmeticos-accesorios",
   "mode": "dry-run",
   "criteria": {
@@ -55,28 +55,28 @@
         "imageAssets": [
           {
             "content_hash": "",
-            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797567079/catalog/products/02326.webp",
-            "public_id": "catalog/products/02326"
-          },
-          {
-            "public_id": "catalog/products/01_1",
-            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566962/catalog/products/01_1.webp",
-            "content_hash": ""
+            "public_id": "catalog/products/02326",
+            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797567079/catalog/products/02326.webp"
           },
           {
             "content_hash": "",
+            "public_id": "catalog/products/01_1",
+            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566962/catalog/products/01_1.webp"
+          },
+          {
             "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566963/catalog/products/02.avif",
+            "content_hash": "",
             "public_id": "catalog/products/02"
           },
           {
-            "public_id": "catalog/products/03",
+            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566963/catalog/products/03.avif",
             "content_hash": "",
-            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566963/catalog/products/03.avif"
+            "public_id": "catalog/products/03"
           },
           {
-            "content_hash": "",
             "public_id": "catalog/products/04",
-            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566964/catalog/products/04.avif"
+            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566964/catalog/products/04.avif",
+            "content_hash": ""
           },
           {
             "content_hash": "",
@@ -87,9 +87,7 @@
       },
       "originalRecord": {
         "id": "0obK670mv04kCOG8k64j",
-        "updatedAt": "2026-12-01T05:37:27.108Z",
-        "brand": "Italia Deluxe",
-        "fotos": [],
+        "description": "",
         "images": [
           "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797567079/catalog/products/02326.webp",
           "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566962/catalog/products/01_1.webp",
@@ -99,44 +97,47 @@
           "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566964/catalog/products/05.avif",
           "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds"
         ],
-        "subfamily": "Labiales",
-        "imageUrl": "",
         "photos": [],
-        "imagen": "",
-        "imageURL": "",
-        "destacado": false,
-        "description": "",
+        "fotos": [],
         "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797567079/catalog/products/02326.webp",
-        "imageSources": [],
+        "imagen": "",
+        "prioridad": null,
+        "imageURL": "",
+        "imageUrl": "",
+        "gallery": [],
+        "brand": "Italia Deluxe",
+        "updatedAt": "2026-12-01T05:37:27.108Z",
+        "name": "LABIAL LOCKED MATTE ITALIA DELUXE",
+        "stock": 13,
         "featured": false,
-        "sizes": [],
-        "family": "Cosméticos",
+        "price": 7,
+        "subfamily": "Labiales",
         "code": "02326",
         "imageAssets": [
           {
             "content_hash": "",
-            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797567079/catalog/products/02326.webp",
-            "public_id": "catalog/products/02326"
-          },
-          {
-            "public_id": "catalog/products/01_1",
-            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566962/catalog/products/01_1.webp",
-            "content_hash": ""
+            "public_id": "catalog/products/02326",
+            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797567079/catalog/products/02326.webp"
           },
           {
             "content_hash": "",
+            "public_id": "catalog/products/01_1",
+            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566962/catalog/products/01_1.webp"
+          },
+          {
             "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566963/catalog/products/02.avif",
+            "content_hash": "",
             "public_id": "catalog/products/02"
           },
           {
-            "public_id": "catalog/products/03",
+            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566963/catalog/products/03.avif",
             "content_hash": "",
-            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566963/catalog/products/03.avif"
+            "public_id": "catalog/products/03"
           },
           {
-            "content_hash": "",
             "public_id": "catalog/products/04",
-            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566964/catalog/products/04.avif"
+            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797566964/catalog/products/04.avif",
+            "content_hash": ""
           },
           {
             "content_hash": "",
@@ -149,155 +150,154 @@
             "url": "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds"
           }
         ],
-        "prioridad": null,
+        "imageSources": [],
+        "sizes": [],
+        "family": "Cosméticos",
         "variants": [
           {
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/01_PODEROSA.avif",
-            "hasHex": true,
-            "stock": null,
-            "price": null,
-            "name": "01 PODEROSA",
-            "hex": "#CCCCCC",
             "swatchImageHistory": [],
+            "unresolvedImages": [],
+            "hex": "#CCCCCC",
+            "hasHex": true,
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/01_PODEROSA.avif",
             "imageAssets": [],
+            "price": null,
+            "stock": null,
             "swatchImage": "",
             "swatchImageReference": "",
-            "unresolvedImages": [],
+            "sku": "",
             "images": [
               "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/01_PODEROSA.avif"
             ],
-            "sku": ""
+            "name": "01 PODEROSA"
           },
           {
-            "swatchImage": "",
             "hex": "#CCCCCC",
-            "hasHex": true,
-            "swatchImageReference": "",
-            "sku": "",
-            "name": "02 BESITOS",
-            "unresolvedImages": [],
-            "stock": null,
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566960/catalog/variant-products/02_BESITOS.avif",
             "price": null,
-            "swatchImageHistory": [],
+            "stock": null,
+            "unresolvedImages": [],
+            "swatchImage": "",
+            "swatchImageReference": "",
             "images": [
               "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566960/catalog/variant-products/02_BESITOS.avif"
             ],
+            "name": "02 BESITOS",
+            "sku": "",
             "imageAssets": [],
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566960/catalog/variant-products/02_BESITOS.avif"
+            "swatchImageHistory": [],
+            "hasHex": true
           },
           {
-            "hex": "#CCCCCC",
-            "imageAssets": [],
-            "name": "03 LOVER",
-            "price": null,
-            "unresolvedImages": [],
-            "stock": null,
             "hasHex": true,
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/03_LOVER.avif",
             "sku": "",
             "swatchImageHistory": [],
+            "unresolvedImages": [],
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/03_LOVER.avif",
+            "stock": null,
+            "name": "03 LOVER",
+            "imageAssets": [],
+            "price": null,
             "swatchImageReference": "",
             "images": [
               "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/03_LOVER.avif"
             ],
-            "swatchImage": ""
-          },
-          {
-            "hasHex": true,
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/04_BOMBSHELL.avif",
-            "swatchImageHistory": [],
-            "hex": "#CCCCCC",
-            "swatchImageReference": "",
-            "stock": null,
             "swatchImage": "",
-            "price": null,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/04_BOMBSHELL.avif"
-            ],
-            "imageAssets": [],
-            "unresolvedImages": [],
-            "name": "04 BOMBSHELL",
-            "sku": ""
-          },
-          {
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566960/catalog/variant-products/05_DESIRE.avif",
-            "stock": null,
-            "unresolvedImages": [],
-            "hasHex": true,
-            "price": null,
-            "sku": "",
-            "swatchImage": "",
-            "name": "05 DESIRE",
-            "swatchImageReference": "",
-            "hex": "#CCCCCC",
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566960/catalog/variant-products/05_DESIRE.avif"
-            ],
-            "imageAssets": [],
-            "swatchImageHistory": []
-          },
-          {
-            "stock": null,
-            "price": null,
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/06_AMORCITO.avif",
-            "hasHex": true,
-            "swatchImage": "",
-            "hex": "#CCCCCC",
-            "name": "06 AMORCITO",
-            "unresolvedImages": [],
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/06_AMORCITO.avif"
-            ],
-            "imageAssets": [],
-            "swatchImageReference": "",
-            "swatchImageHistory": [],
-            "sku": ""
-          },
-          {
-            "name": "07 ATREVIDA",
-            "swatchImage": "",
-            "swatchImageReference": "",
-            "swatchImageHistory": [],
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/07_ATREVIDA.avif"
-            ],
-            "unresolvedImages": [],
-            "sku": "",
-            "imageAssets": [],
-            "stock": null,
-            "price": null,
-            "hasHex": true,
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/07_ATREVIDA.avif",
             "hex": "#CCCCCC"
           },
           {
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/04_BOMBSHELL.avif"
+            ],
+            "name": "04 BOMBSHELL",
+            "hex": "#CCCCCC",
+            "imageAssets": [],
+            "hasHex": true,
             "swatchImageHistory": [],
             "swatchImage": "",
+            "swatchImageReference": "",
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/04_BOMBSHELL.avif",
+            "sku": "",
+            "price": null,
+            "unresolvedImages": [],
+            "stock": null
+          },
+          {
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566960/catalog/variant-products/05_DESIRE.avif"
+            ],
+            "sku": "",
+            "swatchImage": "",
+            "imageAssets": [],
+            "swatchImageHistory": [],
+            "name": "05 DESIRE",
+            "hasHex": true,
+            "unresolvedImages": [],
+            "hex": "#CCCCCC",
+            "price": null,
+            "stock": null,
+            "swatchImageReference": "",
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566960/catalog/variant-products/05_DESIRE.avif"
+          },
+          {
+            "imageAssets": [],
+            "hasHex": true,
+            "unresolvedImages": [],
+            "stock": null,
+            "swatchImageHistory": [],
+            "price": null,
+            "sku": "",
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/06_AMORCITO.avif",
+            "swatchImageReference": "",
+            "name": "06 AMORCITO",
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/06_AMORCITO.avif"
+            ],
+            "hex": "#CCCCCC",
+            "swatchImage": ""
+          },
+          {
+            "swatchImageReference": "",
+            "hasHex": true,
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/07_ATREVIDA.avif",
+            "name": "07 ATREVIDA",
+            "sku": "",
+            "swatchImage": "",
+            "swatchImageHistory": [],
+            "price": null,
+            "stock": null,
+            "imageAssets": [],
+            "unresolvedImages": [],
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/07_ATREVIDA.avif"
+            ],
+            "hex": "#CCCCCC"
+          },
+          {
+            "hasHex": true,
+            "imageAssets": [],
+            "sku": "",
             "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/08_TEASE.avif",
             "stock": null,
+            "name": "08 TEASE",
+            "price": null,
+            "swatchImageReference": "",
             "images": [
               "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797566961/catalog/variant-products/08_TEASE.avif"
             ],
-            "price": null,
-            "swatchImageReference": "",
-            "hex": "#CCCCCC",
-            "hasHex": true,
-            "sku": "",
             "unresolvedImages": [],
-            "name": "08 TEASE",
-            "imageAssets": []
+            "swatchImageHistory": [],
+            "hex": "#CCCCCC",
+            "swatchImage": ""
           }
         ],
-        "imagenes": [],
-        "name": "LABIAL LOCKED MATTE ITALIA DELUXE",
-        "gallery": [],
-        "price": 7,
-        "stock": 13
+        "destacado": false,
+        "imagenes": []
       }
     },
     {
       "id": "7c2JBfbPUb5GJnlb4Iyd",
-      "updateTime": "2026-12-18T04:32:28.528730Z",
+      "updateTime": "2026-12-18T04:47:49.847295Z",
       "code": "AC55",
       "name": "SANDALIAS 22000",
       "coverPreserved": false,
@@ -328,290 +328,309 @@
       },
       "originalRecord": {
         "id": "7c2JBfbPUb5GJnlb4Iyd",
-        "name": "SANDALIAS 22000",
-        "lastRestockedAt": "2026-12-18T04:31:37.027Z",
-        "imageAssets": [
+        "description": "",
+        "variants": [
           {
-            "content_hash": "",
-            "url": "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds",
-            "public_id": ""
+            "price": null,
+            "hex": "#CCCCCC",
+            "unresolvedImages": [],
+            "stock": null,
+            "name": "01",
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/8bc41dc9-1340-486e-9983-c20a3444d371.jpg",
+            "swatchImage": "",
+            "hasHex": true,
+            "sku": "",
+            "imageAssets": [],
+            "swatchImageHistory": [],
+            "swatchImageReference": "",
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/8bc41dc9-1340-486e-9983-c20a3444d371.jpg"
+            ]
+          },
+          {
+            "imageAssets": [],
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/6f17c448-9b57-4116-9c90-fb057b94bf3f.jpg",
+            "swatchImageReference": "",
+            "price": null,
+            "stock": null,
+            "hex": "#CCCCCC",
+            "hasHex": true,
+            "swatchImageHistory": [],
+            "sku": "",
+            "name": "02",
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/6f17c448-9b57-4116-9c90-fb057b94bf3f.jpg"
+            ],
+            "swatchImage": "",
+            "unresolvedImages": []
+          },
+          {
+            "sku": "",
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/2c35511e-4c96-4778-96fe-048c4259b505.jpg"
+            ],
+            "unresolvedImages": [],
+            "swatchImage": "",
+            "swatchImageReference": "",
+            "hex": "#CCCCCC",
+            "hasHex": true,
+            "swatchImageHistory": [],
+            "name": "03",
+            "price": null,
+            "stock": null,
+            "imageAssets": [],
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/2c35511e-4c96-4778-96fe-048c4259b505.jpg"
+          },
+          {
+            "name": "04",
+            "swatchImage": "",
+            "unresolvedImages": [],
+            "swatchImageReference": "",
+            "hex": "#CCCCCC",
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/1884bc40-7f4a-4869-9a58-17c9560c56ac.jpg"
+            ],
+            "swatchImageHistory": [],
+            "stock": null,
+            "price": null,
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/1884bc40-7f4a-4869-9a58-17c9560c56ac.jpg",
+            "sku": "",
+            "imageAssets": [],
+            "hasHex": true
+          },
+          {
+            "hex": "#CCCCCC",
+            "swatchImage": "",
+            "name": "05",
+            "price": null,
+            "swatchImageReference": "",
+            "stock": null,
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/29f4f338-618a-4143-8f9a-ad316e15bf0e.jpg"
+            ],
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/29f4f338-618a-4143-8f9a-ad316e15bf0e.jpg",
+            "sku": "",
+            "imageAssets": [],
+            "hasHex": true,
+            "swatchImageHistory": [],
+            "unresolvedImages": []
+          },
+          {
+            "unresolvedImages": [],
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/0cb882ba-8f2d-4e05-9bae-d7e299cd7004.jpg",
+            "hasHex": true,
+            "name": "06",
+            "swatchImage": "",
+            "hex": "#CCCCCC",
+            "price": null,
+            "stock": null,
+            "swatchImageHistory": [],
+            "imageAssets": [],
+            "swatchImageReference": "",
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/0cb882ba-8f2d-4e05-9bae-d7e299cd7004.jpg"
+            ],
+            "sku": ""
+          },
+          {
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6a788800-5dbb-419f-aa58-f7a93efac967.jpg"
+            ],
+            "swatchImageReference": "",
+            "unresolvedImages": [],
+            "hex": "#CCCCCC",
+            "imageAssets": [],
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6a788800-5dbb-419f-aa58-f7a93efac967.jpg",
+            "name": "07",
+            "stock": null,
+            "price": null,
+            "hasHex": true,
+            "swatchImageHistory": [],
+            "swatchImage": "",
+            "sku": ""
+          },
+          {
+            "unresolvedImages": [],
+            "hasHex": true,
+            "sku": "",
+            "imageAssets": [],
+            "hex": "#CCCCCC",
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/5cb408a9-1f28-43b8-ad96-41b68c9c7332.jpg"
+            ],
+            "swatchImage": "",
+            "swatchImageReference": "",
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/5cb408a9-1f28-43b8-ad96-41b68c9c7332.jpg",
+            "price": null,
+            "stock": null,
+            "swatchImageHistory": [],
+            "name": "08"
+          },
+          {
+            "hasHex": true,
+            "sku": "",
+            "unresolvedImages": [],
+            "stock": null,
+            "swatchImage": "",
+            "price": null,
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6cd7e08e-2c97-44aa-a894-3024434c4670.jpg",
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6cd7e08e-2c97-44aa-a894-3024434c4670.jpg"
+            ],
+            "imageAssets": [],
+            "name": "09",
+            "hex": "#CCCCCC",
+            "swatchImageReference": "",
+            "swatchImageHistory": []
+          },
+          {
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/efaa4da7-003e-4147-ba48-3c262125e9ee.jpg"
+            ],
+            "sku": "",
+            "imageAssets": [],
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/efaa4da7-003e-4147-ba48-3c262125e9ee.jpg",
+            "stock": null,
+            "price": null,
+            "hasHex": true,
+            "hex": "#CCCCCC",
+            "swatchImageReference": "",
+            "swatchImageHistory": [],
+            "swatchImage": "",
+            "name": "10",
+            "unresolvedImages": []
+          },
+          {
+            "imageAssets": [],
+            "name": "11",
+            "unresolvedImages": [],
+            "hex": "#CCCCCC",
+            "hasHex": true,
+            "stock": null,
+            "price": null,
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6ca10784-6914-4f18-b70a-9b84a7e80523.jpg",
+            "swatchImageHistory": [],
+            "swatchImage": "",
+            "sku": "",
+            "swatchImageReference": "",
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6ca10784-6914-4f18-b70a-9b84a7e80523.jpg"
+            ]
+          },
+          {
+            "price": null,
+            "name": "12",
+            "stock": null,
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/cf7d4550-b446-4f90-b289-553a59d8bedc.jpg",
+            "sku": "",
+            "swatchImage": "",
+            "hasHex": true,
+            "unresolvedImages": [],
+            "imageAssets": [],
+            "hex": "#CCCCCC",
+            "swatchImageHistory": [],
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/cf7d4550-b446-4f90-b289-553a59d8bedc.jpg"
+            ],
+            "swatchImageReference": ""
+          },
+          {
+            "swatchImage": "",
+            "swatchImageReference": "",
+            "hasHex": true,
+            "sku": "",
+            "swatchImageHistory": [],
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/9ba6968f-bb1d-426e-8b97-567911dcc5b2.jpg",
+            "unresolvedImages": [],
+            "stock": null,
+            "price": null,
+            "name": "13",
+            "imageAssets": [],
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/9ba6968f-bb1d-426e-8b97-567911dcc5b2.jpg"
+            ],
+            "hex": "#CCCCCC"
+          },
+          {
+            "name": "14",
+            "swatchImageReference": "",
+            "swatchImage": "",
+            "hasHex": true,
+            "hex": "#CCCCCC",
+            "unresolvedImages": [],
+            "imageAssets": [],
+            "swatchImageHistory": [],
+            "stock": null,
+            "price": null,
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/3b62e1d8-4a7a-42bd-a90e-94833d9b7bb2.jpg"
+            ],
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/3b62e1d8-4a7a-42bd-a90e-94833d9b7bb2.jpg",
+            "sku": ""
+          },
+          {
+            "hex": "#CCCCCC",
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/e711fba8-7668-4ca6-b3de-09f4d5f3247e.jpg",
+            "price": null,
+            "stock": null,
+            "swatchImageReference": "",
+            "imageAssets": [],
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/e711fba8-7668-4ca6-b3de-09f4d5f3247e.jpg"
+            ],
+            "name": "15",
+            "sku": "",
+            "unresolvedImages": [],
+            "swatchImage": "",
+            "swatchImageHistory": [],
+            "hasHex": true
+          },
+          {
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/64a9f2d5-57a4-4f63-b75c-c2712d54ec0b.jpg"
+            ],
+            "hex": "#CCCCCC",
+            "swatchImage": "",
+            "hasHex": true,
+            "sku": "",
+            "swatchImageReference": "",
+            "unresolvedImages": [],
+            "swatchImageHistory": [],
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/64a9f2d5-57a4-4f63-b75c-c2712d54ec0b.jpg",
+            "imageAssets": [],
+            "price": null,
+            "stock": null,
+            "name": "16"
           }
         ],
+        "code": "AC55",
+        "subfamily": "Calzado / sandalias",
         "family": "Accesorios",
-        "stock": 20,
-        "price": 20,
-        "image": "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds",
+        "brand": "",
+        "destacado": false,
+        "lastRestockedAt": "2026-12-18T04:31:37.027Z",
         "sizes": [
           "36",
           "37",
           "38",
           "39"
         ],
-        "images": [
-          "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds"
-        ],
-        "description": "",
-        "variants": [
+        "image": "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds",
+        "featured": false,
+        "imageAssets": [
           {
-            "unresolvedImages": [],
-            "swatchImageReference": "",
-            "hex": "#CCCCCC",
-            "name": "01",
-            "sku": "",
-            "stock": null,
-            "price": null,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/8bc41dc9-1340-486e-9983-c20a3444d371.jpg"
-            ],
-            "hasHex": true,
-            "swatchImage": "",
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/8bc41dc9-1340-486e-9983-c20a3444d371.jpg",
-            "swatchImageHistory": []
-          },
-          {
-            "name": "02",
-            "stock": null,
-            "price": null,
-            "swatchImage": "",
-            "swatchImageHistory": [],
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/6f17c448-9b57-4116-9c90-fb057b94bf3f.jpg",
-            "swatchImageReference": "",
-            "unresolvedImages": [],
-            "hex": "#CCCCCC",
-            "sku": "",
-            "hasHex": true,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/6f17c448-9b57-4116-9c90-fb057b94bf3f.jpg"
-            ]
-          },
-          {
-            "price": null,
-            "stock": null,
-            "hex": "#CCCCCC",
-            "sku": "",
-            "unresolvedImages": [],
-            "name": "03",
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/2c35511e-4c96-4778-96fe-048c4259b505.jpg",
-            "swatchImage": "",
-            "swatchImageReference": "",
-            "swatchImageHistory": [],
-            "hasHex": true,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/2c35511e-4c96-4778-96fe-048c4259b505.jpg"
-            ]
-          },
-          {
-            "sku": "",
-            "hex": "#CCCCCC",
-            "swatchImageReference": "",
-            "name": "04",
-            "price": null,
-            "swatchImage": "",
-            "stock": null,
-            "hasHex": true,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/1884bc40-7f4a-4869-9a58-17c9560c56ac.jpg"
-            ],
-            "swatchImageHistory": [],
-            "unresolvedImages": [],
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/1884bc40-7f4a-4869-9a58-17c9560c56ac.jpg"
-          },
-          {
-            "name": "05",
-            "stock": null,
-            "price": null,
-            "unresolvedImages": [],
-            "swatchImage": "",
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/29f4f338-618a-4143-8f9a-ad316e15bf0e.jpg",
-            "swatchImageReference": "",
-            "swatchImageHistory": [],
-            "sku": "",
-            "hex": "#CCCCCC",
-            "hasHex": true,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/29f4f338-618a-4143-8f9a-ad316e15bf0e.jpg"
-            ]
-          },
-          {
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/0cb882ba-8f2d-4e05-9bae-d7e299cd7004.jpg",
-            "price": null,
-            "stock": null,
-            "unresolvedImages": [],
-            "swatchImage": "",
-            "name": "06",
-            "sku": "",
-            "hex": "#CCCCCC",
-            "hasHex": true,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893990/catalog/variant-products/0cb882ba-8f2d-4e05-9bae-d7e299cd7004.jpg"
-            ],
-            "swatchImageReference": "",
-            "swatchImageHistory": []
-          },
-          {
-            "stock": null,
-            "price": null,
-            "name": "07",
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6a788800-5dbb-419f-aa58-f7a93efac967.jpg",
-            "swatchImageReference": "",
-            "hasHex": true,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6a788800-5dbb-419f-aa58-f7a93efac967.jpg"
-            ],
-            "hex": "#CCCCCC",
-            "sku": "",
-            "swatchImageHistory": [],
-            "swatchImage": "",
-            "unresolvedImages": []
-          },
-          {
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/5cb408a9-1f28-43b8-ad96-41b68c9c7332.jpg",
-            "unresolvedImages": [],
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/5cb408a9-1f28-43b8-ad96-41b68c9c7332.jpg"
-            ],
-            "hasHex": true,
-            "price": null,
-            "stock": null,
-            "swatchImage": "",
-            "swatchImageHistory": [],
-            "swatchImageReference": "",
-            "name": "08",
-            "sku": "",
-            "hex": "#CCCCCC"
-          },
-          {
-            "swatchImage": "",
-            "hex": "#CCCCCC",
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6cd7e08e-2c97-44aa-a894-3024434c4670.jpg",
-            "sku": "",
-            "hasHex": true,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6cd7e08e-2c97-44aa-a894-3024434c4670.jpg"
-            ],
-            "unresolvedImages": [],
-            "name": "09",
-            "swatchImageReference": "",
-            "price": null,
-            "swatchImageHistory": [],
-            "stock": null
-          },
-          {
-            "price": null,
-            "stock": null,
-            "hex": "#CCCCCC",
-            "sku": "",
-            "swatchImage": "",
-            "unresolvedImages": [],
-            "name": "10",
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/efaa4da7-003e-4147-ba48-3c262125e9ee.jpg",
-            "swatchImageReference": "",
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/efaa4da7-003e-4147-ba48-3c262125e9ee.jpg"
-            ],
-            "hasHex": true,
-            "swatchImageHistory": []
-          },
-          {
-            "name": "11",
-            "price": null,
-            "stock": null,
-            "swatchImageReference": "",
-            "swatchImageHistory": [],
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6ca10784-6914-4f18-b70a-9b84a7e80523.jpg",
-            "swatchImage": "",
-            "sku": "",
-            "hex": "#CCCCCC",
-            "unresolvedImages": [],
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/6ca10784-6914-4f18-b70a-9b84a7e80523.jpg"
-            ],
-            "hasHex": true
-          },
-          {
-            "name": "12",
-            "stock": null,
-            "price": null,
-            "swatchImage": "",
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/cf7d4550-b446-4f90-b289-553a59d8bedc.jpg",
-            "unresolvedImages": [],
-            "swatchImageHistory": [],
-            "sku": "",
-            "hex": "#CCCCCC",
-            "swatchImageReference": "",
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893991/catalog/variant-products/cf7d4550-b446-4f90-b289-553a59d8bedc.jpg"
-            ],
-            "hasHex": true
-          },
-          {
-            "hasHex": true,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/9ba6968f-bb1d-426e-8b97-567911dcc5b2.jpg"
-            ],
-            "hex": "#CCCCCC",
-            "sku": "",
-            "name": "13",
-            "swatchImage": "",
-            "swatchImageHistory": [],
-            "stock": null,
-            "price": null,
-            "unresolvedImages": [],
-            "swatchImageReference": "",
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/9ba6968f-bb1d-426e-8b97-567911dcc5b2.jpg"
-          },
-          {
-            "name": "14",
-            "stock": null,
-            "price": null,
-            "unresolvedImages": [],
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/3b62e1d8-4a7a-42bd-a90e-94833d9b7bb2.jpg",
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/3b62e1d8-4a7a-42bd-a90e-94833d9b7bb2.jpg"
-            ],
-            "hasHex": true,
-            "swatchImage": "",
-            "hex": "#CCCCCC",
-            "sku": "",
-            "swatchImageReference": "",
-            "swatchImageHistory": []
-          },
-          {
-            "swatchImage": "",
-            "sku": "",
-            "unresolvedImages": [],
-            "swatchImageHistory": [],
-            "hex": "#CCCCCC",
-            "hasHex": true,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/e711fba8-7668-4ca6-b3de-09f4d5f3247e.jpg"
-            ],
-            "swatchImageReference": "",
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/e711fba8-7668-4ca6-b3de-09f4d5f3247e.jpg",
-            "name": "15",
-            "stock": null,
-            "price": null
-          },
-          {
-            "swatchImageReference": "",
-            "hex": "#CCCCCC",
-            "sku": "",
-            "name": "16",
-            "unresolvedImages": [],
-            "stock": null,
-            "price": null,
-            "hasHex": true,
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/64a9f2d5-57a4-4f63-b75c-c2712d54ec0b.jpg"
-            ],
-            "swatchImage": "",
-            "swatchImageHistory": [],
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1796893992/catalog/variant-products/64a9f2d5-57a4-4f63-b75c-c2712d54ec0b.jpg"
+            "content_hash": "",
+            "public_id": "",
+            "url": "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds"
           }
         ],
-        "brand": "",
-        "subfamily": "Calzado / sandalias",
-        "code": "AC55"
+        "stock": 20,
+        "price": 20,
+        "name": "SANDALIAS 22000",
+        "prioridad": null,
+        "images": [
+          "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds"
+        ]
       }
     },
     {
@@ -649,21 +668,8 @@
       },
       "originalRecord": {
         "id": "7qjoUMD2wguRVeJEEV1s",
-        "destacado": false,
-        "featured": false,
-        "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319163/catalog/products/Gemini_Generated_Image_plhg80plhg80plhg.jpg",
-        "stock": 50,
-        "images": [
-          "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319163/catalog/products/Gemini_Generated_Image_plhg80plhg80plhg.jpg",
-          "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds"
-        ],
-        "price": 22,
-        "code": "AC56",
-        "description": "",
-        "subfamily": "Calzado / sandalias",
+        "family": "Accesorios",
         "lastRestockedAt": "2026-12-18T04:31:37.027Z",
-        "variants": [],
-        "prioridad": null,
         "imageAssets": [
           {
             "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319163/catalog/products/Gemini_Generated_Image_plhg80plhg80plhg.jpg",
@@ -676,10 +682,23 @@
             "url": "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds"
           }
         ],
-        "brand": "",
+        "prioridad": null,
+        "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319163/catalog/products/Gemini_Generated_Image_plhg80plhg80plhg.jpg",
+        "price": 22,
+        "featured": false,
+        "stock": 50,
         "name": "SANDALIAS 22200",
+        "description": "",
         "sizes": [],
-        "family": "Accesorios"
+        "code": "AC56",
+        "subfamily": "Calzado / sandalias",
+        "images": [
+          "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319163/catalog/products/Gemini_Generated_Image_plhg80plhg80plhg.jpg",
+          "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds"
+        ],
+        "destacado": false,
+        "brand": "",
+        "variants": []
       }
     },
     {
@@ -711,8 +730,8 @@
         ],
         "imageAssets": [
           {
-            "content_hash": "",
             "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319278/catalog/products/02608.jpg",
+            "content_hash": "",
             "public_id": "catalog/products/02608"
           },
           {
@@ -722,20 +741,20 @@
           },
           {
             "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319279/catalog/products/02608_2.jpg",
-            "content_hash": "",
-            "public_id": "catalog/products/02608_2"
+            "public_id": "catalog/products/02608_2",
+            "content_hash": ""
           }
         ]
       },
       "originalRecord": {
         "id": "Uw4eSWr3f4uLKXZDD1Sd",
-        "subfamily": "Anillos",
-        "family": "Accesorios",
-        "sizes": [],
+        "prioridad": null,
+        "name": "ANILLO RECIPIENTE PARA GOMA",
+        "featured": false,
         "imageAssets": [
           {
-            "content_hash": "",
             "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319278/catalog/products/02608.jpg",
+            "content_hash": "",
             "public_id": "catalog/products/02608"
           },
           {
@@ -745,8 +764,8 @@
           },
           {
             "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319279/catalog/products/02608_2.jpg",
-            "content_hash": "",
-            "public_id": "catalog/products/02608_2"
+            "public_id": "catalog/products/02608_2",
+            "content_hash": ""
           },
           {
             "public_id": "",
@@ -754,23 +773,23 @@
             "content_hash": ""
           }
         ],
-        "featured": false,
-        "code": "02688",
-        "brand": "",
-        "destacado": false,
-        "name": "ANILLO RECIPIENTE PARA GOMA",
-        "description": "",
-        "stock": 36,
-        "variants": [],
+        "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319278/catalog/products/02608.jpg",
         "price": 0.25,
+        "brand": "",
+        "subfamily": "Anillos",
+        "stock": 36,
+        "family": "Accesorios",
         "images": [
           "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319278/catalog/products/02608.jpg",
           "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319279/catalog/products/02608_1.jpg",
           "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319279/catalog/products/02608_2.jpg",
           "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds"
         ],
-        "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797319278/catalog/products/02608.jpg",
-        "prioridad": null
+        "description": "",
+        "code": "02688",
+        "variants": [],
+        "destacado": false,
+        "sizes": []
       }
     },
     {
@@ -801,78 +820,78 @@
         "imageAssets": [
           {
             "public_id": "catalog/products/combo_flower",
-            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797317051/catalog/products/combo_flower.webp",
-            "content_hash": ""
+            "content_hash": "",
+            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797317051/catalog/products/combo_flower.webp"
           }
         ]
       },
       "originalRecord": {
         "id": "j2CfEwDwh3DZvWp4jLXo",
-        "price": 5,
+        "sizes": [],
+        "destacado": false,
+        "name": "ACEITE CABELLO FLOWER SECRET",
         "code": "01886",
-        "subfamily": "Cuidado capilar",
+        "variants": [
+          {
+            "swatchImage": "",
+            "swatchImageHistory": [],
+            "unresolvedImages": [],
+            "hex": "#CCCCCC",
+            "imageAssets": [],
+            "price": null,
+            "name": "Coconut Oil",
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797317050/catalog/variant-products/flower_coco.webp",
+            "stock": null,
+            "sku": "",
+            "hasHex": true,
+            "swatchImageReference": "",
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797317050/catalog/variant-products/flower_coco.webp"
+            ]
+          },
+          {
+            "stock": null,
+            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797317050/catalog/variant-products/flower_secret.webp",
+            "sku": "",
+            "images": [
+              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797317050/catalog/variant-products/flower_secret.webp"
+            ],
+            "name": "Anti-rotura Keratin + Oil Argan",
+            "hasHex": true,
+            "price": null,
+            "swatchImage": "",
+            "unresolvedImages": [],
+            "hex": "#CCCCCC",
+            "swatchImageHistory": [],
+            "swatchImageReference": "",
+            "imageAssets": []
+          }
+        ],
+        "featured": false,
+        "brand": "",
         "images": [
           "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797317051/catalog/products/combo_flower.webp",
           "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds"
         ],
-        "sizes": [],
-        "featured": false,
-        "description": "Dúo de tratamientos capilares Flower Secret en presentación en spray de 125 ml cada uno, que combina el poder reparador de Keratin + Oil Argan y la hidratación profunda de Coconut Oil. Mientras el sérum de keratina y argán fortalece la fibra capilar, combate el quiebre y aporta suavidad inmediata, el aceite nutritivo de coco hidrata a profundidad, sella las puntas secas y controla el frizz, dejando el cabello sedoso, manejable y con brillo natural sin sensación pesada.",
-        "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797317051/catalog/products/combo_flower.webp",
+        "price": 5,
         "imageAssets": [
           {
             "public_id": "catalog/products/combo_flower",
-            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797317051/catalog/products/combo_flower.webp",
-            "content_hash": ""
+            "content_hash": "",
+            "url": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797317051/catalog/products/combo_flower.webp"
           },
           {
-            "public_id": "",
             "url": "https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds",
-            "content_hash": ""
+            "content_hash": "",
+            "public_id": ""
           }
         ],
-        "family": "Cosméticos",
-        "variants": [
-          {
-            "hasHex": true,
-            "sku": "",
-            "unresolvedImages": [],
-            "price": null,
-            "swatchImageReference": "",
-            "name": "Coconut Oil",
-            "swatchImageHistory": [],
-            "swatchImage": "",
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797317050/catalog/variant-products/flower_coco.webp"
-            ],
-            "imageAssets": [],
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797317050/catalog/variant-products/flower_coco.webp",
-            "stock": null,
-            "hex": "#CCCCCC"
-          },
-          {
-            "hex": "#CCCCCC",
-            "stock": null,
-            "imageAssets": [],
-            "unresolvedImages": [],
-            "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797317050/catalog/variant-products/flower_secret.webp",
-            "swatchImageHistory": [],
-            "name": "Anti-rotura Keratin + Oil Argan",
-            "swatchImageReference": "",
-            "swatchImage": "",
-            "images": [
-              "https://res.cloudinary.com/c0jrtlzu/image/upload/v1797317050/catalog/variant-products/flower_secret.webp"
-            ],
-            "hasHex": true,
-            "price": null,
-            "sku": ""
-          }
-        ],
-        "stock": 1,
-        "name": "ACEITE CABELLO FLOWER SECRET",
-        "destacado": false,
         "prioridad": null,
-        "brand": ""
+        "subfamily": "Cuidado capilar",
+        "description": "Dúo de tratamientos capilares Flower Secret en presentación en spray de 125 ml cada uno, que combina el poder reparador de Keratin + Oil Argan y la hidratación profunda de Coconut Oil. Mientras el sérum de keratina y argán fortalece la fibra capilar, combate el quiebre y aporta suavidad inmediata, el aceite nutritivo de coco hidrata a profundidad, sella las puntas secas y controla el frizz, dejando el cabello sedoso, manejable y con brillo natural sin sensación pesada.",
+        "image": "https://res.cloudinary.com/c0jrtlzu/image/upload/f_auto,q_auto/v1797317051/catalog/products/combo_flower.webp",
+        "family": "Cosméticos",
+        "stock": 1
       }
     }
   ]
