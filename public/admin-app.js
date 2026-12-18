@@ -383,10 +383,17 @@ window.AppState = {
   })()
 };
 
+function isPlaceholderProductImage(value) {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!raw) return true;
+  return raw === './product-placeholder.svg' || raw.includes('1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds');
+}
+
 function normalizeProduct(raw) {
-  const images = getCatalogImageUrls(raw, isValidImageUrl, optimizeCloudinaryImageUrl);
+  const images = getCatalogImageUrls(raw, isValidImageUrl, optimizeCloudinaryImageUrl)
+    .filter(url => !isPlaceholderProductImage(url));
   const imageSources = images;
-  const primaryImage = images[0] || DEFAULT_PRODUCT_IMAGE;
+  const primaryImage = images[0] || '';
   return {
     ...raw,
     imageSources,
@@ -885,7 +892,8 @@ window.handleProductSubmit = async function(e) {
         images.push(await uploadProductImage(file));
       }
     }
-    images = getCatalogImageUrls({images}, isValidImageUrl, url => url);
+    images = getCatalogImageUrls({images}, isValidImageUrl, url => url)
+      .filter(url => !isPlaceholderProductImage(url));
     const previousAssets = Array.isArray(previous?.imageAssets) ? previous.imageAssets : [];
     const previousImageFields = previous ? {
       images: previous.images,
@@ -900,9 +908,10 @@ window.handleProductSubmit = async function(e) {
       imageSources: previous.imageSources
     } : {};
     const previousImageUrls = Object.values(previousImageFields)
-      .flatMap(value => getCatalogImageUrls({images: value}, isValidImageUrl, url => url));
+      .flatMap(value => getCatalogImageUrls({images: value}, isValidImageUrl, url => url))
+      .filter(url => !isPlaceholderProductImage(url));
     previousAssets.forEach(asset => {
-      if (isValidImageUrl(asset?.url)) previousImageUrls.push(asset.url);
+      if (isValidImageUrl(asset?.url) && !isPlaceholderProductImage(asset.url)) previousImageUrls.push(asset.url);
     });
     const explicitlyRemovedUrls = Array.isArray(window.productImageEditor?.getRemovedUrls?.())
       ? window.productImageEditor.getRemovedUrls()
@@ -933,8 +942,8 @@ window.handleProductSubmit = async function(e) {
       };
     });
     const legacyFieldSanitization = {};
-    if (previous && explicitlyRemovedKeys.size > 0) {
-      const keepNonRemoved = value => !explicitlyRemovedKeys.has(canonicalImageKey(value));
+    if (previous) {
+      const keepNonRemoved = value => !explicitlyRemovedKeys.has(canonicalImageKey(value)) && !isPlaceholderProductImage(value);
       for (const field of ['imageUrl', 'imageURL', 'imagen']) {
         if (typeof previous[field] === 'string' && previous[field].trim() && !keepNonRemoved(previous[field])) {
           legacyFieldSanitization[field] = '';
@@ -2562,11 +2571,11 @@ window.renderOrdersTable = function() {
   }
 };
 
-const DEFAULT_PRODUCT_IMAGE = 'https://lh3.googleusercontent.com/d/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds';
+const DEFAULT_PRODUCT_IMAGE = './product-placeholder.svg';
 
 function resolveProductImage(image) {
   const rawImage = typeof image === 'string' ? image.trim() : '';
-  if (!rawImage) return DEFAULT_PRODUCT_IMAGE;
+  if (!rawImage || isPlaceholderProductImage(rawImage)) return DEFAULT_PRODUCT_IMAGE;
   if (!isValidImageUrl(rawImage)) {
     console.error('URL de imagen inválida; se usará la imagen de respaldo:', rawImage);
     return DEFAULT_PRODUCT_IMAGE;
@@ -3831,8 +3840,8 @@ window.editProduct = function(id) {
   window.productVariantEditor?.set(p.variants || p.colors || p.tones || []);
   document.getElementById('formProdSizes').value = (window.normalizeProductSizes?.(p.sizes || p.tallas || []) || []).join(', ');
   const images = (Array.isArray(p.images) ? p.images : [])
-    .filter(image => typeof image === 'string' && image.trim());
-  const savedImages = images.length ? images : [p.image].filter(Boolean);
+    .filter(image => typeof image === 'string' && image.trim() && !isPlaceholderProductImage(image));
+  const savedImages = images.length ? images : (isPlaceholderProductImage(p.image) ? [] : [p.image]);
   if (window.productImageEditor) {
     window.productImageEditor.set(savedImages);
   } else {

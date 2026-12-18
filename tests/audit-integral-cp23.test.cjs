@@ -51,3 +51,11 @@ test('admin soporta contacto directo por WhatsApp, paginación de pedidos, aria-
   assert.match(adminJs, /window\.quickStockChange = async function[\s\S]*?requirePermission\('inventory', 'edit'/);
   assert.match(adminJs, /window\.saveDayBannerSelection = async function[\s\S]*?requirePermission\('storeDesign', 'edit'/);
 });
+
+test('productos sin foto en el administrador jamás se reemplazan por el logo de Google Drive', () => {
+  assert.match(adminJs, /const DEFAULT_PRODUCT_IMAGE = '\.\/product-placeholder\.svg';/);
+  assert.doesNotMatch(adminJs, /const DEFAULT_PRODUCT_IMAGE = 'https:\/\/lh3\.googleusercontent\.com\/d\/1piFMo1EvU1hvLMtDI4ROY15LBO1nZyds'/);
+  assert.match(adminJs, /function isPlaceholderProductImage\(value\)/);
+  assert.match(adminJs, /const primaryImage = images\[0\] \|\| '';/);
+  assert.match(adminJs, /const savedImages = images\.length \? images : \(isPlaceholderProductImage\(p\.image\) \? \[\] : \[p\.image\]\);/);
+});
